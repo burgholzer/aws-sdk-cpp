@@ -32,7 +32,7 @@ inline std::FILE* Stream() noexcept
             // process) must not be able to cut a record in two.
             std::setvbuf(output, nullptr, _IOLBF, 4096);
             const auto now = Now();
-            std::fprintf(output, "{\"event\":\"aws_sdk_trace_version\",\"build\":\"aws-sdk-cpp/1.11.946 curl timing v3\","
+            std::fprintf(output, "{\"event\":\"aws_sdk_trace_version\",\"build\":\"aws-sdk-cpp/1.11.949 curl timing v3\","
                                  "\"value\":1,\"start_ns\":%lld,\"end_ns\":%lld,\"thread\":%zu}\n",
                          now, now, Thread());
             std::fflush(output);
