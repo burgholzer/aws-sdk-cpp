@@ -49,12 +49,13 @@ class FlushOnExit {
 
   template <typename... Args>
   static void Write(std::FILE* output, const char* format, Args... args) noexcept {
-    auto* batch = Current();
+    const auto* batch = Current();
     if (batch && batch->m_output == output) {
       const auto remaining = batch->m_buffer.size() - batch->m_size;
       const int length = std::snprintf(batch->m_buffer.data() + batch->m_size, remaining, format, args...);
-      if (length >= 0 && static_cast<size_t>(length) < remaining) {
-        batch->m_size += static_cast<size_t>(length);
+      const auto bytes = static_cast<size_t>(length);
+      if (length >= 0 && bytes < remaining) {
+        batch->m_size += bytes;
         return;
       }
       // A retry can exceed the batch. Publish the preceding lines before writing this one.
@@ -64,23 +65,23 @@ class FlushOnExit {
   }
 
  private:
-  static auto Current() noexcept -> FlushOnExit*& {
-    static thread_local FlushOnExit* current = nullptr;
+  static auto Current() noexcept -> const FlushOnExit*& {
+    static thread_local const FlushOnExit* current = nullptr;
     return current;
   }
 
-  void Flush() noexcept {
+  void Flush() const noexcept {
     if (m_size != 0) {
       std::fwrite(m_buffer.data(), 1, m_size, m_output);
       m_size = 0;
     }
   }
 
-  FlushOnExit* const m_previous;
+  const FlushOnExit* const m_previous;
   std::FILE* const m_output;
   static constexpr size_t CAPACITY = 2048;
-  std::array<char, CAPACITY> m_buffer;
-  size_t m_size = 0;
+  mutable std::array<char, CAPACITY> m_buffer;
+  mutable size_t m_size = 0;
 };
 
 inline void WriteSpan(std::FILE* output, const char* event, long long start, long long end, long long value) noexcept {

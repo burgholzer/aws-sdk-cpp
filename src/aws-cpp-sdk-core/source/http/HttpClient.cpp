@@ -36,7 +36,7 @@ bool HttpClient::IsRequestProcessingEnabled() const
 
 void HttpClient::RetryRequestSleep(std::chrono::milliseconds sleepTime) 
 {
-    QDMIStudyTrace::Span trace("Aws::Http::HttpClient::RetryRequestSleep", sleepTime.count());
+    const QDMIStudyTrace::Span trace("Aws::Http::HttpClient::RetryRequestSleep", sleepTime.count());
     std::unique_lock< std::mutex > signalLocker(m_requestProcessingSignalLock);
     m_requestProcessingSignal.wait_for(signalLocker, sleepTime, [this](){ return m_disableRequestProcessing.load() == true; });
 }
