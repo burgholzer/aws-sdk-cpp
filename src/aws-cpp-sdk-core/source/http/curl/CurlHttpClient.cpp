@@ -5,7 +5,6 @@
 
 #include <aws/core/http/HttpRequest.h>
 #include <aws/core/http/curl/CurlHttpClient.h>
-#include "../../QDMIStudyTrace.h"
 #include <aws/core/http/standard/StandardHttpResponse.h>
 #include <aws/core/monitoring/HttpClientMetrics.h>
 #include <aws/core/utils/DateTime.h>
@@ -16,10 +15,15 @@
 #include <aws/core/utils/logging/LogMacros.h>
 #include <aws/core/utils/ratelimiter/RateLimiterInterface.h>
 #include <aws/core/utils/stream/ConcurrentStreamBuf.h>
+#include <curl/curl.h>
+#include <curl/easy.h>
 
 #include <algorithm>
 #include <cassert>
+#include <chrono>
 #include <thread>
+
+#include "../../QDMIStudyTrace.h"
 
 using namespace Aws::Client;
 using namespace Aws::Http;
@@ -638,6 +642,54 @@ CurlHttpClient::CurlHttpClient(const ClientConfiguration& clientConfig) :
     }
 }
 
+namespace {
+auto PerformWithTrace(CURL* connectionHandle, const HttpResponse& response) -> CURLcode {
+  QDMIStudyTrace::Span transfer("curl_easy_perform");
+#if LIBCURL_VERSION_NUM < 0x073D00
+  AWS_UNREFERENCED_PARAM(response);
+#endif
+  const auto curlResponseCode = curl_easy_perform(connectionHandle);
+  if (auto* output = QDMIStudyTrace::Stream()) {
+    const auto end = QDMIStudyTrace::Now();
+#if LIBCURL_VERSION_NUM >= 0x073D00
+    const long long unixNs =
+        std::chrono::duration_cast<std::chrono::nanoseconds>(std::chrono::system_clock::now().time_since_epoch()).count();
+#endif
+    transfer.SetValue(curlResponseCode);
+    transfer.Finish(end);
+#if LIBCURL_VERSION_NUM >= 0x073D00
+    const auto microsOrBytes = [connectionHandle](CURLINFO key) -> long long {
+      curl_off_t value = 0;
+      return curl_easy_getinfo(connectionHandle, key, &value) == CURLE_OK ? value : 0;
+    };
+    const auto number = [connectionHandle](CURLINFO key) -> long {
+      long value = 0;
+      return curl_easy_getinfo(connectionHandle, key, &value) == CURLE_OK ? value : 0L;
+    };
+    const char* date = "";
+    if (response.HasHeader(Aws::Http::DATE_HEADER)) {
+      const auto& header = response.GetHeader(Aws::Http::DATE_HEADER);
+      constexpr size_t MAX_DATE_LENGTH = 40;
+      if (header.size() <= MAX_DATE_LENGTH &&
+          header.find_first_not_of("abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789 ,:+-") == Aws::String::npos) {
+        date = header.c_str();
+      }
+    }
+    QDMIStudyTrace::FlushOnExit::Write(
+        output,
+        "{\"event\":\"curl_transfer_info\",\"start_ns\":%lld,\"end_ns\":%lld,\"thread\":%zu,\"value\":%ld,"
+        "\"unix_ns\":%lld,\"server_date\":\"%s\",\"namelookup_us\":%lld,\"connect_us\":%lld,"
+        "\"appconnect_us\":%lld,\"pretransfer_us\":%lld,\"starttransfer_us\":%lld,\"total_us\":%lld,"
+        "\"upload_bytes\":%lld,\"download_bytes\":%lld,\"request_bytes\":%ld,\"header_bytes\":%ld}\n",
+        end, end, QDMIStudyTrace::Thread(), number(CURLINFO_NUM_CONNECTS), unixNs, date, microsOrBytes(CURLINFO_NAMELOOKUP_TIME_T),
+        microsOrBytes(CURLINFO_CONNECT_TIME_T), microsOrBytes(CURLINFO_APPCONNECT_TIME_T), microsOrBytes(CURLINFO_PRETRANSFER_TIME_T),
+        microsOrBytes(CURLINFO_STARTTRANSFER_TIME_T), microsOrBytes(CURLINFO_TOTAL_TIME_T), microsOrBytes(CURLINFO_SIZE_UPLOAD_T),
+        microsOrBytes(CURLINFO_SIZE_DOWNLOAD_T), number(CURLINFO_REQUEST_SIZE), number(CURLINFO_HEADER_SIZE));
+#endif
+  }
+  return curlResponseCode;
+}
+}  // namespace
 
 std::shared_ptr<HttpResponse> CurlHttpClient::MakeRequest(const std::shared_ptr<HttpRequest>& request,
     Aws::Utils::RateLimits::RateLimiterInterface* readLimiter,
@@ -865,33 +917,7 @@ std::shared_ptr<HttpResponse> CurlHttpClient::MakeRequest(const std::shared_ptr<
 
         OverrideOptionsOnConnectionHandle(connectionHandle);
         Aws::Utils::DateTime startTransmissionTime = Aws::Utils::DateTime::Now();
-        QDMIStudyTrace::Span transfer("curl_easy_perform");
-        CURLcode curlResponseCode = curl_easy_perform(connectionHandle);
-        transfer.value = curlResponseCode;
-        transfer.Finish();
-#if LIBCURL_VERSION_NUM >= 0x073D00
-        if (QDMIStudyTrace::Stream())
-        {
-            const CURLINFO phases[6] = {CURLINFO_NAMELOOKUP_TIME_T, CURLINFO_CONNECT_TIME_T, CURLINFO_APPCONNECT_TIME_T,
-                                        CURLINFO_PRETRANSFER_TIME_T, CURLINFO_STARTTRANSFER_TIME_T, CURLINFO_TOTAL_TIME_T};
-            long long studyMicros[6] = {0, 0, 0, 0, 0, 0};
-            long long studyBytes[4] = {0, 0, 0, 0};
-            curl_off_t studyValue = 0;
-            for (int i = 0; i < 6; ++i)
-            {
-                if (curl_easy_getinfo(connectionHandle, phases[i], &studyValue) == CURLE_OK) { studyMicros[i] = static_cast<long long>(studyValue); }
-            }
-            if (curl_easy_getinfo(connectionHandle, CURLINFO_SIZE_UPLOAD_T, &studyValue) == CURLE_OK) { studyBytes[0] = static_cast<long long>(studyValue); }
-            if (curl_easy_getinfo(connectionHandle, CURLINFO_SIZE_DOWNLOAD_T, &studyValue) == CURLE_OK) { studyBytes[1] = static_cast<long long>(studyValue); }
-            long studyLong = 0;
-            if (curl_easy_getinfo(connectionHandle, CURLINFO_REQUEST_SIZE, &studyLong) == CURLE_OK) { studyBytes[2] = studyLong; }
-            if (curl_easy_getinfo(connectionHandle, CURLINFO_HEADER_SIZE, &studyLong) == CURLE_OK) { studyBytes[3] = studyLong; }
-            long studyConnects = 0;
-            curl_easy_getinfo(connectionHandle, CURLINFO_NUM_CONNECTS, &studyConnects);
-            QDMIStudyTrace::Transfer(studyMicros, studyBytes, studyConnects,
-                                     response->HasHeader(Aws::Http::DATE_HEADER) ? response->GetHeader(Aws::Http::DATE_HEADER).c_str() : nullptr);
-        }
-#endif
+        const CURLcode curlResponseCode = PerformWithTrace(connectionHandle, *response);
         curl_easy_setopt(connectionHandle, CURLOPT_ERRORBUFFER, nullptr);
         bool shouldContinueRequest = ContinueRequest(*request);
         if (curlResponseCode != CURLE_OK && shouldContinueRequest)
@@ -916,7 +942,7 @@ std::shared_ptr<HttpResponse> CurlHttpClient::MakeRequest(const std::shared_ptr<
             long responseCode;
             curl_easy_getinfo(connectionHandle, CURLINFO_RESPONSE_CODE, &responseCode);
             response->SetResponseCode(static_cast<HttpResponseCode>(responseCode));
-            trace.value = responseCode;
+            trace.SetValue(responseCode);
             AWS_LOGSTREAM_DEBUG(CURL_HTTP_CLIENT_TAG, "Returned http response code " << responseCode);
 
             char* contentType = nullptr;
