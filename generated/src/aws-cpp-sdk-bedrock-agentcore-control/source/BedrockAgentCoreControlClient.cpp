@@ -34,8 +34,6 @@
 #include <aws/bedrock-agentcore-control/model/CreatePaymentManagerRequest.h>
 #include <aws/bedrock-agentcore-control/model/CreatePolicyEngineRequest.h>
 #include <aws/bedrock-agentcore-control/model/CreatePolicyRequest.h>
-#include <aws/bedrock-agentcore-control/model/CreateRegistryRecordRequest.h>
-#include <aws/bedrock-agentcore-control/model/CreateRegistryRequest.h>
 #include <aws/bedrock-agentcore-control/model/CreateWorkloadIdentityRequest.h>
 #include <aws/bedrock-agentcore-control/model/DeleteAgentRuntimeEndpointRequest.h>
 #include <aws/bedrock-agentcore-control/model/DeleteAgentRuntimeRequest.h>
@@ -63,8 +61,6 @@
 #include <aws/bedrock-agentcore-control/model/DeletePaymentManagerRequest.h>
 #include <aws/bedrock-agentcore-control/model/DeletePolicyEngineRequest.h>
 #include <aws/bedrock-agentcore-control/model/DeletePolicyRequest.h>
-#include <aws/bedrock-agentcore-control/model/DeleteRegistryRecordRequest.h>
-#include <aws/bedrock-agentcore-control/model/DeleteRegistryRequest.h>
 #include <aws/bedrock-agentcore-control/model/DeleteResourcePolicyRequest.h>
 #include <aws/bedrock-agentcore-control/model/DeleteWorkloadIdentityRequest.h>
 #include <aws/bedrock-agentcore-control/model/GetAgentInsightStoreRequest.h>
@@ -98,8 +94,6 @@
 #include <aws/bedrock-agentcore-control/model/GetPolicyGenerationSummaryRequest.h>
 #include <aws/bedrock-agentcore-control/model/GetPolicyRequest.h>
 #include <aws/bedrock-agentcore-control/model/GetPolicySummaryRequest.h>
-#include <aws/bedrock-agentcore-control/model/GetRegistryRecordRequest.h>
-#include <aws/bedrock-agentcore-control/model/GetRegistryRequest.h>
 #include <aws/bedrock-agentcore-control/model/GetResourcePolicyRequest.h>
 #include <aws/bedrock-agentcore-control/model/GetTokenVaultRequest.h>
 #include <aws/bedrock-agentcore-control/model/GetWorkloadIdentityRequest.h>
@@ -140,8 +134,6 @@
 #include <aws/bedrock-agentcore-control/model/ListPolicyGenerationSummariesRequest.h>
 #include <aws/bedrock-agentcore-control/model/ListPolicyGenerationsRequest.h>
 #include <aws/bedrock-agentcore-control/model/ListPolicySummariesRequest.h>
-#include <aws/bedrock-agentcore-control/model/ListRegistriesRequest.h>
-#include <aws/bedrock-agentcore-control/model/ListRegistryRecordsRequest.h>
 #include <aws/bedrock-agentcore-control/model/ListTagsForResourceRequest.h>
 #include <aws/bedrock-agentcore-control/model/ListWorkloadIdentitiesRequest.h>
 #include <aws/bedrock-agentcore-control/model/PutResourcePolicyRequest.h>
@@ -149,7 +141,6 @@
 #include <aws/bedrock-agentcore-control/model/RotatePaymentConnectorCredentialsRequest.h>
 #include <aws/bedrock-agentcore-control/model/SetTokenVaultCMKRequest.h>
 #include <aws/bedrock-agentcore-control/model/StartPolicyGenerationRequest.h>
-#include <aws/bedrock-agentcore-control/model/SubmitRegistryRecordForApprovalRequest.h>
 #include <aws/bedrock-agentcore-control/model/SynchronizeGatewayTargetsRequest.h>
 #include <aws/bedrock-agentcore-control/model/TagResourceRequest.h>
 #include <aws/bedrock-agentcore-control/model/UntagResourceRequest.h>
@@ -177,9 +168,6 @@
 #include <aws/bedrock-agentcore-control/model/UpdatePaymentManagerRequest.h>
 #include <aws/bedrock-agentcore-control/model/UpdatePolicyEngineRequest.h>
 #include <aws/bedrock-agentcore-control/model/UpdatePolicyRequest.h>
-#include <aws/bedrock-agentcore-control/model/UpdateRegistryRecordRequest.h>
-#include <aws/bedrock-agentcore-control/model/UpdateRegistryRecordStatusRequest.h>
-#include <aws/bedrock-agentcore-control/model/UpdateRegistryRequest.h>
 #include <aws/bedrock-agentcore-control/model/UpdateWorkloadIdentityRequest.h>
 #include <aws/core/auth/AWSAuthSigner.h>
 #include <aws/core/auth/AWSCredentialsProviderChain.h>
@@ -365,6 +353,12 @@ AddDatasetExamplesOutcome BedrockAgentCoreControlClient::AddDatasetExamples(cons
     return AddDatasetExamplesOutcome(Aws::Client::AWSError<BedrockAgentCoreControlErrors>(
         BedrockAgentCoreControlErrors::MISSING_PARAMETER, "MISSING_PARAMETER", "Missing required field [DatasetId]", false));
   }
+  if (request.GetDatasetId().empty()) {
+    AWS_LOGSTREAM_ERROR("AddDatasetExamples", "Required field: DatasetId, must not be empty");
+    return AddDatasetExamplesOutcome(Aws::Client::AWSError<BedrockAgentCoreControlErrors>(
+        BedrockAgentCoreControlErrors::INVALID_PARAMETER_VALUE, "INVALID_PARAMETER_VALUE", "Required field [DatasetId] must not be empty",
+        false));
+  }
 
   auto uriResolver = [&](Aws::Endpoint::ResolveEndpointOutcome& endpointResolutionOutcome) {
     (void)endpointResolutionOutcome;
@@ -384,6 +378,12 @@ BatchPutGatewayRateLimitsOutcome BedrockAgentCoreControlClient::BatchPutGatewayR
     AWS_LOGSTREAM_ERROR("BatchPutGatewayRateLimits", "Required field: GatewayIdentifier, is not set");
     return BatchPutGatewayRateLimitsOutcome(Aws::Client::AWSError<BedrockAgentCoreControlErrors>(
         BedrockAgentCoreControlErrors::MISSING_PARAMETER, "MISSING_PARAMETER", "Missing required field [GatewayIdentifier]", false));
+  }
+  if (request.GetGatewayIdentifier().empty()) {
+    AWS_LOGSTREAM_ERROR("BatchPutGatewayRateLimits", "Required field: GatewayIdentifier, must not be empty");
+    return BatchPutGatewayRateLimitsOutcome(Aws::Client::AWSError<BedrockAgentCoreControlErrors>(
+        BedrockAgentCoreControlErrors::INVALID_PARAMETER_VALUE, "INVALID_PARAMETER_VALUE",
+        "Required field [GatewayIdentifier] must not be empty", false));
   }
 
   auto uriResolver = [&](Aws::Endpoint::ResolveEndpointOutcome& endpointResolutionOutcome) {
@@ -415,6 +415,12 @@ CreateAgentRuntimeEndpointOutcome BedrockAgentCoreControlClient::CreateAgentRunt
     AWS_LOGSTREAM_ERROR("CreateAgentRuntimeEndpoint", "Required field: AgentRuntimeId, is not set");
     return CreateAgentRuntimeEndpointOutcome(Aws::Client::AWSError<BedrockAgentCoreControlErrors>(
         BedrockAgentCoreControlErrors::MISSING_PARAMETER, "MISSING_PARAMETER", "Missing required field [AgentRuntimeId]", false));
+  }
+  if (request.GetAgentRuntimeId().empty()) {
+    AWS_LOGSTREAM_ERROR("CreateAgentRuntimeEndpoint", "Required field: AgentRuntimeId, must not be empty");
+    return CreateAgentRuntimeEndpointOutcome(Aws::Client::AWSError<BedrockAgentCoreControlErrors>(
+        BedrockAgentCoreControlErrors::INVALID_PARAMETER_VALUE, "INVALID_PARAMETER_VALUE",
+        "Required field [AgentRuntimeId] must not be empty", false));
   }
 
   auto uriResolver = [&](Aws::Endpoint::ResolveEndpointOutcome& endpointResolutionOutcome) {
@@ -523,6 +529,12 @@ CreateDatasetVersionOutcome BedrockAgentCoreControlClient::CreateDatasetVersion(
     return CreateDatasetVersionOutcome(Aws::Client::AWSError<BedrockAgentCoreControlErrors>(
         BedrockAgentCoreControlErrors::MISSING_PARAMETER, "MISSING_PARAMETER", "Missing required field [DatasetId]", false));
   }
+  if (request.GetDatasetId().empty()) {
+    AWS_LOGSTREAM_ERROR("CreateDatasetVersion", "Required field: DatasetId, must not be empty");
+    return CreateDatasetVersionOutcome(Aws::Client::AWSError<BedrockAgentCoreControlErrors>(
+        BedrockAgentCoreControlErrors::INVALID_PARAMETER_VALUE, "INVALID_PARAMETER_VALUE", "Required field [DatasetId] must not be empty",
+        false));
+  }
 
   auto uriResolver = [&](Aws::Endpoint::ResolveEndpointOutcome& endpointResolutionOutcome) {
     (void)endpointResolutionOutcome;
@@ -563,6 +575,12 @@ CreateGatewayRateLimitOutcome BedrockAgentCoreControlClient::CreateGatewayRateLi
     return CreateGatewayRateLimitOutcome(Aws::Client::AWSError<BedrockAgentCoreControlErrors>(
         BedrockAgentCoreControlErrors::MISSING_PARAMETER, "MISSING_PARAMETER", "Missing required field [GatewayIdentifier]", false));
   }
+  if (request.GetGatewayIdentifier().empty()) {
+    AWS_LOGSTREAM_ERROR("CreateGatewayRateLimit", "Required field: GatewayIdentifier, must not be empty");
+    return CreateGatewayRateLimitOutcome(Aws::Client::AWSError<BedrockAgentCoreControlErrors>(
+        BedrockAgentCoreControlErrors::INVALID_PARAMETER_VALUE, "INVALID_PARAMETER_VALUE",
+        "Required field [GatewayIdentifier] must not be empty", false));
+  }
 
   auto uriResolver = [&](Aws::Endpoint::ResolveEndpointOutcome& endpointResolutionOutcome) {
     (void)endpointResolutionOutcome;
@@ -582,6 +600,12 @@ CreateGatewayRuleOutcome BedrockAgentCoreControlClient::CreateGatewayRule(const 
     return CreateGatewayRuleOutcome(Aws::Client::AWSError<BedrockAgentCoreControlErrors>(
         BedrockAgentCoreControlErrors::MISSING_PARAMETER, "MISSING_PARAMETER", "Missing required field [GatewayIdentifier]", false));
   }
+  if (request.GetGatewayIdentifier().empty()) {
+    AWS_LOGSTREAM_ERROR("CreateGatewayRule", "Required field: GatewayIdentifier, must not be empty");
+    return CreateGatewayRuleOutcome(Aws::Client::AWSError<BedrockAgentCoreControlErrors>(
+        BedrockAgentCoreControlErrors::INVALID_PARAMETER_VALUE, "INVALID_PARAMETER_VALUE",
+        "Required field [GatewayIdentifier] must not be empty", false));
+  }
 
   auto uriResolver = [&](Aws::Endpoint::ResolveEndpointOutcome& endpointResolutionOutcome) {
     (void)endpointResolutionOutcome;
@@ -600,6 +624,12 @@ CreateGatewayTargetOutcome BedrockAgentCoreControlClient::CreateGatewayTarget(co
     AWS_LOGSTREAM_ERROR("CreateGatewayTarget", "Required field: GatewayIdentifier, is not set");
     return CreateGatewayTargetOutcome(Aws::Client::AWSError<BedrockAgentCoreControlErrors>(
         BedrockAgentCoreControlErrors::MISSING_PARAMETER, "MISSING_PARAMETER", "Missing required field [GatewayIdentifier]", false));
+  }
+  if (request.GetGatewayIdentifier().empty()) {
+    AWS_LOGSTREAM_ERROR("CreateGatewayTarget", "Required field: GatewayIdentifier, must not be empty");
+    return CreateGatewayTargetOutcome(Aws::Client::AWSError<BedrockAgentCoreControlErrors>(
+        BedrockAgentCoreControlErrors::INVALID_PARAMETER_VALUE, "INVALID_PARAMETER_VALUE",
+        "Required field [GatewayIdentifier] must not be empty", false));
   }
 
   auto uriResolver = [&](Aws::Endpoint::ResolveEndpointOutcome& endpointResolutionOutcome) {
@@ -629,6 +659,12 @@ CreateHarnessEndpointOutcome BedrockAgentCoreControlClient::CreateHarnessEndpoin
     AWS_LOGSTREAM_ERROR("CreateHarnessEndpoint", "Required field: HarnessId, is not set");
     return CreateHarnessEndpointOutcome(Aws::Client::AWSError<BedrockAgentCoreControlErrors>(
         BedrockAgentCoreControlErrors::MISSING_PARAMETER, "MISSING_PARAMETER", "Missing required field [HarnessId]", false));
+  }
+  if (request.GetHarnessId().empty()) {
+    AWS_LOGSTREAM_ERROR("CreateHarnessEndpoint", "Required field: HarnessId, must not be empty");
+    return CreateHarnessEndpointOutcome(Aws::Client::AWSError<BedrockAgentCoreControlErrors>(
+        BedrockAgentCoreControlErrors::INVALID_PARAMETER_VALUE, "INVALID_PARAMETER_VALUE", "Required field [HarnessId] must not be empty",
+        false));
   }
 
   auto uriResolver = [&](Aws::Endpoint::ResolveEndpointOutcome& endpointResolutionOutcome) {
@@ -683,6 +719,12 @@ CreatePaymentConnectorOutcome BedrockAgentCoreControlClient::CreatePaymentConnec
     return CreatePaymentConnectorOutcome(Aws::Client::AWSError<BedrockAgentCoreControlErrors>(
         BedrockAgentCoreControlErrors::MISSING_PARAMETER, "MISSING_PARAMETER", "Missing required field [PaymentManagerId]", false));
   }
+  if (request.GetPaymentManagerId().empty()) {
+    AWS_LOGSTREAM_ERROR("CreatePaymentConnector", "Required field: PaymentManagerId, must not be empty");
+    return CreatePaymentConnectorOutcome(Aws::Client::AWSError<BedrockAgentCoreControlErrors>(
+        BedrockAgentCoreControlErrors::INVALID_PARAMETER_VALUE, "INVALID_PARAMETER_VALUE",
+        "Required field [PaymentManagerId] must not be empty", false));
+  }
 
   auto uriResolver = [&](Aws::Endpoint::ResolveEndpointOutcome& endpointResolutionOutcome) {
     (void)endpointResolutionOutcome;
@@ -725,6 +767,12 @@ CreatePolicyOutcome BedrockAgentCoreControlClient::CreatePolicy(const CreatePoli
     return CreatePolicyOutcome(Aws::Client::AWSError<BedrockAgentCoreControlErrors>(
         BedrockAgentCoreControlErrors::MISSING_PARAMETER, "MISSING_PARAMETER", "Missing required field [PolicyEngineId]", false));
   }
+  if (request.GetPolicyEngineId().empty()) {
+    AWS_LOGSTREAM_ERROR("CreatePolicy", "Required field: PolicyEngineId, must not be empty");
+    return CreatePolicyOutcome(Aws::Client::AWSError<BedrockAgentCoreControlErrors>(
+        BedrockAgentCoreControlErrors::INVALID_PARAMETER_VALUE, "INVALID_PARAMETER_VALUE",
+        "Required field [PolicyEngineId] must not be empty", false));
+  }
 
   auto uriResolver = [&](Aws::Endpoint::ResolveEndpointOutcome& endpointResolutionOutcome) {
     (void)endpointResolutionOutcome;
@@ -748,35 +796,6 @@ CreatePolicyEngineOutcome BedrockAgentCoreControlClient::CreatePolicyEngine(cons
                             : CreatePolicyEngineOutcome(std::move(result.GetError()));
 }
 
-CreateRegistryOutcome BedrockAgentCoreControlClient::CreateRegistry(const CreateRegistryRequest& request) const {
-  auto uriResolver = [&](Aws::Endpoint::ResolveEndpointOutcome& endpointResolutionOutcome) {
-    (void)endpointResolutionOutcome;
-    endpointResolutionOutcome.GetResult().AddPathSegments("/registries");
-  };
-
-  auto result = InvokeServiceOperation(request, uriResolver, Aws::Http::HttpMethod::HTTP_POST);
-  return result.IsSuccess() ? CreateRegistryOutcome(result.GetResultWithOwnership()) : CreateRegistryOutcome(std::move(result.GetError()));
-}
-
-CreateRegistryRecordOutcome BedrockAgentCoreControlClient::CreateRegistryRecord(const CreateRegistryRecordRequest& request) const {
-  if (!request.RegistryIdHasBeenSet()) {
-    AWS_LOGSTREAM_ERROR("CreateRegistryRecord", "Required field: RegistryId, is not set");
-    return CreateRegistryRecordOutcome(Aws::Client::AWSError<BedrockAgentCoreControlErrors>(
-        BedrockAgentCoreControlErrors::MISSING_PARAMETER, "MISSING_PARAMETER", "Missing required field [RegistryId]", false));
-  }
-
-  auto uriResolver = [&](Aws::Endpoint::ResolveEndpointOutcome& endpointResolutionOutcome) {
-    (void)endpointResolutionOutcome;
-    endpointResolutionOutcome.GetResult().AddPathSegments("/registries/");
-    endpointResolutionOutcome.GetResult().AddPathSegment(request.GetRegistryId());
-    endpointResolutionOutcome.GetResult().AddPathSegments("/records");
-  };
-
-  auto result = InvokeServiceOperation(request, uriResolver, Aws::Http::HttpMethod::HTTP_POST);
-  return result.IsSuccess() ? CreateRegistryRecordOutcome(result.GetResultWithOwnership())
-                            : CreateRegistryRecordOutcome(std::move(result.GetError()));
-}
-
 CreateWorkloadIdentityOutcome BedrockAgentCoreControlClient::CreateWorkloadIdentity(const CreateWorkloadIdentityRequest& request) const {
   auto uriResolver = [&](Aws::Endpoint::ResolveEndpointOutcome& endpointResolutionOutcome) {
     (void)endpointResolutionOutcome;
@@ -793,6 +812,12 @@ DeleteAgentRuntimeOutcome BedrockAgentCoreControlClient::DeleteAgentRuntime(cons
     AWS_LOGSTREAM_ERROR("DeleteAgentRuntime", "Required field: AgentRuntimeId, is not set");
     return DeleteAgentRuntimeOutcome(Aws::Client::AWSError<BedrockAgentCoreControlErrors>(
         BedrockAgentCoreControlErrors::MISSING_PARAMETER, "MISSING_PARAMETER", "Missing required field [AgentRuntimeId]", false));
+  }
+  if (request.GetAgentRuntimeId().empty()) {
+    AWS_LOGSTREAM_ERROR("DeleteAgentRuntime", "Required field: AgentRuntimeId, must not be empty");
+    return DeleteAgentRuntimeOutcome(Aws::Client::AWSError<BedrockAgentCoreControlErrors>(
+        BedrockAgentCoreControlErrors::INVALID_PARAMETER_VALUE, "INVALID_PARAMETER_VALUE",
+        "Required field [AgentRuntimeId] must not be empty", false));
   }
 
   auto uriResolver = [&](Aws::Endpoint::ResolveEndpointOutcome& endpointResolutionOutcome) {
@@ -813,10 +838,22 @@ DeleteAgentRuntimeEndpointOutcome BedrockAgentCoreControlClient::DeleteAgentRunt
     return DeleteAgentRuntimeEndpointOutcome(Aws::Client::AWSError<BedrockAgentCoreControlErrors>(
         BedrockAgentCoreControlErrors::MISSING_PARAMETER, "MISSING_PARAMETER", "Missing required field [AgentRuntimeId]", false));
   }
+  if (request.GetAgentRuntimeId().empty()) {
+    AWS_LOGSTREAM_ERROR("DeleteAgentRuntimeEndpoint", "Required field: AgentRuntimeId, must not be empty");
+    return DeleteAgentRuntimeEndpointOutcome(Aws::Client::AWSError<BedrockAgentCoreControlErrors>(
+        BedrockAgentCoreControlErrors::INVALID_PARAMETER_VALUE, "INVALID_PARAMETER_VALUE",
+        "Required field [AgentRuntimeId] must not be empty", false));
+  }
   if (!request.EndpointNameHasBeenSet()) {
     AWS_LOGSTREAM_ERROR("DeleteAgentRuntimeEndpoint", "Required field: EndpointName, is not set");
     return DeleteAgentRuntimeEndpointOutcome(Aws::Client::AWSError<BedrockAgentCoreControlErrors>(
         BedrockAgentCoreControlErrors::MISSING_PARAMETER, "MISSING_PARAMETER", "Missing required field [EndpointName]", false));
+  }
+  if (request.GetEndpointName().empty()) {
+    AWS_LOGSTREAM_ERROR("DeleteAgentRuntimeEndpoint", "Required field: EndpointName, must not be empty");
+    return DeleteAgentRuntimeEndpointOutcome(Aws::Client::AWSError<BedrockAgentCoreControlErrors>(
+        BedrockAgentCoreControlErrors::INVALID_PARAMETER_VALUE, "INVALID_PARAMETER_VALUE",
+        "Required field [EndpointName] must not be empty", false));
   }
 
   auto uriResolver = [&](Aws::Endpoint::ResolveEndpointOutcome& endpointResolutionOutcome) {
@@ -850,6 +887,12 @@ DeleteBrowserOutcome BedrockAgentCoreControlClient::DeleteBrowser(const DeleteBr
     return DeleteBrowserOutcome(Aws::Client::AWSError<BedrockAgentCoreControlErrors>(
         BedrockAgentCoreControlErrors::MISSING_PARAMETER, "MISSING_PARAMETER", "Missing required field [BrowserId]", false));
   }
+  if (request.GetBrowserId().empty()) {
+    AWS_LOGSTREAM_ERROR("DeleteBrowser", "Required field: BrowserId, must not be empty");
+    return DeleteBrowserOutcome(Aws::Client::AWSError<BedrockAgentCoreControlErrors>(
+        BedrockAgentCoreControlErrors::INVALID_PARAMETER_VALUE, "INVALID_PARAMETER_VALUE", "Required field [BrowserId] must not be empty",
+        false));
+  }
 
   auto uriResolver = [&](Aws::Endpoint::ResolveEndpointOutcome& endpointResolutionOutcome) {
     (void)endpointResolutionOutcome;
@@ -866,6 +909,12 @@ DeleteBrowserProfileOutcome BedrockAgentCoreControlClient::DeleteBrowserProfile(
     AWS_LOGSTREAM_ERROR("DeleteBrowserProfile", "Required field: ProfileId, is not set");
     return DeleteBrowserProfileOutcome(Aws::Client::AWSError<BedrockAgentCoreControlErrors>(
         BedrockAgentCoreControlErrors::MISSING_PARAMETER, "MISSING_PARAMETER", "Missing required field [ProfileId]", false));
+  }
+  if (request.GetProfileId().empty()) {
+    AWS_LOGSTREAM_ERROR("DeleteBrowserProfile", "Required field: ProfileId, must not be empty");
+    return DeleteBrowserProfileOutcome(Aws::Client::AWSError<BedrockAgentCoreControlErrors>(
+        BedrockAgentCoreControlErrors::INVALID_PARAMETER_VALUE, "INVALID_PARAMETER_VALUE", "Required field [ProfileId] must not be empty",
+        false));
   }
 
   auto uriResolver = [&](Aws::Endpoint::ResolveEndpointOutcome& endpointResolutionOutcome) {
@@ -885,6 +934,12 @@ DeleteCapacityProviderOutcome BedrockAgentCoreControlClient::DeleteCapacityProvi
     return DeleteCapacityProviderOutcome(Aws::Client::AWSError<BedrockAgentCoreControlErrors>(
         BedrockAgentCoreControlErrors::MISSING_PARAMETER, "MISSING_PARAMETER", "Missing required field [CapacityProviderId]", false));
   }
+  if (request.GetCapacityProviderId().empty()) {
+    AWS_LOGSTREAM_ERROR("DeleteCapacityProvider", "Required field: CapacityProviderId, must not be empty");
+    return DeleteCapacityProviderOutcome(Aws::Client::AWSError<BedrockAgentCoreControlErrors>(
+        BedrockAgentCoreControlErrors::INVALID_PARAMETER_VALUE, "INVALID_PARAMETER_VALUE",
+        "Required field [CapacityProviderId] must not be empty", false));
+  }
 
   auto uriResolver = [&](Aws::Endpoint::ResolveEndpointOutcome& endpointResolutionOutcome) {
     (void)endpointResolutionOutcome;
@@ -902,6 +957,12 @@ DeleteCodeInterpreterOutcome BedrockAgentCoreControlClient::DeleteCodeInterprete
     AWS_LOGSTREAM_ERROR("DeleteCodeInterpreter", "Required field: CodeInterpreterId, is not set");
     return DeleteCodeInterpreterOutcome(Aws::Client::AWSError<BedrockAgentCoreControlErrors>(
         BedrockAgentCoreControlErrors::MISSING_PARAMETER, "MISSING_PARAMETER", "Missing required field [CodeInterpreterId]", false));
+  }
+  if (request.GetCodeInterpreterId().empty()) {
+    AWS_LOGSTREAM_ERROR("DeleteCodeInterpreter", "Required field: CodeInterpreterId, must not be empty");
+    return DeleteCodeInterpreterOutcome(Aws::Client::AWSError<BedrockAgentCoreControlErrors>(
+        BedrockAgentCoreControlErrors::INVALID_PARAMETER_VALUE, "INVALID_PARAMETER_VALUE",
+        "Required field [CodeInterpreterId] must not be empty", false));
   }
 
   auto uriResolver = [&](Aws::Endpoint::ResolveEndpointOutcome& endpointResolutionOutcome) {
@@ -921,6 +982,12 @@ DeleteConfigurationBundleOutcome BedrockAgentCoreControlClient::DeleteConfigurat
     AWS_LOGSTREAM_ERROR("DeleteConfigurationBundle", "Required field: BundleId, is not set");
     return DeleteConfigurationBundleOutcome(Aws::Client::AWSError<BedrockAgentCoreControlErrors>(
         BedrockAgentCoreControlErrors::MISSING_PARAMETER, "MISSING_PARAMETER", "Missing required field [BundleId]", false));
+  }
+  if (request.GetBundleId().empty()) {
+    AWS_LOGSTREAM_ERROR("DeleteConfigurationBundle", "Required field: BundleId, must not be empty");
+    return DeleteConfigurationBundleOutcome(Aws::Client::AWSError<BedrockAgentCoreControlErrors>(
+        BedrockAgentCoreControlErrors::INVALID_PARAMETER_VALUE, "INVALID_PARAMETER_VALUE", "Required field [BundleId] must not be empty",
+        false));
   }
 
   auto uriResolver = [&](Aws::Endpoint::ResolveEndpointOutcome& endpointResolutionOutcome) {
@@ -951,6 +1018,12 @@ DeleteDatasetOutcome BedrockAgentCoreControlClient::DeleteDataset(const DeleteDa
     return DeleteDatasetOutcome(Aws::Client::AWSError<BedrockAgentCoreControlErrors>(
         BedrockAgentCoreControlErrors::MISSING_PARAMETER, "MISSING_PARAMETER", "Missing required field [DatasetId]", false));
   }
+  if (request.GetDatasetId().empty()) {
+    AWS_LOGSTREAM_ERROR("DeleteDataset", "Required field: DatasetId, must not be empty");
+    return DeleteDatasetOutcome(Aws::Client::AWSError<BedrockAgentCoreControlErrors>(
+        BedrockAgentCoreControlErrors::INVALID_PARAMETER_VALUE, "INVALID_PARAMETER_VALUE", "Required field [DatasetId] must not be empty",
+        false));
+  }
 
   auto uriResolver = [&](Aws::Endpoint::ResolveEndpointOutcome& endpointResolutionOutcome) {
     (void)endpointResolutionOutcome;
@@ -967,6 +1040,12 @@ DeleteDatasetExamplesOutcome BedrockAgentCoreControlClient::DeleteDatasetExample
     AWS_LOGSTREAM_ERROR("DeleteDatasetExamples", "Required field: DatasetId, is not set");
     return DeleteDatasetExamplesOutcome(Aws::Client::AWSError<BedrockAgentCoreControlErrors>(
         BedrockAgentCoreControlErrors::MISSING_PARAMETER, "MISSING_PARAMETER", "Missing required field [DatasetId]", false));
+  }
+  if (request.GetDatasetId().empty()) {
+    AWS_LOGSTREAM_ERROR("DeleteDatasetExamples", "Required field: DatasetId, must not be empty");
+    return DeleteDatasetExamplesOutcome(Aws::Client::AWSError<BedrockAgentCoreControlErrors>(
+        BedrockAgentCoreControlErrors::INVALID_PARAMETER_VALUE, "INVALID_PARAMETER_VALUE", "Required field [DatasetId] must not be empty",
+        false));
   }
 
   auto uriResolver = [&](Aws::Endpoint::ResolveEndpointOutcome& endpointResolutionOutcome) {
@@ -987,6 +1066,12 @@ DeleteEvaluatorOutcome BedrockAgentCoreControlClient::DeleteEvaluator(const Dele
     return DeleteEvaluatorOutcome(Aws::Client::AWSError<BedrockAgentCoreControlErrors>(
         BedrockAgentCoreControlErrors::MISSING_PARAMETER, "MISSING_PARAMETER", "Missing required field [EvaluatorId]", false));
   }
+  if (request.GetEvaluatorId().empty()) {
+    AWS_LOGSTREAM_ERROR("DeleteEvaluator", "Required field: EvaluatorId, must not be empty");
+    return DeleteEvaluatorOutcome(Aws::Client::AWSError<BedrockAgentCoreControlErrors>(
+        BedrockAgentCoreControlErrors::INVALID_PARAMETER_VALUE, "INVALID_PARAMETER_VALUE", "Required field [EvaluatorId] must not be empty",
+        false));
+  }
 
   auto uriResolver = [&](Aws::Endpoint::ResolveEndpointOutcome& endpointResolutionOutcome) {
     (void)endpointResolutionOutcome;
@@ -1005,6 +1090,12 @@ DeleteGatewayOutcome BedrockAgentCoreControlClient::DeleteGateway(const DeleteGa
     return DeleteGatewayOutcome(Aws::Client::AWSError<BedrockAgentCoreControlErrors>(
         BedrockAgentCoreControlErrors::MISSING_PARAMETER, "MISSING_PARAMETER", "Missing required field [GatewayIdentifier]", false));
   }
+  if (request.GetGatewayIdentifier().empty()) {
+    AWS_LOGSTREAM_ERROR("DeleteGateway", "Required field: GatewayIdentifier, must not be empty");
+    return DeleteGatewayOutcome(Aws::Client::AWSError<BedrockAgentCoreControlErrors>(
+        BedrockAgentCoreControlErrors::INVALID_PARAMETER_VALUE, "INVALID_PARAMETER_VALUE",
+        "Required field [GatewayIdentifier] must not be empty", false));
+  }
 
   auto uriResolver = [&](Aws::Endpoint::ResolveEndpointOutcome& endpointResolutionOutcome) {
     (void)endpointResolutionOutcome;
@@ -1022,10 +1113,22 @@ DeleteGatewayRateLimitOutcome BedrockAgentCoreControlClient::DeleteGatewayRateLi
     return DeleteGatewayRateLimitOutcome(Aws::Client::AWSError<BedrockAgentCoreControlErrors>(
         BedrockAgentCoreControlErrors::MISSING_PARAMETER, "MISSING_PARAMETER", "Missing required field [GatewayIdentifier]", false));
   }
+  if (request.GetGatewayIdentifier().empty()) {
+    AWS_LOGSTREAM_ERROR("DeleteGatewayRateLimit", "Required field: GatewayIdentifier, must not be empty");
+    return DeleteGatewayRateLimitOutcome(Aws::Client::AWSError<BedrockAgentCoreControlErrors>(
+        BedrockAgentCoreControlErrors::INVALID_PARAMETER_VALUE, "INVALID_PARAMETER_VALUE",
+        "Required field [GatewayIdentifier] must not be empty", false));
+  }
   if (!request.RateLimitIdHasBeenSet()) {
     AWS_LOGSTREAM_ERROR("DeleteGatewayRateLimit", "Required field: RateLimitId, is not set");
     return DeleteGatewayRateLimitOutcome(Aws::Client::AWSError<BedrockAgentCoreControlErrors>(
         BedrockAgentCoreControlErrors::MISSING_PARAMETER, "MISSING_PARAMETER", "Missing required field [RateLimitId]", false));
+  }
+  if (request.GetRateLimitId().empty()) {
+    AWS_LOGSTREAM_ERROR("DeleteGatewayRateLimit", "Required field: RateLimitId, must not be empty");
+    return DeleteGatewayRateLimitOutcome(Aws::Client::AWSError<BedrockAgentCoreControlErrors>(
+        BedrockAgentCoreControlErrors::INVALID_PARAMETER_VALUE, "INVALID_PARAMETER_VALUE", "Required field [RateLimitId] must not be empty",
+        false));
   }
 
   auto uriResolver = [&](Aws::Endpoint::ResolveEndpointOutcome& endpointResolutionOutcome) {
@@ -1047,10 +1150,22 @@ DeleteGatewayRuleOutcome BedrockAgentCoreControlClient::DeleteGatewayRule(const 
     return DeleteGatewayRuleOutcome(Aws::Client::AWSError<BedrockAgentCoreControlErrors>(
         BedrockAgentCoreControlErrors::MISSING_PARAMETER, "MISSING_PARAMETER", "Missing required field [GatewayIdentifier]", false));
   }
+  if (request.GetGatewayIdentifier().empty()) {
+    AWS_LOGSTREAM_ERROR("DeleteGatewayRule", "Required field: GatewayIdentifier, must not be empty");
+    return DeleteGatewayRuleOutcome(Aws::Client::AWSError<BedrockAgentCoreControlErrors>(
+        BedrockAgentCoreControlErrors::INVALID_PARAMETER_VALUE, "INVALID_PARAMETER_VALUE",
+        "Required field [GatewayIdentifier] must not be empty", false));
+  }
   if (!request.RuleIdHasBeenSet()) {
     AWS_LOGSTREAM_ERROR("DeleteGatewayRule", "Required field: RuleId, is not set");
     return DeleteGatewayRuleOutcome(Aws::Client::AWSError<BedrockAgentCoreControlErrors>(
         BedrockAgentCoreControlErrors::MISSING_PARAMETER, "MISSING_PARAMETER", "Missing required field [RuleId]", false));
+  }
+  if (request.GetRuleId().empty()) {
+    AWS_LOGSTREAM_ERROR("DeleteGatewayRule", "Required field: RuleId, must not be empty");
+    return DeleteGatewayRuleOutcome(Aws::Client::AWSError<BedrockAgentCoreControlErrors>(
+        BedrockAgentCoreControlErrors::INVALID_PARAMETER_VALUE, "INVALID_PARAMETER_VALUE", "Required field [RuleId] must not be empty",
+        false));
   }
 
   auto uriResolver = [&](Aws::Endpoint::ResolveEndpointOutcome& endpointResolutionOutcome) {
@@ -1072,10 +1187,22 @@ DeleteGatewayTargetOutcome BedrockAgentCoreControlClient::DeleteGatewayTarget(co
     return DeleteGatewayTargetOutcome(Aws::Client::AWSError<BedrockAgentCoreControlErrors>(
         BedrockAgentCoreControlErrors::MISSING_PARAMETER, "MISSING_PARAMETER", "Missing required field [GatewayIdentifier]", false));
   }
+  if (request.GetGatewayIdentifier().empty()) {
+    AWS_LOGSTREAM_ERROR("DeleteGatewayTarget", "Required field: GatewayIdentifier, must not be empty");
+    return DeleteGatewayTargetOutcome(Aws::Client::AWSError<BedrockAgentCoreControlErrors>(
+        BedrockAgentCoreControlErrors::INVALID_PARAMETER_VALUE, "INVALID_PARAMETER_VALUE",
+        "Required field [GatewayIdentifier] must not be empty", false));
+  }
   if (!request.TargetIdHasBeenSet()) {
     AWS_LOGSTREAM_ERROR("DeleteGatewayTarget", "Required field: TargetId, is not set");
     return DeleteGatewayTargetOutcome(Aws::Client::AWSError<BedrockAgentCoreControlErrors>(
         BedrockAgentCoreControlErrors::MISSING_PARAMETER, "MISSING_PARAMETER", "Missing required field [TargetId]", false));
+  }
+  if (request.GetTargetId().empty()) {
+    AWS_LOGSTREAM_ERROR("DeleteGatewayTarget", "Required field: TargetId, must not be empty");
+    return DeleteGatewayTargetOutcome(Aws::Client::AWSError<BedrockAgentCoreControlErrors>(
+        BedrockAgentCoreControlErrors::INVALID_PARAMETER_VALUE, "INVALID_PARAMETER_VALUE", "Required field [TargetId] must not be empty",
+        false));
   }
 
   auto uriResolver = [&](Aws::Endpoint::ResolveEndpointOutcome& endpointResolutionOutcome) {
@@ -1097,6 +1224,12 @@ DeleteHarnessOutcome BedrockAgentCoreControlClient::DeleteHarness(const DeleteHa
     return DeleteHarnessOutcome(Aws::Client::AWSError<BedrockAgentCoreControlErrors>(
         BedrockAgentCoreControlErrors::MISSING_PARAMETER, "MISSING_PARAMETER", "Missing required field [HarnessId]", false));
   }
+  if (request.GetHarnessId().empty()) {
+    AWS_LOGSTREAM_ERROR("DeleteHarness", "Required field: HarnessId, must not be empty");
+    return DeleteHarnessOutcome(Aws::Client::AWSError<BedrockAgentCoreControlErrors>(
+        BedrockAgentCoreControlErrors::INVALID_PARAMETER_VALUE, "INVALID_PARAMETER_VALUE", "Required field [HarnessId] must not be empty",
+        false));
+  }
 
   auto uriResolver = [&](Aws::Endpoint::ResolveEndpointOutcome& endpointResolutionOutcome) {
     (void)endpointResolutionOutcome;
@@ -1114,10 +1247,22 @@ DeleteHarnessEndpointOutcome BedrockAgentCoreControlClient::DeleteHarnessEndpoin
     return DeleteHarnessEndpointOutcome(Aws::Client::AWSError<BedrockAgentCoreControlErrors>(
         BedrockAgentCoreControlErrors::MISSING_PARAMETER, "MISSING_PARAMETER", "Missing required field [HarnessId]", false));
   }
+  if (request.GetHarnessId().empty()) {
+    AWS_LOGSTREAM_ERROR("DeleteHarnessEndpoint", "Required field: HarnessId, must not be empty");
+    return DeleteHarnessEndpointOutcome(Aws::Client::AWSError<BedrockAgentCoreControlErrors>(
+        BedrockAgentCoreControlErrors::INVALID_PARAMETER_VALUE, "INVALID_PARAMETER_VALUE", "Required field [HarnessId] must not be empty",
+        false));
+  }
   if (!request.EndpointNameHasBeenSet()) {
     AWS_LOGSTREAM_ERROR("DeleteHarnessEndpoint", "Required field: EndpointName, is not set");
     return DeleteHarnessEndpointOutcome(Aws::Client::AWSError<BedrockAgentCoreControlErrors>(
         BedrockAgentCoreControlErrors::MISSING_PARAMETER, "MISSING_PARAMETER", "Missing required field [EndpointName]", false));
+  }
+  if (request.GetEndpointName().empty()) {
+    AWS_LOGSTREAM_ERROR("DeleteHarnessEndpoint", "Required field: EndpointName, must not be empty");
+    return DeleteHarnessEndpointOutcome(Aws::Client::AWSError<BedrockAgentCoreControlErrors>(
+        BedrockAgentCoreControlErrors::INVALID_PARAMETER_VALUE, "INVALID_PARAMETER_VALUE",
+        "Required field [EndpointName] must not be empty", false));
   }
 
   auto uriResolver = [&](Aws::Endpoint::ResolveEndpointOutcome& endpointResolutionOutcome) {
@@ -1138,6 +1283,12 @@ DeleteMemoryOutcome BedrockAgentCoreControlClient::DeleteMemory(const DeleteMemo
     AWS_LOGSTREAM_ERROR("DeleteMemory", "Required field: MemoryId, is not set");
     return DeleteMemoryOutcome(Aws::Client::AWSError<BedrockAgentCoreControlErrors>(
         BedrockAgentCoreControlErrors::MISSING_PARAMETER, "MISSING_PARAMETER", "Missing required field [MemoryId]", false));
+  }
+  if (request.GetMemoryId().empty()) {
+    AWS_LOGSTREAM_ERROR("DeleteMemory", "Required field: MemoryId, must not be empty");
+    return DeleteMemoryOutcome(Aws::Client::AWSError<BedrockAgentCoreControlErrors>(BedrockAgentCoreControlErrors::INVALID_PARAMETER_VALUE,
+                                                                                    "INVALID_PARAMETER_VALUE",
+                                                                                    "Required field [MemoryId] must not be empty", false));
   }
 
   auto uriResolver = [&](Aws::Endpoint::ResolveEndpointOutcome& endpointResolutionOutcome) {
@@ -1170,6 +1321,12 @@ DeleteOnlineEvaluationConfigOutcome BedrockAgentCoreControlClient::DeleteOnlineE
     return DeleteOnlineEvaluationConfigOutcome(Aws::Client::AWSError<BedrockAgentCoreControlErrors>(
         BedrockAgentCoreControlErrors::MISSING_PARAMETER, "MISSING_PARAMETER", "Missing required field [OnlineEvaluationConfigId]", false));
   }
+  if (request.GetOnlineEvaluationConfigId().empty()) {
+    AWS_LOGSTREAM_ERROR("DeleteOnlineEvaluationConfig", "Required field: OnlineEvaluationConfigId, must not be empty");
+    return DeleteOnlineEvaluationConfigOutcome(Aws::Client::AWSError<BedrockAgentCoreControlErrors>(
+        BedrockAgentCoreControlErrors::INVALID_PARAMETER_VALUE, "INVALID_PARAMETER_VALUE",
+        "Required field [OnlineEvaluationConfigId] must not be empty", false));
+  }
 
   auto uriResolver = [&](Aws::Endpoint::ResolveEndpointOutcome& endpointResolutionOutcome) {
     (void)endpointResolutionOutcome;
@@ -1188,10 +1345,22 @@ DeletePaymentConnectorOutcome BedrockAgentCoreControlClient::DeletePaymentConnec
     return DeletePaymentConnectorOutcome(Aws::Client::AWSError<BedrockAgentCoreControlErrors>(
         BedrockAgentCoreControlErrors::MISSING_PARAMETER, "MISSING_PARAMETER", "Missing required field [PaymentManagerId]", false));
   }
+  if (request.GetPaymentManagerId().empty()) {
+    AWS_LOGSTREAM_ERROR("DeletePaymentConnector", "Required field: PaymentManagerId, must not be empty");
+    return DeletePaymentConnectorOutcome(Aws::Client::AWSError<BedrockAgentCoreControlErrors>(
+        BedrockAgentCoreControlErrors::INVALID_PARAMETER_VALUE, "INVALID_PARAMETER_VALUE",
+        "Required field [PaymentManagerId] must not be empty", false));
+  }
   if (!request.PaymentConnectorIdHasBeenSet()) {
     AWS_LOGSTREAM_ERROR("DeletePaymentConnector", "Required field: PaymentConnectorId, is not set");
     return DeletePaymentConnectorOutcome(Aws::Client::AWSError<BedrockAgentCoreControlErrors>(
         BedrockAgentCoreControlErrors::MISSING_PARAMETER, "MISSING_PARAMETER", "Missing required field [PaymentConnectorId]", false));
+  }
+  if (request.GetPaymentConnectorId().empty()) {
+    AWS_LOGSTREAM_ERROR("DeletePaymentConnector", "Required field: PaymentConnectorId, must not be empty");
+    return DeletePaymentConnectorOutcome(Aws::Client::AWSError<BedrockAgentCoreControlErrors>(
+        BedrockAgentCoreControlErrors::INVALID_PARAMETER_VALUE, "INVALID_PARAMETER_VALUE",
+        "Required field [PaymentConnectorId] must not be empty", false));
   }
 
   auto uriResolver = [&](Aws::Endpoint::ResolveEndpointOutcome& endpointResolutionOutcome) {
@@ -1225,6 +1394,12 @@ DeletePaymentManagerOutcome BedrockAgentCoreControlClient::DeletePaymentManager(
     return DeletePaymentManagerOutcome(Aws::Client::AWSError<BedrockAgentCoreControlErrors>(
         BedrockAgentCoreControlErrors::MISSING_PARAMETER, "MISSING_PARAMETER", "Missing required field [PaymentManagerId]", false));
   }
+  if (request.GetPaymentManagerId().empty()) {
+    AWS_LOGSTREAM_ERROR("DeletePaymentManager", "Required field: PaymentManagerId, must not be empty");
+    return DeletePaymentManagerOutcome(Aws::Client::AWSError<BedrockAgentCoreControlErrors>(
+        BedrockAgentCoreControlErrors::INVALID_PARAMETER_VALUE, "INVALID_PARAMETER_VALUE",
+        "Required field [PaymentManagerId] must not be empty", false));
+  }
 
   auto uriResolver = [&](Aws::Endpoint::ResolveEndpointOutcome& endpointResolutionOutcome) {
     (void)endpointResolutionOutcome;
@@ -1243,10 +1418,22 @@ DeletePolicyOutcome BedrockAgentCoreControlClient::DeletePolicy(const DeletePoli
     return DeletePolicyOutcome(Aws::Client::AWSError<BedrockAgentCoreControlErrors>(
         BedrockAgentCoreControlErrors::MISSING_PARAMETER, "MISSING_PARAMETER", "Missing required field [PolicyEngineId]", false));
   }
+  if (request.GetPolicyEngineId().empty()) {
+    AWS_LOGSTREAM_ERROR("DeletePolicy", "Required field: PolicyEngineId, must not be empty");
+    return DeletePolicyOutcome(Aws::Client::AWSError<BedrockAgentCoreControlErrors>(
+        BedrockAgentCoreControlErrors::INVALID_PARAMETER_VALUE, "INVALID_PARAMETER_VALUE",
+        "Required field [PolicyEngineId] must not be empty", false));
+  }
   if (!request.PolicyIdHasBeenSet()) {
     AWS_LOGSTREAM_ERROR("DeletePolicy", "Required field: PolicyId, is not set");
     return DeletePolicyOutcome(Aws::Client::AWSError<BedrockAgentCoreControlErrors>(
         BedrockAgentCoreControlErrors::MISSING_PARAMETER, "MISSING_PARAMETER", "Missing required field [PolicyId]", false));
+  }
+  if (request.GetPolicyId().empty()) {
+    AWS_LOGSTREAM_ERROR("DeletePolicy", "Required field: PolicyId, must not be empty");
+    return DeletePolicyOutcome(Aws::Client::AWSError<BedrockAgentCoreControlErrors>(BedrockAgentCoreControlErrors::INVALID_PARAMETER_VALUE,
+                                                                                    "INVALID_PARAMETER_VALUE",
+                                                                                    "Required field [PolicyId] must not be empty", false));
   }
 
   auto uriResolver = [&](Aws::Endpoint::ResolveEndpointOutcome& endpointResolutionOutcome) {
@@ -1267,6 +1454,12 @@ DeletePolicyEngineOutcome BedrockAgentCoreControlClient::DeletePolicyEngine(cons
     return DeletePolicyEngineOutcome(Aws::Client::AWSError<BedrockAgentCoreControlErrors>(
         BedrockAgentCoreControlErrors::MISSING_PARAMETER, "MISSING_PARAMETER", "Missing required field [PolicyEngineId]", false));
   }
+  if (request.GetPolicyEngineId().empty()) {
+    AWS_LOGSTREAM_ERROR("DeletePolicyEngine", "Required field: PolicyEngineId, must not be empty");
+    return DeletePolicyEngineOutcome(Aws::Client::AWSError<BedrockAgentCoreControlErrors>(
+        BedrockAgentCoreControlErrors::INVALID_PARAMETER_VALUE, "INVALID_PARAMETER_VALUE",
+        "Required field [PolicyEngineId] must not be empty", false));
+  }
 
   auto uriResolver = [&](Aws::Endpoint::ResolveEndpointOutcome& endpointResolutionOutcome) {
     (void)endpointResolutionOutcome;
@@ -1279,53 +1472,17 @@ DeletePolicyEngineOutcome BedrockAgentCoreControlClient::DeletePolicyEngine(cons
                             : DeletePolicyEngineOutcome(std::move(result.GetError()));
 }
 
-DeleteRegistryOutcome BedrockAgentCoreControlClient::DeleteRegistry(const DeleteRegistryRequest& request) const {
-  if (!request.RegistryIdHasBeenSet()) {
-    AWS_LOGSTREAM_ERROR("DeleteRegistry", "Required field: RegistryId, is not set");
-    return DeleteRegistryOutcome(Aws::Client::AWSError<BedrockAgentCoreControlErrors>(
-        BedrockAgentCoreControlErrors::MISSING_PARAMETER, "MISSING_PARAMETER", "Missing required field [RegistryId]", false));
-  }
-
-  auto uriResolver = [&](Aws::Endpoint::ResolveEndpointOutcome& endpointResolutionOutcome) {
-    (void)endpointResolutionOutcome;
-    endpointResolutionOutcome.GetResult().AddPathSegments("/registries/");
-    endpointResolutionOutcome.GetResult().AddPathSegment(request.GetRegistryId());
-  };
-
-  auto result = InvokeServiceOperation(request, uriResolver, Aws::Http::HttpMethod::HTTP_DELETE);
-  return result.IsSuccess() ? DeleteRegistryOutcome(result.GetResultWithOwnership()) : DeleteRegistryOutcome(std::move(result.GetError()));
-}
-
-DeleteRegistryRecordOutcome BedrockAgentCoreControlClient::DeleteRegistryRecord(const DeleteRegistryRecordRequest& request) const {
-  if (!request.RegistryIdHasBeenSet()) {
-    AWS_LOGSTREAM_ERROR("DeleteRegistryRecord", "Required field: RegistryId, is not set");
-    return DeleteRegistryRecordOutcome(Aws::Client::AWSError<BedrockAgentCoreControlErrors>(
-        BedrockAgentCoreControlErrors::MISSING_PARAMETER, "MISSING_PARAMETER", "Missing required field [RegistryId]", false));
-  }
-  if (!request.RecordIdHasBeenSet()) {
-    AWS_LOGSTREAM_ERROR("DeleteRegistryRecord", "Required field: RecordId, is not set");
-    return DeleteRegistryRecordOutcome(Aws::Client::AWSError<BedrockAgentCoreControlErrors>(
-        BedrockAgentCoreControlErrors::MISSING_PARAMETER, "MISSING_PARAMETER", "Missing required field [RecordId]", false));
-  }
-
-  auto uriResolver = [&](Aws::Endpoint::ResolveEndpointOutcome& endpointResolutionOutcome) {
-    (void)endpointResolutionOutcome;
-    endpointResolutionOutcome.GetResult().AddPathSegments("/registries/");
-    endpointResolutionOutcome.GetResult().AddPathSegment(request.GetRegistryId());
-    endpointResolutionOutcome.GetResult().AddPathSegments("/records/");
-    endpointResolutionOutcome.GetResult().AddPathSegment(request.GetRecordId());
-  };
-
-  auto result = InvokeServiceOperation(request, uriResolver, Aws::Http::HttpMethod::HTTP_DELETE);
-  return result.IsSuccess() ? DeleteRegistryRecordOutcome(result.GetResultWithOwnership())
-                            : DeleteRegistryRecordOutcome(std::move(result.GetError()));
-}
-
 DeleteResourcePolicyOutcome BedrockAgentCoreControlClient::DeleteResourcePolicy(const DeleteResourcePolicyRequest& request) const {
   if (!request.ResourceArnHasBeenSet()) {
     AWS_LOGSTREAM_ERROR("DeleteResourcePolicy", "Required field: ResourceArn, is not set");
     return DeleteResourcePolicyOutcome(Aws::Client::AWSError<BedrockAgentCoreControlErrors>(
         BedrockAgentCoreControlErrors::MISSING_PARAMETER, "MISSING_PARAMETER", "Missing required field [ResourceArn]", false));
+  }
+  if (request.GetResourceArn().empty()) {
+    AWS_LOGSTREAM_ERROR("DeleteResourcePolicy", "Required field: ResourceArn, must not be empty");
+    return DeleteResourcePolicyOutcome(Aws::Client::AWSError<BedrockAgentCoreControlErrors>(
+        BedrockAgentCoreControlErrors::INVALID_PARAMETER_VALUE, "INVALID_PARAMETER_VALUE", "Required field [ResourceArn] must not be empty",
+        false));
   }
 
   auto uriResolver = [&](Aws::Endpoint::ResolveEndpointOutcome& endpointResolutionOutcome) {
@@ -1356,6 +1513,12 @@ GetAgentInsightStoreOutcome BedrockAgentCoreControlClient::GetAgentInsightStore(
     return GetAgentInsightStoreOutcome(Aws::Client::AWSError<BedrockAgentCoreControlErrors>(
         BedrockAgentCoreControlErrors::MISSING_PARAMETER, "MISSING_PARAMETER", "Missing required field [AgentInsightStoreId]", false));
   }
+  if (request.GetAgentInsightStoreId().empty()) {
+    AWS_LOGSTREAM_ERROR("GetAgentInsightStore", "Required field: AgentInsightStoreId, must not be empty");
+    return GetAgentInsightStoreOutcome(Aws::Client::AWSError<BedrockAgentCoreControlErrors>(
+        BedrockAgentCoreControlErrors::INVALID_PARAMETER_VALUE, "INVALID_PARAMETER_VALUE",
+        "Required field [AgentInsightStoreId] must not be empty", false));
+  }
 
   auto uriResolver = [&](Aws::Endpoint::ResolveEndpointOutcome& endpointResolutionOutcome) {
     (void)endpointResolutionOutcome;
@@ -1373,6 +1536,12 @@ GetAgentRuntimeOutcome BedrockAgentCoreControlClient::GetAgentRuntime(const GetA
     AWS_LOGSTREAM_ERROR("GetAgentRuntime", "Required field: AgentRuntimeId, is not set");
     return GetAgentRuntimeOutcome(Aws::Client::AWSError<BedrockAgentCoreControlErrors>(
         BedrockAgentCoreControlErrors::MISSING_PARAMETER, "MISSING_PARAMETER", "Missing required field [AgentRuntimeId]", false));
+  }
+  if (request.GetAgentRuntimeId().empty()) {
+    AWS_LOGSTREAM_ERROR("GetAgentRuntime", "Required field: AgentRuntimeId, must not be empty");
+    return GetAgentRuntimeOutcome(Aws::Client::AWSError<BedrockAgentCoreControlErrors>(
+        BedrockAgentCoreControlErrors::INVALID_PARAMETER_VALUE, "INVALID_PARAMETER_VALUE",
+        "Required field [AgentRuntimeId] must not be empty", false));
   }
 
   auto uriResolver = [&](Aws::Endpoint::ResolveEndpointOutcome& endpointResolutionOutcome) {
@@ -1392,10 +1561,22 @@ GetAgentRuntimeEndpointOutcome BedrockAgentCoreControlClient::GetAgentRuntimeEnd
     return GetAgentRuntimeEndpointOutcome(Aws::Client::AWSError<BedrockAgentCoreControlErrors>(
         BedrockAgentCoreControlErrors::MISSING_PARAMETER, "MISSING_PARAMETER", "Missing required field [AgentRuntimeId]", false));
   }
+  if (request.GetAgentRuntimeId().empty()) {
+    AWS_LOGSTREAM_ERROR("GetAgentRuntimeEndpoint", "Required field: AgentRuntimeId, must not be empty");
+    return GetAgentRuntimeEndpointOutcome(Aws::Client::AWSError<BedrockAgentCoreControlErrors>(
+        BedrockAgentCoreControlErrors::INVALID_PARAMETER_VALUE, "INVALID_PARAMETER_VALUE",
+        "Required field [AgentRuntimeId] must not be empty", false));
+  }
   if (!request.EndpointNameHasBeenSet()) {
     AWS_LOGSTREAM_ERROR("GetAgentRuntimeEndpoint", "Required field: EndpointName, is not set");
     return GetAgentRuntimeEndpointOutcome(Aws::Client::AWSError<BedrockAgentCoreControlErrors>(
         BedrockAgentCoreControlErrors::MISSING_PARAMETER, "MISSING_PARAMETER", "Missing required field [EndpointName]", false));
+  }
+  if (request.GetEndpointName().empty()) {
+    AWS_LOGSTREAM_ERROR("GetAgentRuntimeEndpoint", "Required field: EndpointName, must not be empty");
+    return GetAgentRuntimeEndpointOutcome(Aws::Client::AWSError<BedrockAgentCoreControlErrors>(
+        BedrockAgentCoreControlErrors::INVALID_PARAMETER_VALUE, "INVALID_PARAMETER_VALUE",
+        "Required field [EndpointName] must not be empty", false));
   }
 
   auto uriResolver = [&](Aws::Endpoint::ResolveEndpointOutcome& endpointResolutionOutcome) {
@@ -1429,6 +1610,12 @@ GetBrowserOutcome BedrockAgentCoreControlClient::GetBrowser(const GetBrowserRequ
     return GetBrowserOutcome(Aws::Client::AWSError<BedrockAgentCoreControlErrors>(
         BedrockAgentCoreControlErrors::MISSING_PARAMETER, "MISSING_PARAMETER", "Missing required field [BrowserId]", false));
   }
+  if (request.GetBrowserId().empty()) {
+    AWS_LOGSTREAM_ERROR("GetBrowser", "Required field: BrowserId, must not be empty");
+    return GetBrowserOutcome(Aws::Client::AWSError<BedrockAgentCoreControlErrors>(BedrockAgentCoreControlErrors::INVALID_PARAMETER_VALUE,
+                                                                                  "INVALID_PARAMETER_VALUE",
+                                                                                  "Required field [BrowserId] must not be empty", false));
+  }
 
   auto uriResolver = [&](Aws::Endpoint::ResolveEndpointOutcome& endpointResolutionOutcome) {
     (void)endpointResolutionOutcome;
@@ -1445,6 +1632,12 @@ GetBrowserProfileOutcome BedrockAgentCoreControlClient::GetBrowserProfile(const 
     AWS_LOGSTREAM_ERROR("GetBrowserProfile", "Required field: ProfileId, is not set");
     return GetBrowserProfileOutcome(Aws::Client::AWSError<BedrockAgentCoreControlErrors>(
         BedrockAgentCoreControlErrors::MISSING_PARAMETER, "MISSING_PARAMETER", "Missing required field [ProfileId]", false));
+  }
+  if (request.GetProfileId().empty()) {
+    AWS_LOGSTREAM_ERROR("GetBrowserProfile", "Required field: ProfileId, must not be empty");
+    return GetBrowserProfileOutcome(Aws::Client::AWSError<BedrockAgentCoreControlErrors>(
+        BedrockAgentCoreControlErrors::INVALID_PARAMETER_VALUE, "INVALID_PARAMETER_VALUE", "Required field [ProfileId] must not be empty",
+        false));
   }
 
   auto uriResolver = [&](Aws::Endpoint::ResolveEndpointOutcome& endpointResolutionOutcome) {
@@ -1464,6 +1657,12 @@ GetCapacityProviderOutcome BedrockAgentCoreControlClient::GetCapacityProvider(co
     return GetCapacityProviderOutcome(Aws::Client::AWSError<BedrockAgentCoreControlErrors>(
         BedrockAgentCoreControlErrors::MISSING_PARAMETER, "MISSING_PARAMETER", "Missing required field [CapacityProviderId]", false));
   }
+  if (request.GetCapacityProviderId().empty()) {
+    AWS_LOGSTREAM_ERROR("GetCapacityProvider", "Required field: CapacityProviderId, must not be empty");
+    return GetCapacityProviderOutcome(Aws::Client::AWSError<BedrockAgentCoreControlErrors>(
+        BedrockAgentCoreControlErrors::INVALID_PARAMETER_VALUE, "INVALID_PARAMETER_VALUE",
+        "Required field [CapacityProviderId] must not be empty", false));
+  }
 
   auto uriResolver = [&](Aws::Endpoint::ResolveEndpointOutcome& endpointResolutionOutcome) {
     (void)endpointResolutionOutcome;
@@ -1482,6 +1681,12 @@ GetCodeInterpreterOutcome BedrockAgentCoreControlClient::GetCodeInterpreter(cons
     return GetCodeInterpreterOutcome(Aws::Client::AWSError<BedrockAgentCoreControlErrors>(
         BedrockAgentCoreControlErrors::MISSING_PARAMETER, "MISSING_PARAMETER", "Missing required field [CodeInterpreterId]", false));
   }
+  if (request.GetCodeInterpreterId().empty()) {
+    AWS_LOGSTREAM_ERROR("GetCodeInterpreter", "Required field: CodeInterpreterId, must not be empty");
+    return GetCodeInterpreterOutcome(Aws::Client::AWSError<BedrockAgentCoreControlErrors>(
+        BedrockAgentCoreControlErrors::INVALID_PARAMETER_VALUE, "INVALID_PARAMETER_VALUE",
+        "Required field [CodeInterpreterId] must not be empty", false));
+  }
 
   auto uriResolver = [&](Aws::Endpoint::ResolveEndpointOutcome& endpointResolutionOutcome) {
     (void)endpointResolutionOutcome;
@@ -1499,6 +1704,12 @@ GetConfigurationBundleOutcome BedrockAgentCoreControlClient::GetConfigurationBun
     AWS_LOGSTREAM_ERROR("GetConfigurationBundle", "Required field: BundleId, is not set");
     return GetConfigurationBundleOutcome(Aws::Client::AWSError<BedrockAgentCoreControlErrors>(
         BedrockAgentCoreControlErrors::MISSING_PARAMETER, "MISSING_PARAMETER", "Missing required field [BundleId]", false));
+  }
+  if (request.GetBundleId().empty()) {
+    AWS_LOGSTREAM_ERROR("GetConfigurationBundle", "Required field: BundleId, must not be empty");
+    return GetConfigurationBundleOutcome(Aws::Client::AWSError<BedrockAgentCoreControlErrors>(
+        BedrockAgentCoreControlErrors::INVALID_PARAMETER_VALUE, "INVALID_PARAMETER_VALUE", "Required field [BundleId] must not be empty",
+        false));
   }
 
   auto uriResolver = [&](Aws::Endpoint::ResolveEndpointOutcome& endpointResolutionOutcome) {
@@ -1519,10 +1730,22 @@ GetConfigurationBundleVersionOutcome BedrockAgentCoreControlClient::GetConfigura
     return GetConfigurationBundleVersionOutcome(Aws::Client::AWSError<BedrockAgentCoreControlErrors>(
         BedrockAgentCoreControlErrors::MISSING_PARAMETER, "MISSING_PARAMETER", "Missing required field [BundleId]", false));
   }
+  if (request.GetBundleId().empty()) {
+    AWS_LOGSTREAM_ERROR("GetConfigurationBundleVersion", "Required field: BundleId, must not be empty");
+    return GetConfigurationBundleVersionOutcome(Aws::Client::AWSError<BedrockAgentCoreControlErrors>(
+        BedrockAgentCoreControlErrors::INVALID_PARAMETER_VALUE, "INVALID_PARAMETER_VALUE", "Required field [BundleId] must not be empty",
+        false));
+  }
   if (!request.VersionIdHasBeenSet()) {
     AWS_LOGSTREAM_ERROR("GetConfigurationBundleVersion", "Required field: VersionId, is not set");
     return GetConfigurationBundleVersionOutcome(Aws::Client::AWSError<BedrockAgentCoreControlErrors>(
         BedrockAgentCoreControlErrors::MISSING_PARAMETER, "MISSING_PARAMETER", "Missing required field [VersionId]", false));
+  }
+  if (request.GetVersionId().empty()) {
+    AWS_LOGSTREAM_ERROR("GetConfigurationBundleVersion", "Required field: VersionId, must not be empty");
+    return GetConfigurationBundleVersionOutcome(Aws::Client::AWSError<BedrockAgentCoreControlErrors>(
+        BedrockAgentCoreControlErrors::INVALID_PARAMETER_VALUE, "INVALID_PARAMETER_VALUE", "Required field [VersionId] must not be empty",
+        false));
   }
 
   auto uriResolver = [&](Aws::Endpoint::ResolveEndpointOutcome& endpointResolutionOutcome) {
@@ -1555,6 +1778,12 @@ GetDatasetOutcome BedrockAgentCoreControlClient::GetDataset(const GetDatasetRequ
     return GetDatasetOutcome(Aws::Client::AWSError<BedrockAgentCoreControlErrors>(
         BedrockAgentCoreControlErrors::MISSING_PARAMETER, "MISSING_PARAMETER", "Missing required field [DatasetId]", false));
   }
+  if (request.GetDatasetId().empty()) {
+    AWS_LOGSTREAM_ERROR("GetDataset", "Required field: DatasetId, must not be empty");
+    return GetDatasetOutcome(Aws::Client::AWSError<BedrockAgentCoreControlErrors>(BedrockAgentCoreControlErrors::INVALID_PARAMETER_VALUE,
+                                                                                  "INVALID_PARAMETER_VALUE",
+                                                                                  "Required field [DatasetId] must not be empty", false));
+  }
 
   auto uriResolver = [&](Aws::Endpoint::ResolveEndpointOutcome& endpointResolutionOutcome) {
     (void)endpointResolutionOutcome;
@@ -1571,6 +1800,12 @@ GetEvaluatorOutcome BedrockAgentCoreControlClient::GetEvaluator(const GetEvaluat
     AWS_LOGSTREAM_ERROR("GetEvaluator", "Required field: EvaluatorId, is not set");
     return GetEvaluatorOutcome(Aws::Client::AWSError<BedrockAgentCoreControlErrors>(
         BedrockAgentCoreControlErrors::MISSING_PARAMETER, "MISSING_PARAMETER", "Missing required field [EvaluatorId]", false));
+  }
+  if (request.GetEvaluatorId().empty()) {
+    AWS_LOGSTREAM_ERROR("GetEvaluator", "Required field: EvaluatorId, must not be empty");
+    return GetEvaluatorOutcome(Aws::Client::AWSError<BedrockAgentCoreControlErrors>(
+        BedrockAgentCoreControlErrors::INVALID_PARAMETER_VALUE, "INVALID_PARAMETER_VALUE", "Required field [EvaluatorId] must not be empty",
+        false));
   }
 
   auto uriResolver = [&](Aws::Endpoint::ResolveEndpointOutcome& endpointResolutionOutcome) {
@@ -1589,6 +1824,12 @@ GetGatewayOutcome BedrockAgentCoreControlClient::GetGateway(const GetGatewayRequ
     return GetGatewayOutcome(Aws::Client::AWSError<BedrockAgentCoreControlErrors>(
         BedrockAgentCoreControlErrors::MISSING_PARAMETER, "MISSING_PARAMETER", "Missing required field [GatewayIdentifier]", false));
   }
+  if (request.GetGatewayIdentifier().empty()) {
+    AWS_LOGSTREAM_ERROR("GetGateway", "Required field: GatewayIdentifier, must not be empty");
+    return GetGatewayOutcome(Aws::Client::AWSError<BedrockAgentCoreControlErrors>(
+        BedrockAgentCoreControlErrors::INVALID_PARAMETER_VALUE, "INVALID_PARAMETER_VALUE",
+        "Required field [GatewayIdentifier] must not be empty", false));
+  }
 
   auto uriResolver = [&](Aws::Endpoint::ResolveEndpointOutcome& endpointResolutionOutcome) {
     (void)endpointResolutionOutcome;
@@ -1606,10 +1847,22 @@ GetGatewayRateLimitOutcome BedrockAgentCoreControlClient::GetGatewayRateLimit(co
     return GetGatewayRateLimitOutcome(Aws::Client::AWSError<BedrockAgentCoreControlErrors>(
         BedrockAgentCoreControlErrors::MISSING_PARAMETER, "MISSING_PARAMETER", "Missing required field [GatewayIdentifier]", false));
   }
+  if (request.GetGatewayIdentifier().empty()) {
+    AWS_LOGSTREAM_ERROR("GetGatewayRateLimit", "Required field: GatewayIdentifier, must not be empty");
+    return GetGatewayRateLimitOutcome(Aws::Client::AWSError<BedrockAgentCoreControlErrors>(
+        BedrockAgentCoreControlErrors::INVALID_PARAMETER_VALUE, "INVALID_PARAMETER_VALUE",
+        "Required field [GatewayIdentifier] must not be empty", false));
+  }
   if (!request.RateLimitIdHasBeenSet()) {
     AWS_LOGSTREAM_ERROR("GetGatewayRateLimit", "Required field: RateLimitId, is not set");
     return GetGatewayRateLimitOutcome(Aws::Client::AWSError<BedrockAgentCoreControlErrors>(
         BedrockAgentCoreControlErrors::MISSING_PARAMETER, "MISSING_PARAMETER", "Missing required field [RateLimitId]", false));
+  }
+  if (request.GetRateLimitId().empty()) {
+    AWS_LOGSTREAM_ERROR("GetGatewayRateLimit", "Required field: RateLimitId, must not be empty");
+    return GetGatewayRateLimitOutcome(Aws::Client::AWSError<BedrockAgentCoreControlErrors>(
+        BedrockAgentCoreControlErrors::INVALID_PARAMETER_VALUE, "INVALID_PARAMETER_VALUE", "Required field [RateLimitId] must not be empty",
+        false));
   }
 
   auto uriResolver = [&](Aws::Endpoint::ResolveEndpointOutcome& endpointResolutionOutcome) {
@@ -1631,10 +1884,22 @@ GetGatewayRuleOutcome BedrockAgentCoreControlClient::GetGatewayRule(const GetGat
     return GetGatewayRuleOutcome(Aws::Client::AWSError<BedrockAgentCoreControlErrors>(
         BedrockAgentCoreControlErrors::MISSING_PARAMETER, "MISSING_PARAMETER", "Missing required field [GatewayIdentifier]", false));
   }
+  if (request.GetGatewayIdentifier().empty()) {
+    AWS_LOGSTREAM_ERROR("GetGatewayRule", "Required field: GatewayIdentifier, must not be empty");
+    return GetGatewayRuleOutcome(Aws::Client::AWSError<BedrockAgentCoreControlErrors>(
+        BedrockAgentCoreControlErrors::INVALID_PARAMETER_VALUE, "INVALID_PARAMETER_VALUE",
+        "Required field [GatewayIdentifier] must not be empty", false));
+  }
   if (!request.RuleIdHasBeenSet()) {
     AWS_LOGSTREAM_ERROR("GetGatewayRule", "Required field: RuleId, is not set");
     return GetGatewayRuleOutcome(Aws::Client::AWSError<BedrockAgentCoreControlErrors>(
         BedrockAgentCoreControlErrors::MISSING_PARAMETER, "MISSING_PARAMETER", "Missing required field [RuleId]", false));
+  }
+  if (request.GetRuleId().empty()) {
+    AWS_LOGSTREAM_ERROR("GetGatewayRule", "Required field: RuleId, must not be empty");
+    return GetGatewayRuleOutcome(Aws::Client::AWSError<BedrockAgentCoreControlErrors>(
+        BedrockAgentCoreControlErrors::INVALID_PARAMETER_VALUE, "INVALID_PARAMETER_VALUE", "Required field [RuleId] must not be empty",
+        false));
   }
 
   auto uriResolver = [&](Aws::Endpoint::ResolveEndpointOutcome& endpointResolutionOutcome) {
@@ -1655,10 +1920,22 @@ GetGatewayTargetOutcome BedrockAgentCoreControlClient::GetGatewayTarget(const Ge
     return GetGatewayTargetOutcome(Aws::Client::AWSError<BedrockAgentCoreControlErrors>(
         BedrockAgentCoreControlErrors::MISSING_PARAMETER, "MISSING_PARAMETER", "Missing required field [GatewayIdentifier]", false));
   }
+  if (request.GetGatewayIdentifier().empty()) {
+    AWS_LOGSTREAM_ERROR("GetGatewayTarget", "Required field: GatewayIdentifier, must not be empty");
+    return GetGatewayTargetOutcome(Aws::Client::AWSError<BedrockAgentCoreControlErrors>(
+        BedrockAgentCoreControlErrors::INVALID_PARAMETER_VALUE, "INVALID_PARAMETER_VALUE",
+        "Required field [GatewayIdentifier] must not be empty", false));
+  }
   if (!request.TargetIdHasBeenSet()) {
     AWS_LOGSTREAM_ERROR("GetGatewayTarget", "Required field: TargetId, is not set");
     return GetGatewayTargetOutcome(Aws::Client::AWSError<BedrockAgentCoreControlErrors>(
         BedrockAgentCoreControlErrors::MISSING_PARAMETER, "MISSING_PARAMETER", "Missing required field [TargetId]", false));
+  }
+  if (request.GetTargetId().empty()) {
+    AWS_LOGSTREAM_ERROR("GetGatewayTarget", "Required field: TargetId, must not be empty");
+    return GetGatewayTargetOutcome(Aws::Client::AWSError<BedrockAgentCoreControlErrors>(
+        BedrockAgentCoreControlErrors::INVALID_PARAMETER_VALUE, "INVALID_PARAMETER_VALUE", "Required field [TargetId] must not be empty",
+        false));
   }
 
   auto uriResolver = [&](Aws::Endpoint::ResolveEndpointOutcome& endpointResolutionOutcome) {
@@ -1680,6 +1957,12 @@ GetHarnessOutcome BedrockAgentCoreControlClient::GetHarness(const GetHarnessRequ
     return GetHarnessOutcome(Aws::Client::AWSError<BedrockAgentCoreControlErrors>(
         BedrockAgentCoreControlErrors::MISSING_PARAMETER, "MISSING_PARAMETER", "Missing required field [HarnessId]", false));
   }
+  if (request.GetHarnessId().empty()) {
+    AWS_LOGSTREAM_ERROR("GetHarness", "Required field: HarnessId, must not be empty");
+    return GetHarnessOutcome(Aws::Client::AWSError<BedrockAgentCoreControlErrors>(BedrockAgentCoreControlErrors::INVALID_PARAMETER_VALUE,
+                                                                                  "INVALID_PARAMETER_VALUE",
+                                                                                  "Required field [HarnessId] must not be empty", false));
+  }
 
   auto uriResolver = [&](Aws::Endpoint::ResolveEndpointOutcome& endpointResolutionOutcome) {
     (void)endpointResolutionOutcome;
@@ -1697,10 +1980,22 @@ GetHarnessEndpointOutcome BedrockAgentCoreControlClient::GetHarnessEndpoint(cons
     return GetHarnessEndpointOutcome(Aws::Client::AWSError<BedrockAgentCoreControlErrors>(
         BedrockAgentCoreControlErrors::MISSING_PARAMETER, "MISSING_PARAMETER", "Missing required field [HarnessId]", false));
   }
+  if (request.GetHarnessId().empty()) {
+    AWS_LOGSTREAM_ERROR("GetHarnessEndpoint", "Required field: HarnessId, must not be empty");
+    return GetHarnessEndpointOutcome(Aws::Client::AWSError<BedrockAgentCoreControlErrors>(
+        BedrockAgentCoreControlErrors::INVALID_PARAMETER_VALUE, "INVALID_PARAMETER_VALUE", "Required field [HarnessId] must not be empty",
+        false));
+  }
   if (!request.EndpointNameHasBeenSet()) {
     AWS_LOGSTREAM_ERROR("GetHarnessEndpoint", "Required field: EndpointName, is not set");
     return GetHarnessEndpointOutcome(Aws::Client::AWSError<BedrockAgentCoreControlErrors>(
         BedrockAgentCoreControlErrors::MISSING_PARAMETER, "MISSING_PARAMETER", "Missing required field [EndpointName]", false));
+  }
+  if (request.GetEndpointName().empty()) {
+    AWS_LOGSTREAM_ERROR("GetHarnessEndpoint", "Required field: EndpointName, must not be empty");
+    return GetHarnessEndpointOutcome(Aws::Client::AWSError<BedrockAgentCoreControlErrors>(
+        BedrockAgentCoreControlErrors::INVALID_PARAMETER_VALUE, "INVALID_PARAMETER_VALUE",
+        "Required field [EndpointName] must not be empty", false));
   }
 
   auto uriResolver = [&](Aws::Endpoint::ResolveEndpointOutcome& endpointResolutionOutcome) {
@@ -1721,6 +2016,12 @@ GetMemoryOutcome BedrockAgentCoreControlClient::GetMemory(const GetMemoryRequest
     AWS_LOGSTREAM_ERROR("GetMemory", "Required field: MemoryId, is not set");
     return GetMemoryOutcome(Aws::Client::AWSError<BedrockAgentCoreControlErrors>(
         BedrockAgentCoreControlErrors::MISSING_PARAMETER, "MISSING_PARAMETER", "Missing required field [MemoryId]", false));
+  }
+  if (request.GetMemoryId().empty()) {
+    AWS_LOGSTREAM_ERROR("GetMemory", "Required field: MemoryId, must not be empty");
+    return GetMemoryOutcome(Aws::Client::AWSError<BedrockAgentCoreControlErrors>(BedrockAgentCoreControlErrors::INVALID_PARAMETER_VALUE,
+                                                                                 "INVALID_PARAMETER_VALUE",
+                                                                                 "Required field [MemoryId] must not be empty", false));
   }
 
   auto uriResolver = [&](Aws::Endpoint::ResolveEndpointOutcome& endpointResolutionOutcome) {
@@ -1753,6 +2054,12 @@ GetOnlineEvaluationConfigOutcome BedrockAgentCoreControlClient::GetOnlineEvaluat
     return GetOnlineEvaluationConfigOutcome(Aws::Client::AWSError<BedrockAgentCoreControlErrors>(
         BedrockAgentCoreControlErrors::MISSING_PARAMETER, "MISSING_PARAMETER", "Missing required field [OnlineEvaluationConfigId]", false));
   }
+  if (request.GetOnlineEvaluationConfigId().empty()) {
+    AWS_LOGSTREAM_ERROR("GetOnlineEvaluationConfig", "Required field: OnlineEvaluationConfigId, must not be empty");
+    return GetOnlineEvaluationConfigOutcome(Aws::Client::AWSError<BedrockAgentCoreControlErrors>(
+        BedrockAgentCoreControlErrors::INVALID_PARAMETER_VALUE, "INVALID_PARAMETER_VALUE",
+        "Required field [OnlineEvaluationConfigId] must not be empty", false));
+  }
 
   auto uriResolver = [&](Aws::Endpoint::ResolveEndpointOutcome& endpointResolutionOutcome) {
     (void)endpointResolutionOutcome;
@@ -1771,10 +2078,22 @@ GetPaymentConnectorOutcome BedrockAgentCoreControlClient::GetPaymentConnector(co
     return GetPaymentConnectorOutcome(Aws::Client::AWSError<BedrockAgentCoreControlErrors>(
         BedrockAgentCoreControlErrors::MISSING_PARAMETER, "MISSING_PARAMETER", "Missing required field [PaymentManagerId]", false));
   }
+  if (request.GetPaymentManagerId().empty()) {
+    AWS_LOGSTREAM_ERROR("GetPaymentConnector", "Required field: PaymentManagerId, must not be empty");
+    return GetPaymentConnectorOutcome(Aws::Client::AWSError<BedrockAgentCoreControlErrors>(
+        BedrockAgentCoreControlErrors::INVALID_PARAMETER_VALUE, "INVALID_PARAMETER_VALUE",
+        "Required field [PaymentManagerId] must not be empty", false));
+  }
   if (!request.PaymentConnectorIdHasBeenSet()) {
     AWS_LOGSTREAM_ERROR("GetPaymentConnector", "Required field: PaymentConnectorId, is not set");
     return GetPaymentConnectorOutcome(Aws::Client::AWSError<BedrockAgentCoreControlErrors>(
         BedrockAgentCoreControlErrors::MISSING_PARAMETER, "MISSING_PARAMETER", "Missing required field [PaymentConnectorId]", false));
+  }
+  if (request.GetPaymentConnectorId().empty()) {
+    AWS_LOGSTREAM_ERROR("GetPaymentConnector", "Required field: PaymentConnectorId, must not be empty");
+    return GetPaymentConnectorOutcome(Aws::Client::AWSError<BedrockAgentCoreControlErrors>(
+        BedrockAgentCoreControlErrors::INVALID_PARAMETER_VALUE, "INVALID_PARAMETER_VALUE",
+        "Required field [PaymentConnectorId] must not be empty", false));
   }
 
   auto uriResolver = [&](Aws::Endpoint::ResolveEndpointOutcome& endpointResolutionOutcome) {
@@ -1808,6 +2127,12 @@ GetPaymentManagerOutcome BedrockAgentCoreControlClient::GetPaymentManager(const 
     return GetPaymentManagerOutcome(Aws::Client::AWSError<BedrockAgentCoreControlErrors>(
         BedrockAgentCoreControlErrors::MISSING_PARAMETER, "MISSING_PARAMETER", "Missing required field [PaymentManagerId]", false));
   }
+  if (request.GetPaymentManagerId().empty()) {
+    AWS_LOGSTREAM_ERROR("GetPaymentManager", "Required field: PaymentManagerId, must not be empty");
+    return GetPaymentManagerOutcome(Aws::Client::AWSError<BedrockAgentCoreControlErrors>(
+        BedrockAgentCoreControlErrors::INVALID_PARAMETER_VALUE, "INVALID_PARAMETER_VALUE",
+        "Required field [PaymentManagerId] must not be empty", false));
+  }
 
   auto uriResolver = [&](Aws::Endpoint::ResolveEndpointOutcome& endpointResolutionOutcome) {
     (void)endpointResolutionOutcome;
@@ -1826,10 +2151,22 @@ GetPolicyOutcome BedrockAgentCoreControlClient::GetPolicy(const GetPolicyRequest
     return GetPolicyOutcome(Aws::Client::AWSError<BedrockAgentCoreControlErrors>(
         BedrockAgentCoreControlErrors::MISSING_PARAMETER, "MISSING_PARAMETER", "Missing required field [PolicyEngineId]", false));
   }
+  if (request.GetPolicyEngineId().empty()) {
+    AWS_LOGSTREAM_ERROR("GetPolicy", "Required field: PolicyEngineId, must not be empty");
+    return GetPolicyOutcome(Aws::Client::AWSError<BedrockAgentCoreControlErrors>(
+        BedrockAgentCoreControlErrors::INVALID_PARAMETER_VALUE, "INVALID_PARAMETER_VALUE",
+        "Required field [PolicyEngineId] must not be empty", false));
+  }
   if (!request.PolicyIdHasBeenSet()) {
     AWS_LOGSTREAM_ERROR("GetPolicy", "Required field: PolicyId, is not set");
     return GetPolicyOutcome(Aws::Client::AWSError<BedrockAgentCoreControlErrors>(
         BedrockAgentCoreControlErrors::MISSING_PARAMETER, "MISSING_PARAMETER", "Missing required field [PolicyId]", false));
+  }
+  if (request.GetPolicyId().empty()) {
+    AWS_LOGSTREAM_ERROR("GetPolicy", "Required field: PolicyId, must not be empty");
+    return GetPolicyOutcome(Aws::Client::AWSError<BedrockAgentCoreControlErrors>(BedrockAgentCoreControlErrors::INVALID_PARAMETER_VALUE,
+                                                                                 "INVALID_PARAMETER_VALUE",
+                                                                                 "Required field [PolicyId] must not be empty", false));
   }
 
   auto uriResolver = [&](Aws::Endpoint::ResolveEndpointOutcome& endpointResolutionOutcome) {
@@ -1850,6 +2187,12 @@ GetPolicyEngineOutcome BedrockAgentCoreControlClient::GetPolicyEngine(const GetP
     return GetPolicyEngineOutcome(Aws::Client::AWSError<BedrockAgentCoreControlErrors>(
         BedrockAgentCoreControlErrors::MISSING_PARAMETER, "MISSING_PARAMETER", "Missing required field [PolicyEngineId]", false));
   }
+  if (request.GetPolicyEngineId().empty()) {
+    AWS_LOGSTREAM_ERROR("GetPolicyEngine", "Required field: PolicyEngineId, must not be empty");
+    return GetPolicyEngineOutcome(Aws::Client::AWSError<BedrockAgentCoreControlErrors>(
+        BedrockAgentCoreControlErrors::INVALID_PARAMETER_VALUE, "INVALID_PARAMETER_VALUE",
+        "Required field [PolicyEngineId] must not be empty", false));
+  }
 
   auto uriResolver = [&](Aws::Endpoint::ResolveEndpointOutcome& endpointResolutionOutcome) {
     (void)endpointResolutionOutcome;
@@ -1867,6 +2210,12 @@ GetPolicyEngineSummaryOutcome BedrockAgentCoreControlClient::GetPolicyEngineSumm
     AWS_LOGSTREAM_ERROR("GetPolicyEngineSummary", "Required field: PolicyEngineId, is not set");
     return GetPolicyEngineSummaryOutcome(Aws::Client::AWSError<BedrockAgentCoreControlErrors>(
         BedrockAgentCoreControlErrors::MISSING_PARAMETER, "MISSING_PARAMETER", "Missing required field [PolicyEngineId]", false));
+  }
+  if (request.GetPolicyEngineId().empty()) {
+    AWS_LOGSTREAM_ERROR("GetPolicyEngineSummary", "Required field: PolicyEngineId, must not be empty");
+    return GetPolicyEngineSummaryOutcome(Aws::Client::AWSError<BedrockAgentCoreControlErrors>(
+        BedrockAgentCoreControlErrors::INVALID_PARAMETER_VALUE, "INVALID_PARAMETER_VALUE",
+        "Required field [PolicyEngineId] must not be empty", false));
   }
 
   auto uriResolver = [&](Aws::Endpoint::ResolveEndpointOutcome& endpointResolutionOutcome) {
@@ -1886,10 +2235,22 @@ GetPolicyGenerationOutcome BedrockAgentCoreControlClient::GetPolicyGeneration(co
     return GetPolicyGenerationOutcome(Aws::Client::AWSError<BedrockAgentCoreControlErrors>(
         BedrockAgentCoreControlErrors::MISSING_PARAMETER, "MISSING_PARAMETER", "Missing required field [PolicyGenerationId]", false));
   }
+  if (request.GetPolicyGenerationId().empty()) {
+    AWS_LOGSTREAM_ERROR("GetPolicyGeneration", "Required field: PolicyGenerationId, must not be empty");
+    return GetPolicyGenerationOutcome(Aws::Client::AWSError<BedrockAgentCoreControlErrors>(
+        BedrockAgentCoreControlErrors::INVALID_PARAMETER_VALUE, "INVALID_PARAMETER_VALUE",
+        "Required field [PolicyGenerationId] must not be empty", false));
+  }
   if (!request.PolicyEngineIdHasBeenSet()) {
     AWS_LOGSTREAM_ERROR("GetPolicyGeneration", "Required field: PolicyEngineId, is not set");
     return GetPolicyGenerationOutcome(Aws::Client::AWSError<BedrockAgentCoreControlErrors>(
         BedrockAgentCoreControlErrors::MISSING_PARAMETER, "MISSING_PARAMETER", "Missing required field [PolicyEngineId]", false));
+  }
+  if (request.GetPolicyEngineId().empty()) {
+    AWS_LOGSTREAM_ERROR("GetPolicyGeneration", "Required field: PolicyEngineId, must not be empty");
+    return GetPolicyGenerationOutcome(Aws::Client::AWSError<BedrockAgentCoreControlErrors>(
+        BedrockAgentCoreControlErrors::INVALID_PARAMETER_VALUE, "INVALID_PARAMETER_VALUE",
+        "Required field [PolicyEngineId] must not be empty", false));
   }
 
   auto uriResolver = [&](Aws::Endpoint::ResolveEndpointOutcome& endpointResolutionOutcome) {
@@ -1912,10 +2273,22 @@ GetPolicyGenerationSummaryOutcome BedrockAgentCoreControlClient::GetPolicyGenera
     return GetPolicyGenerationSummaryOutcome(Aws::Client::AWSError<BedrockAgentCoreControlErrors>(
         BedrockAgentCoreControlErrors::MISSING_PARAMETER, "MISSING_PARAMETER", "Missing required field [PolicyGenerationId]", false));
   }
+  if (request.GetPolicyGenerationId().empty()) {
+    AWS_LOGSTREAM_ERROR("GetPolicyGenerationSummary", "Required field: PolicyGenerationId, must not be empty");
+    return GetPolicyGenerationSummaryOutcome(Aws::Client::AWSError<BedrockAgentCoreControlErrors>(
+        BedrockAgentCoreControlErrors::INVALID_PARAMETER_VALUE, "INVALID_PARAMETER_VALUE",
+        "Required field [PolicyGenerationId] must not be empty", false));
+  }
   if (!request.PolicyEngineIdHasBeenSet()) {
     AWS_LOGSTREAM_ERROR("GetPolicyGenerationSummary", "Required field: PolicyEngineId, is not set");
     return GetPolicyGenerationSummaryOutcome(Aws::Client::AWSError<BedrockAgentCoreControlErrors>(
         BedrockAgentCoreControlErrors::MISSING_PARAMETER, "MISSING_PARAMETER", "Missing required field [PolicyEngineId]", false));
+  }
+  if (request.GetPolicyEngineId().empty()) {
+    AWS_LOGSTREAM_ERROR("GetPolicyGenerationSummary", "Required field: PolicyEngineId, must not be empty");
+    return GetPolicyGenerationSummaryOutcome(Aws::Client::AWSError<BedrockAgentCoreControlErrors>(
+        BedrockAgentCoreControlErrors::INVALID_PARAMETER_VALUE, "INVALID_PARAMETER_VALUE",
+        "Required field [PolicyEngineId] must not be empty", false));
   }
 
   auto uriResolver = [&](Aws::Endpoint::ResolveEndpointOutcome& endpointResolutionOutcome) {
@@ -1937,10 +2310,22 @@ GetPolicySummaryOutcome BedrockAgentCoreControlClient::GetPolicySummary(const Ge
     return GetPolicySummaryOutcome(Aws::Client::AWSError<BedrockAgentCoreControlErrors>(
         BedrockAgentCoreControlErrors::MISSING_PARAMETER, "MISSING_PARAMETER", "Missing required field [PolicyEngineId]", false));
   }
+  if (request.GetPolicyEngineId().empty()) {
+    AWS_LOGSTREAM_ERROR("GetPolicySummary", "Required field: PolicyEngineId, must not be empty");
+    return GetPolicySummaryOutcome(Aws::Client::AWSError<BedrockAgentCoreControlErrors>(
+        BedrockAgentCoreControlErrors::INVALID_PARAMETER_VALUE, "INVALID_PARAMETER_VALUE",
+        "Required field [PolicyEngineId] must not be empty", false));
+  }
   if (!request.PolicyIdHasBeenSet()) {
     AWS_LOGSTREAM_ERROR("GetPolicySummary", "Required field: PolicyId, is not set");
     return GetPolicySummaryOutcome(Aws::Client::AWSError<BedrockAgentCoreControlErrors>(
         BedrockAgentCoreControlErrors::MISSING_PARAMETER, "MISSING_PARAMETER", "Missing required field [PolicyId]", false));
+  }
+  if (request.GetPolicyId().empty()) {
+    AWS_LOGSTREAM_ERROR("GetPolicySummary", "Required field: PolicyId, must not be empty");
+    return GetPolicySummaryOutcome(Aws::Client::AWSError<BedrockAgentCoreControlErrors>(
+        BedrockAgentCoreControlErrors::INVALID_PARAMETER_VALUE, "INVALID_PARAMETER_VALUE", "Required field [PolicyId] must not be empty",
+        false));
   }
 
   auto uriResolver = [&](Aws::Endpoint::ResolveEndpointOutcome& endpointResolutionOutcome) {
@@ -1956,53 +2341,17 @@ GetPolicySummaryOutcome BedrockAgentCoreControlClient::GetPolicySummary(const Ge
                             : GetPolicySummaryOutcome(std::move(result.GetError()));
 }
 
-GetRegistryOutcome BedrockAgentCoreControlClient::GetRegistry(const GetRegistryRequest& request) const {
-  if (!request.RegistryIdHasBeenSet()) {
-    AWS_LOGSTREAM_ERROR("GetRegistry", "Required field: RegistryId, is not set");
-    return GetRegistryOutcome(Aws::Client::AWSError<BedrockAgentCoreControlErrors>(
-        BedrockAgentCoreControlErrors::MISSING_PARAMETER, "MISSING_PARAMETER", "Missing required field [RegistryId]", false));
-  }
-
-  auto uriResolver = [&](Aws::Endpoint::ResolveEndpointOutcome& endpointResolutionOutcome) {
-    (void)endpointResolutionOutcome;
-    endpointResolutionOutcome.GetResult().AddPathSegments("/registries/");
-    endpointResolutionOutcome.GetResult().AddPathSegment(request.GetRegistryId());
-  };
-
-  auto result = InvokeServiceOperation(request, uriResolver, Aws::Http::HttpMethod::HTTP_GET);
-  return result.IsSuccess() ? GetRegistryOutcome(result.GetResultWithOwnership()) : GetRegistryOutcome(std::move(result.GetError()));
-}
-
-GetRegistryRecordOutcome BedrockAgentCoreControlClient::GetRegistryRecord(const GetRegistryRecordRequest& request) const {
-  if (!request.RegistryIdHasBeenSet()) {
-    AWS_LOGSTREAM_ERROR("GetRegistryRecord", "Required field: RegistryId, is not set");
-    return GetRegistryRecordOutcome(Aws::Client::AWSError<BedrockAgentCoreControlErrors>(
-        BedrockAgentCoreControlErrors::MISSING_PARAMETER, "MISSING_PARAMETER", "Missing required field [RegistryId]", false));
-  }
-  if (!request.RecordIdHasBeenSet()) {
-    AWS_LOGSTREAM_ERROR("GetRegistryRecord", "Required field: RecordId, is not set");
-    return GetRegistryRecordOutcome(Aws::Client::AWSError<BedrockAgentCoreControlErrors>(
-        BedrockAgentCoreControlErrors::MISSING_PARAMETER, "MISSING_PARAMETER", "Missing required field [RecordId]", false));
-  }
-
-  auto uriResolver = [&](Aws::Endpoint::ResolveEndpointOutcome& endpointResolutionOutcome) {
-    (void)endpointResolutionOutcome;
-    endpointResolutionOutcome.GetResult().AddPathSegments("/registries/");
-    endpointResolutionOutcome.GetResult().AddPathSegment(request.GetRegistryId());
-    endpointResolutionOutcome.GetResult().AddPathSegments("/records/");
-    endpointResolutionOutcome.GetResult().AddPathSegment(request.GetRecordId());
-  };
-
-  auto result = InvokeServiceOperation(request, uriResolver, Aws::Http::HttpMethod::HTTP_GET);
-  return result.IsSuccess() ? GetRegistryRecordOutcome(result.GetResultWithOwnership())
-                            : GetRegistryRecordOutcome(std::move(result.GetError()));
-}
-
 GetResourcePolicyOutcome BedrockAgentCoreControlClient::GetResourcePolicy(const GetResourcePolicyRequest& request) const {
   if (!request.ResourceArnHasBeenSet()) {
     AWS_LOGSTREAM_ERROR("GetResourcePolicy", "Required field: ResourceArn, is not set");
     return GetResourcePolicyOutcome(Aws::Client::AWSError<BedrockAgentCoreControlErrors>(
         BedrockAgentCoreControlErrors::MISSING_PARAMETER, "MISSING_PARAMETER", "Missing required field [ResourceArn]", false));
+  }
+  if (request.GetResourceArn().empty()) {
+    AWS_LOGSTREAM_ERROR("GetResourcePolicy", "Required field: ResourceArn, must not be empty");
+    return GetResourcePolicyOutcome(Aws::Client::AWSError<BedrockAgentCoreControlErrors>(
+        BedrockAgentCoreControlErrors::INVALID_PARAMETER_VALUE, "INVALID_PARAMETER_VALUE", "Required field [ResourceArn] must not be empty",
+        false));
   }
 
   auto uriResolver = [&](Aws::Endpoint::ResolveEndpointOutcome& endpointResolutionOutcome) {
@@ -2055,6 +2404,12 @@ ListAgentRuntimeEndpointsOutcome BedrockAgentCoreControlClient::ListAgentRuntime
     return ListAgentRuntimeEndpointsOutcome(Aws::Client::AWSError<BedrockAgentCoreControlErrors>(
         BedrockAgentCoreControlErrors::MISSING_PARAMETER, "MISSING_PARAMETER", "Missing required field [AgentRuntimeId]", false));
   }
+  if (request.GetAgentRuntimeId().empty()) {
+    AWS_LOGSTREAM_ERROR("ListAgentRuntimeEndpoints", "Required field: AgentRuntimeId, must not be empty");
+    return ListAgentRuntimeEndpointsOutcome(Aws::Client::AWSError<BedrockAgentCoreControlErrors>(
+        BedrockAgentCoreControlErrors::INVALID_PARAMETER_VALUE, "INVALID_PARAMETER_VALUE",
+        "Required field [AgentRuntimeId] must not be empty", false));
+  }
 
   auto uriResolver = [&](Aws::Endpoint::ResolveEndpointOutcome& endpointResolutionOutcome) {
     (void)endpointResolutionOutcome;
@@ -2075,6 +2430,12 @@ ListAgentRuntimeVersionsOutcome BedrockAgentCoreControlClient::ListAgentRuntimeV
     return ListAgentRuntimeVersionsOutcome(Aws::Client::AWSError<BedrockAgentCoreControlErrors>(
         BedrockAgentCoreControlErrors::MISSING_PARAMETER, "MISSING_PARAMETER", "Missing required field [AgentRuntimeId]", false));
   }
+  if (request.GetAgentRuntimeId().empty()) {
+    AWS_LOGSTREAM_ERROR("ListAgentRuntimeVersions", "Required field: AgentRuntimeId, must not be empty");
+    return ListAgentRuntimeVersionsOutcome(Aws::Client::AWSError<BedrockAgentCoreControlErrors>(
+        BedrockAgentCoreControlErrors::INVALID_PARAMETER_VALUE, "INVALID_PARAMETER_VALUE",
+        "Required field [AgentRuntimeId] must not be empty", false));
+  }
 
   auto uriResolver = [&](Aws::Endpoint::ResolveEndpointOutcome& endpointResolutionOutcome) {
     (void)endpointResolutionOutcome;
@@ -2094,6 +2455,12 @@ ListAgentRuntimeVersionsByCapacityProviderOutcome BedrockAgentCoreControlClient:
     AWS_LOGSTREAM_ERROR("ListAgentRuntimeVersionsByCapacityProvider", "Required field: CapacityProviderId, is not set");
     return ListAgentRuntimeVersionsByCapacityProviderOutcome(Aws::Client::AWSError<BedrockAgentCoreControlErrors>(
         BedrockAgentCoreControlErrors::MISSING_PARAMETER, "MISSING_PARAMETER", "Missing required field [CapacityProviderId]", false));
+  }
+  if (request.GetCapacityProviderId().empty()) {
+    AWS_LOGSTREAM_ERROR("ListAgentRuntimeVersionsByCapacityProvider", "Required field: CapacityProviderId, must not be empty");
+    return ListAgentRuntimeVersionsByCapacityProviderOutcome(Aws::Client::AWSError<BedrockAgentCoreControlErrors>(
+        BedrockAgentCoreControlErrors::INVALID_PARAMETER_VALUE, "INVALID_PARAMETER_VALUE",
+        "Required field [CapacityProviderId] must not be empty", false));
   }
 
   auto uriResolver = [&](Aws::Endpoint::ResolveEndpointOutcome& endpointResolutionOutcome) {
@@ -2181,6 +2548,12 @@ ListConfigurationBundleVersionsOutcome BedrockAgentCoreControlClient::ListConfig
     return ListConfigurationBundleVersionsOutcome(Aws::Client::AWSError<BedrockAgentCoreControlErrors>(
         BedrockAgentCoreControlErrors::MISSING_PARAMETER, "MISSING_PARAMETER", "Missing required field [BundleId]", false));
   }
+  if (request.GetBundleId().empty()) {
+    AWS_LOGSTREAM_ERROR("ListConfigurationBundleVersions", "Required field: BundleId, must not be empty");
+    return ListConfigurationBundleVersionsOutcome(Aws::Client::AWSError<BedrockAgentCoreControlErrors>(
+        BedrockAgentCoreControlErrors::INVALID_PARAMETER_VALUE, "INVALID_PARAMETER_VALUE", "Required field [BundleId] must not be empty",
+        false));
+  }
 
   auto uriResolver = [&](Aws::Endpoint::ResolveEndpointOutcome& endpointResolutionOutcome) {
     (void)endpointResolutionOutcome;
@@ -2223,6 +2596,12 @@ ListDatasetExamplesOutcome BedrockAgentCoreControlClient::ListDatasetExamples(co
     return ListDatasetExamplesOutcome(Aws::Client::AWSError<BedrockAgentCoreControlErrors>(
         BedrockAgentCoreControlErrors::MISSING_PARAMETER, "MISSING_PARAMETER", "Missing required field [DatasetId]", false));
   }
+  if (request.GetDatasetId().empty()) {
+    AWS_LOGSTREAM_ERROR("ListDatasetExamples", "Required field: DatasetId, must not be empty");
+    return ListDatasetExamplesOutcome(Aws::Client::AWSError<BedrockAgentCoreControlErrors>(
+        BedrockAgentCoreControlErrors::INVALID_PARAMETER_VALUE, "INVALID_PARAMETER_VALUE", "Required field [DatasetId] must not be empty",
+        false));
+  }
 
   auto uriResolver = [&](Aws::Endpoint::ResolveEndpointOutcome& endpointResolutionOutcome) {
     (void)endpointResolutionOutcome;
@@ -2241,6 +2620,12 @@ ListDatasetVersionsOutcome BedrockAgentCoreControlClient::ListDatasetVersions(co
     AWS_LOGSTREAM_ERROR("ListDatasetVersions", "Required field: DatasetId, is not set");
     return ListDatasetVersionsOutcome(Aws::Client::AWSError<BedrockAgentCoreControlErrors>(
         BedrockAgentCoreControlErrors::MISSING_PARAMETER, "MISSING_PARAMETER", "Missing required field [DatasetId]", false));
+  }
+  if (request.GetDatasetId().empty()) {
+    AWS_LOGSTREAM_ERROR("ListDatasetVersions", "Required field: DatasetId, must not be empty");
+    return ListDatasetVersionsOutcome(Aws::Client::AWSError<BedrockAgentCoreControlErrors>(
+        BedrockAgentCoreControlErrors::INVALID_PARAMETER_VALUE, "INVALID_PARAMETER_VALUE", "Required field [DatasetId] must not be empty",
+        false));
   }
 
   auto uriResolver = [&](Aws::Endpoint::ResolveEndpointOutcome& endpointResolutionOutcome) {
@@ -2281,6 +2666,12 @@ ListGatewayRateLimitsOutcome BedrockAgentCoreControlClient::ListGatewayRateLimit
     return ListGatewayRateLimitsOutcome(Aws::Client::AWSError<BedrockAgentCoreControlErrors>(
         BedrockAgentCoreControlErrors::MISSING_PARAMETER, "MISSING_PARAMETER", "Missing required field [GatewayIdentifier]", false));
   }
+  if (request.GetGatewayIdentifier().empty()) {
+    AWS_LOGSTREAM_ERROR("ListGatewayRateLimits", "Required field: GatewayIdentifier, must not be empty");
+    return ListGatewayRateLimitsOutcome(Aws::Client::AWSError<BedrockAgentCoreControlErrors>(
+        BedrockAgentCoreControlErrors::INVALID_PARAMETER_VALUE, "INVALID_PARAMETER_VALUE",
+        "Required field [GatewayIdentifier] must not be empty", false));
+  }
 
   auto uriResolver = [&](Aws::Endpoint::ResolveEndpointOutcome& endpointResolutionOutcome) {
     (void)endpointResolutionOutcome;
@@ -2300,6 +2691,12 @@ ListGatewayRulesOutcome BedrockAgentCoreControlClient::ListGatewayRules(const Li
     return ListGatewayRulesOutcome(Aws::Client::AWSError<BedrockAgentCoreControlErrors>(
         BedrockAgentCoreControlErrors::MISSING_PARAMETER, "MISSING_PARAMETER", "Missing required field [GatewayIdentifier]", false));
   }
+  if (request.GetGatewayIdentifier().empty()) {
+    AWS_LOGSTREAM_ERROR("ListGatewayRules", "Required field: GatewayIdentifier, must not be empty");
+    return ListGatewayRulesOutcome(Aws::Client::AWSError<BedrockAgentCoreControlErrors>(
+        BedrockAgentCoreControlErrors::INVALID_PARAMETER_VALUE, "INVALID_PARAMETER_VALUE",
+        "Required field [GatewayIdentifier] must not be empty", false));
+  }
 
   auto uriResolver = [&](Aws::Endpoint::ResolveEndpointOutcome& endpointResolutionOutcome) {
     (void)endpointResolutionOutcome;
@@ -2318,6 +2715,12 @@ ListGatewayTargetsOutcome BedrockAgentCoreControlClient::ListGatewayTargets(cons
     AWS_LOGSTREAM_ERROR("ListGatewayTargets", "Required field: GatewayIdentifier, is not set");
     return ListGatewayTargetsOutcome(Aws::Client::AWSError<BedrockAgentCoreControlErrors>(
         BedrockAgentCoreControlErrors::MISSING_PARAMETER, "MISSING_PARAMETER", "Missing required field [GatewayIdentifier]", false));
+  }
+  if (request.GetGatewayIdentifier().empty()) {
+    AWS_LOGSTREAM_ERROR("ListGatewayTargets", "Required field: GatewayIdentifier, must not be empty");
+    return ListGatewayTargetsOutcome(Aws::Client::AWSError<BedrockAgentCoreControlErrors>(
+        BedrockAgentCoreControlErrors::INVALID_PARAMETER_VALUE, "INVALID_PARAMETER_VALUE",
+        "Required field [GatewayIdentifier] must not be empty", false));
   }
 
   auto uriResolver = [&](Aws::Endpoint::ResolveEndpointOutcome& endpointResolutionOutcome) {
@@ -2348,6 +2751,12 @@ ListHarnessEndpointsOutcome BedrockAgentCoreControlClient::ListHarnessEndpoints(
     return ListHarnessEndpointsOutcome(Aws::Client::AWSError<BedrockAgentCoreControlErrors>(
         BedrockAgentCoreControlErrors::MISSING_PARAMETER, "MISSING_PARAMETER", "Missing required field [HarnessId]", false));
   }
+  if (request.GetHarnessId().empty()) {
+    AWS_LOGSTREAM_ERROR("ListHarnessEndpoints", "Required field: HarnessId, must not be empty");
+    return ListHarnessEndpointsOutcome(Aws::Client::AWSError<BedrockAgentCoreControlErrors>(
+        BedrockAgentCoreControlErrors::INVALID_PARAMETER_VALUE, "INVALID_PARAMETER_VALUE", "Required field [HarnessId] must not be empty",
+        false));
+  }
 
   auto uriResolver = [&](Aws::Endpoint::ResolveEndpointOutcome& endpointResolutionOutcome) {
     (void)endpointResolutionOutcome;
@@ -2366,6 +2775,12 @@ ListHarnessVersionsOutcome BedrockAgentCoreControlClient::ListHarnessVersions(co
     AWS_LOGSTREAM_ERROR("ListHarnessVersions", "Required field: HarnessId, is not set");
     return ListHarnessVersionsOutcome(Aws::Client::AWSError<BedrockAgentCoreControlErrors>(
         BedrockAgentCoreControlErrors::MISSING_PARAMETER, "MISSING_PARAMETER", "Missing required field [HarnessId]", false));
+  }
+  if (request.GetHarnessId().empty()) {
+    AWS_LOGSTREAM_ERROR("ListHarnessVersions", "Required field: HarnessId, must not be empty");
+    return ListHarnessVersionsOutcome(Aws::Client::AWSError<BedrockAgentCoreControlErrors>(
+        BedrockAgentCoreControlErrors::INVALID_PARAMETER_VALUE, "INVALID_PARAMETER_VALUE", "Required field [HarnessId] must not be empty",
+        false));
   }
 
   auto uriResolver = [&](Aws::Endpoint::ResolveEndpointOutcome& endpointResolutionOutcome) {
@@ -2430,6 +2845,12 @@ ListPaymentConnectorsOutcome BedrockAgentCoreControlClient::ListPaymentConnector
     return ListPaymentConnectorsOutcome(Aws::Client::AWSError<BedrockAgentCoreControlErrors>(
         BedrockAgentCoreControlErrors::MISSING_PARAMETER, "MISSING_PARAMETER", "Missing required field [PaymentManagerId]", false));
   }
+  if (request.GetPaymentManagerId().empty()) {
+    AWS_LOGSTREAM_ERROR("ListPaymentConnectors", "Required field: PaymentManagerId, must not be empty");
+    return ListPaymentConnectorsOutcome(Aws::Client::AWSError<BedrockAgentCoreControlErrors>(
+        BedrockAgentCoreControlErrors::INVALID_PARAMETER_VALUE, "INVALID_PARAMETER_VALUE",
+        "Required field [PaymentManagerId] must not be empty", false));
+  }
 
   auto uriResolver = [&](Aws::Endpoint::ResolveEndpointOutcome& endpointResolutionOutcome) {
     (void)endpointResolutionOutcome;
@@ -2471,6 +2892,12 @@ ListPoliciesOutcome BedrockAgentCoreControlClient::ListPolicies(const ListPolici
     AWS_LOGSTREAM_ERROR("ListPolicies", "Required field: PolicyEngineId, is not set");
     return ListPoliciesOutcome(Aws::Client::AWSError<BedrockAgentCoreControlErrors>(
         BedrockAgentCoreControlErrors::MISSING_PARAMETER, "MISSING_PARAMETER", "Missing required field [PolicyEngineId]", false));
+  }
+  if (request.GetPolicyEngineId().empty()) {
+    AWS_LOGSTREAM_ERROR("ListPolicies", "Required field: PolicyEngineId, must not be empty");
+    return ListPoliciesOutcome(Aws::Client::AWSError<BedrockAgentCoreControlErrors>(
+        BedrockAgentCoreControlErrors::INVALID_PARAMETER_VALUE, "INVALID_PARAMETER_VALUE",
+        "Required field [PolicyEngineId] must not be empty", false));
   }
 
   auto uriResolver = [&](Aws::Endpoint::ResolveEndpointOutcome& endpointResolutionOutcome) {
@@ -2514,10 +2941,22 @@ ListPolicyGenerationAssetsOutcome BedrockAgentCoreControlClient::ListPolicyGener
     return ListPolicyGenerationAssetsOutcome(Aws::Client::AWSError<BedrockAgentCoreControlErrors>(
         BedrockAgentCoreControlErrors::MISSING_PARAMETER, "MISSING_PARAMETER", "Missing required field [PolicyGenerationId]", false));
   }
+  if (request.GetPolicyGenerationId().empty()) {
+    AWS_LOGSTREAM_ERROR("ListPolicyGenerationAssets", "Required field: PolicyGenerationId, must not be empty");
+    return ListPolicyGenerationAssetsOutcome(Aws::Client::AWSError<BedrockAgentCoreControlErrors>(
+        BedrockAgentCoreControlErrors::INVALID_PARAMETER_VALUE, "INVALID_PARAMETER_VALUE",
+        "Required field [PolicyGenerationId] must not be empty", false));
+  }
   if (!request.PolicyEngineIdHasBeenSet()) {
     AWS_LOGSTREAM_ERROR("ListPolicyGenerationAssets", "Required field: PolicyEngineId, is not set");
     return ListPolicyGenerationAssetsOutcome(Aws::Client::AWSError<BedrockAgentCoreControlErrors>(
         BedrockAgentCoreControlErrors::MISSING_PARAMETER, "MISSING_PARAMETER", "Missing required field [PolicyEngineId]", false));
+  }
+  if (request.GetPolicyEngineId().empty()) {
+    AWS_LOGSTREAM_ERROR("ListPolicyGenerationAssets", "Required field: PolicyEngineId, must not be empty");
+    return ListPolicyGenerationAssetsOutcome(Aws::Client::AWSError<BedrockAgentCoreControlErrors>(
+        BedrockAgentCoreControlErrors::INVALID_PARAMETER_VALUE, "INVALID_PARAMETER_VALUE",
+        "Required field [PolicyEngineId] must not be empty", false));
   }
 
   auto uriResolver = [&](Aws::Endpoint::ResolveEndpointOutcome& endpointResolutionOutcome) {
@@ -2541,6 +2980,12 @@ ListPolicyGenerationSummariesOutcome BedrockAgentCoreControlClient::ListPolicyGe
     return ListPolicyGenerationSummariesOutcome(Aws::Client::AWSError<BedrockAgentCoreControlErrors>(
         BedrockAgentCoreControlErrors::MISSING_PARAMETER, "MISSING_PARAMETER", "Missing required field [PolicyEngineId]", false));
   }
+  if (request.GetPolicyEngineId().empty()) {
+    AWS_LOGSTREAM_ERROR("ListPolicyGenerationSummaries", "Required field: PolicyEngineId, must not be empty");
+    return ListPolicyGenerationSummariesOutcome(Aws::Client::AWSError<BedrockAgentCoreControlErrors>(
+        BedrockAgentCoreControlErrors::INVALID_PARAMETER_VALUE, "INVALID_PARAMETER_VALUE",
+        "Required field [PolicyEngineId] must not be empty", false));
+  }
 
   auto uriResolver = [&](Aws::Endpoint::ResolveEndpointOutcome& endpointResolutionOutcome) {
     (void)endpointResolutionOutcome;
@@ -2559,6 +3004,12 @@ ListPolicyGenerationsOutcome BedrockAgentCoreControlClient::ListPolicyGeneration
     AWS_LOGSTREAM_ERROR("ListPolicyGenerations", "Required field: PolicyEngineId, is not set");
     return ListPolicyGenerationsOutcome(Aws::Client::AWSError<BedrockAgentCoreControlErrors>(
         BedrockAgentCoreControlErrors::MISSING_PARAMETER, "MISSING_PARAMETER", "Missing required field [PolicyEngineId]", false));
+  }
+  if (request.GetPolicyEngineId().empty()) {
+    AWS_LOGSTREAM_ERROR("ListPolicyGenerations", "Required field: PolicyEngineId, must not be empty");
+    return ListPolicyGenerationsOutcome(Aws::Client::AWSError<BedrockAgentCoreControlErrors>(
+        BedrockAgentCoreControlErrors::INVALID_PARAMETER_VALUE, "INVALID_PARAMETER_VALUE",
+        "Required field [PolicyEngineId] must not be empty", false));
   }
 
   auto uriResolver = [&](Aws::Endpoint::ResolveEndpointOutcome& endpointResolutionOutcome) {
@@ -2579,6 +3030,12 @@ ListPolicySummariesOutcome BedrockAgentCoreControlClient::ListPolicySummaries(co
     return ListPolicySummariesOutcome(Aws::Client::AWSError<BedrockAgentCoreControlErrors>(
         BedrockAgentCoreControlErrors::MISSING_PARAMETER, "MISSING_PARAMETER", "Missing required field [PolicyEngineId]", false));
   }
+  if (request.GetPolicyEngineId().empty()) {
+    AWS_LOGSTREAM_ERROR("ListPolicySummaries", "Required field: PolicyEngineId, must not be empty");
+    return ListPolicySummariesOutcome(Aws::Client::AWSError<BedrockAgentCoreControlErrors>(
+        BedrockAgentCoreControlErrors::INVALID_PARAMETER_VALUE, "INVALID_PARAMETER_VALUE",
+        "Required field [PolicyEngineId] must not be empty", false));
+  }
 
   auto uriResolver = [&](Aws::Endpoint::ResolveEndpointOutcome& endpointResolutionOutcome) {
     (void)endpointResolutionOutcome;
@@ -2592,40 +3049,17 @@ ListPolicySummariesOutcome BedrockAgentCoreControlClient::ListPolicySummaries(co
                             : ListPolicySummariesOutcome(std::move(result.GetError()));
 }
 
-ListRegistriesOutcome BedrockAgentCoreControlClient::ListRegistries(const ListRegistriesRequest& request) const {
-  auto uriResolver = [&](Aws::Endpoint::ResolveEndpointOutcome& endpointResolutionOutcome) {
-    (void)endpointResolutionOutcome;
-    endpointResolutionOutcome.GetResult().AddPathSegments("/registries");
-  };
-
-  auto result = InvokeServiceOperation(request, uriResolver, Aws::Http::HttpMethod::HTTP_GET);
-  return result.IsSuccess() ? ListRegistriesOutcome(result.GetResultWithOwnership()) : ListRegistriesOutcome(std::move(result.GetError()));
-}
-
-ListRegistryRecordsOutcome BedrockAgentCoreControlClient::ListRegistryRecords(const ListRegistryRecordsRequest& request) const {
-  if (!request.RegistryIdHasBeenSet()) {
-    AWS_LOGSTREAM_ERROR("ListRegistryRecords", "Required field: RegistryId, is not set");
-    return ListRegistryRecordsOutcome(Aws::Client::AWSError<BedrockAgentCoreControlErrors>(
-        BedrockAgentCoreControlErrors::MISSING_PARAMETER, "MISSING_PARAMETER", "Missing required field [RegistryId]", false));
-  }
-
-  auto uriResolver = [&](Aws::Endpoint::ResolveEndpointOutcome& endpointResolutionOutcome) {
-    (void)endpointResolutionOutcome;
-    endpointResolutionOutcome.GetResult().AddPathSegments("/registries/");
-    endpointResolutionOutcome.GetResult().AddPathSegment(request.GetRegistryId());
-    endpointResolutionOutcome.GetResult().AddPathSegments("/records");
-  };
-
-  auto result = InvokeServiceOperation(request, uriResolver, Aws::Http::HttpMethod::HTTP_GET);
-  return result.IsSuccess() ? ListRegistryRecordsOutcome(result.GetResultWithOwnership())
-                            : ListRegistryRecordsOutcome(std::move(result.GetError()));
-}
-
 ListTagsForResourceOutcome BedrockAgentCoreControlClient::ListTagsForResource(const ListTagsForResourceRequest& request) const {
   if (!request.ResourceArnHasBeenSet()) {
     AWS_LOGSTREAM_ERROR("ListTagsForResource", "Required field: ResourceArn, is not set");
     return ListTagsForResourceOutcome(Aws::Client::AWSError<BedrockAgentCoreControlErrors>(
         BedrockAgentCoreControlErrors::MISSING_PARAMETER, "MISSING_PARAMETER", "Missing required field [ResourceArn]", false));
+  }
+  if (request.GetResourceArn().empty()) {
+    AWS_LOGSTREAM_ERROR("ListTagsForResource", "Required field: ResourceArn, must not be empty");
+    return ListTagsForResourceOutcome(Aws::Client::AWSError<BedrockAgentCoreControlErrors>(
+        BedrockAgentCoreControlErrors::INVALID_PARAMETER_VALUE, "INVALID_PARAMETER_VALUE", "Required field [ResourceArn] must not be empty",
+        false));
   }
 
   auto uriResolver = [&](Aws::Endpoint::ResolveEndpointOutcome& endpointResolutionOutcome) {
@@ -2655,6 +3089,12 @@ PutResourcePolicyOutcome BedrockAgentCoreControlClient::PutResourcePolicy(const 
     AWS_LOGSTREAM_ERROR("PutResourcePolicy", "Required field: ResourceArn, is not set");
     return PutResourcePolicyOutcome(Aws::Client::AWSError<BedrockAgentCoreControlErrors>(
         BedrockAgentCoreControlErrors::MISSING_PARAMETER, "MISSING_PARAMETER", "Missing required field [ResourceArn]", false));
+  }
+  if (request.GetResourceArn().empty()) {
+    AWS_LOGSTREAM_ERROR("PutResourcePolicy", "Required field: ResourceArn, must not be empty");
+    return PutResourcePolicyOutcome(Aws::Client::AWSError<BedrockAgentCoreControlErrors>(
+        BedrockAgentCoreControlErrors::INVALID_PARAMETER_VALUE, "INVALID_PARAMETER_VALUE", "Required field [ResourceArn] must not be empty",
+        false));
   }
 
   auto uriResolver = [&](Aws::Endpoint::ResolveEndpointOutcome& endpointResolutionOutcome) {
@@ -2687,10 +3127,22 @@ RotatePaymentConnectorCredentialsOutcome BedrockAgentCoreControlClient::RotatePa
     return RotatePaymentConnectorCredentialsOutcome(Aws::Client::AWSError<BedrockAgentCoreControlErrors>(
         BedrockAgentCoreControlErrors::MISSING_PARAMETER, "MISSING_PARAMETER", "Missing required field [PaymentManagerId]", false));
   }
+  if (request.GetPaymentManagerId().empty()) {
+    AWS_LOGSTREAM_ERROR("RotatePaymentConnectorCredentials", "Required field: PaymentManagerId, must not be empty");
+    return RotatePaymentConnectorCredentialsOutcome(Aws::Client::AWSError<BedrockAgentCoreControlErrors>(
+        BedrockAgentCoreControlErrors::INVALID_PARAMETER_VALUE, "INVALID_PARAMETER_VALUE",
+        "Required field [PaymentManagerId] must not be empty", false));
+  }
   if (!request.PaymentConnectorIdHasBeenSet()) {
     AWS_LOGSTREAM_ERROR("RotatePaymentConnectorCredentials", "Required field: PaymentConnectorId, is not set");
     return RotatePaymentConnectorCredentialsOutcome(Aws::Client::AWSError<BedrockAgentCoreControlErrors>(
         BedrockAgentCoreControlErrors::MISSING_PARAMETER, "MISSING_PARAMETER", "Missing required field [PaymentConnectorId]", false));
+  }
+  if (request.GetPaymentConnectorId().empty()) {
+    AWS_LOGSTREAM_ERROR("RotatePaymentConnectorCredentials", "Required field: PaymentConnectorId, must not be empty");
+    return RotatePaymentConnectorCredentialsOutcome(Aws::Client::AWSError<BedrockAgentCoreControlErrors>(
+        BedrockAgentCoreControlErrors::INVALID_PARAMETER_VALUE, "INVALID_PARAMETER_VALUE",
+        "Required field [PaymentConnectorId] must not be empty", false));
   }
 
   auto uriResolver = [&](Aws::Endpoint::ResolveEndpointOutcome& endpointResolutionOutcome) {
@@ -2724,6 +3176,12 @@ StartPolicyGenerationOutcome BedrockAgentCoreControlClient::StartPolicyGeneratio
     return StartPolicyGenerationOutcome(Aws::Client::AWSError<BedrockAgentCoreControlErrors>(
         BedrockAgentCoreControlErrors::MISSING_PARAMETER, "MISSING_PARAMETER", "Missing required field [PolicyEngineId]", false));
   }
+  if (request.GetPolicyEngineId().empty()) {
+    AWS_LOGSTREAM_ERROR("StartPolicyGeneration", "Required field: PolicyEngineId, must not be empty");
+    return StartPolicyGenerationOutcome(Aws::Client::AWSError<BedrockAgentCoreControlErrors>(
+        BedrockAgentCoreControlErrors::INVALID_PARAMETER_VALUE, "INVALID_PARAMETER_VALUE",
+        "Required field [PolicyEngineId] must not be empty", false));
+  }
 
   auto uriResolver = [&](Aws::Endpoint::ResolveEndpointOutcome& endpointResolutionOutcome) {
     (void)endpointResolutionOutcome;
@@ -2737,39 +3195,18 @@ StartPolicyGenerationOutcome BedrockAgentCoreControlClient::StartPolicyGeneratio
                             : StartPolicyGenerationOutcome(std::move(result.GetError()));
 }
 
-SubmitRegistryRecordForApprovalOutcome BedrockAgentCoreControlClient::SubmitRegistryRecordForApproval(
-    const SubmitRegistryRecordForApprovalRequest& request) const {
-  if (!request.RegistryIdHasBeenSet()) {
-    AWS_LOGSTREAM_ERROR("SubmitRegistryRecordForApproval", "Required field: RegistryId, is not set");
-    return SubmitRegistryRecordForApprovalOutcome(Aws::Client::AWSError<BedrockAgentCoreControlErrors>(
-        BedrockAgentCoreControlErrors::MISSING_PARAMETER, "MISSING_PARAMETER", "Missing required field [RegistryId]", false));
-  }
-  if (!request.RecordIdHasBeenSet()) {
-    AWS_LOGSTREAM_ERROR("SubmitRegistryRecordForApproval", "Required field: RecordId, is not set");
-    return SubmitRegistryRecordForApprovalOutcome(Aws::Client::AWSError<BedrockAgentCoreControlErrors>(
-        BedrockAgentCoreControlErrors::MISSING_PARAMETER, "MISSING_PARAMETER", "Missing required field [RecordId]", false));
-  }
-
-  auto uriResolver = [&](Aws::Endpoint::ResolveEndpointOutcome& endpointResolutionOutcome) {
-    (void)endpointResolutionOutcome;
-    endpointResolutionOutcome.GetResult().AddPathSegments("/registries/");
-    endpointResolutionOutcome.GetResult().AddPathSegment(request.GetRegistryId());
-    endpointResolutionOutcome.GetResult().AddPathSegments("/records/");
-    endpointResolutionOutcome.GetResult().AddPathSegment(request.GetRecordId());
-    endpointResolutionOutcome.GetResult().AddPathSegments("/submit-for-approval");
-  };
-
-  auto result = InvokeServiceOperation(request, uriResolver, Aws::Http::HttpMethod::HTTP_POST);
-  return result.IsSuccess() ? SubmitRegistryRecordForApprovalOutcome(result.GetResultWithOwnership())
-                            : SubmitRegistryRecordForApprovalOutcome(std::move(result.GetError()));
-}
-
 SynchronizeGatewayTargetsOutcome BedrockAgentCoreControlClient::SynchronizeGatewayTargets(
     const SynchronizeGatewayTargetsRequest& request) const {
   if (!request.GatewayIdentifierHasBeenSet()) {
     AWS_LOGSTREAM_ERROR("SynchronizeGatewayTargets", "Required field: GatewayIdentifier, is not set");
     return SynchronizeGatewayTargetsOutcome(Aws::Client::AWSError<BedrockAgentCoreControlErrors>(
         BedrockAgentCoreControlErrors::MISSING_PARAMETER, "MISSING_PARAMETER", "Missing required field [GatewayIdentifier]", false));
+  }
+  if (request.GetGatewayIdentifier().empty()) {
+    AWS_LOGSTREAM_ERROR("SynchronizeGatewayTargets", "Required field: GatewayIdentifier, must not be empty");
+    return SynchronizeGatewayTargetsOutcome(Aws::Client::AWSError<BedrockAgentCoreControlErrors>(
+        BedrockAgentCoreControlErrors::INVALID_PARAMETER_VALUE, "INVALID_PARAMETER_VALUE",
+        "Required field [GatewayIdentifier] must not be empty", false));
   }
 
   auto uriResolver = [&](Aws::Endpoint::ResolveEndpointOutcome& endpointResolutionOutcome) {
@@ -2790,6 +3227,12 @@ TagResourceOutcome BedrockAgentCoreControlClient::TagResource(const TagResourceR
     return TagResourceOutcome(Aws::Client::AWSError<BedrockAgentCoreControlErrors>(
         BedrockAgentCoreControlErrors::MISSING_PARAMETER, "MISSING_PARAMETER", "Missing required field [ResourceArn]", false));
   }
+  if (request.GetResourceArn().empty()) {
+    AWS_LOGSTREAM_ERROR("TagResource", "Required field: ResourceArn, must not be empty");
+    return TagResourceOutcome(Aws::Client::AWSError<BedrockAgentCoreControlErrors>(
+        BedrockAgentCoreControlErrors::INVALID_PARAMETER_VALUE, "INVALID_PARAMETER_VALUE", "Required field [ResourceArn] must not be empty",
+        false));
+  }
 
   auto uriResolver = [&](Aws::Endpoint::ResolveEndpointOutcome& endpointResolutionOutcome) {
     (void)endpointResolutionOutcome;
@@ -2806,6 +3249,12 @@ UntagResourceOutcome BedrockAgentCoreControlClient::UntagResource(const UntagRes
     AWS_LOGSTREAM_ERROR("UntagResource", "Required field: ResourceArn, is not set");
     return UntagResourceOutcome(Aws::Client::AWSError<BedrockAgentCoreControlErrors>(
         BedrockAgentCoreControlErrors::MISSING_PARAMETER, "MISSING_PARAMETER", "Missing required field [ResourceArn]", false));
+  }
+  if (request.GetResourceArn().empty()) {
+    AWS_LOGSTREAM_ERROR("UntagResource", "Required field: ResourceArn, must not be empty");
+    return UntagResourceOutcome(Aws::Client::AWSError<BedrockAgentCoreControlErrors>(
+        BedrockAgentCoreControlErrors::INVALID_PARAMETER_VALUE, "INVALID_PARAMETER_VALUE", "Required field [ResourceArn] must not be empty",
+        false));
   }
   if (!request.TagKeysHasBeenSet()) {
     AWS_LOGSTREAM_ERROR("UntagResource", "Required field: TagKeys, is not set");
@@ -2829,6 +3278,12 @@ UpdateAgentInsightStoreOutcome BedrockAgentCoreControlClient::UpdateAgentInsight
     return UpdateAgentInsightStoreOutcome(Aws::Client::AWSError<BedrockAgentCoreControlErrors>(
         BedrockAgentCoreControlErrors::MISSING_PARAMETER, "MISSING_PARAMETER", "Missing required field [AgentInsightStoreId]", false));
   }
+  if (request.GetAgentInsightStoreId().empty()) {
+    AWS_LOGSTREAM_ERROR("UpdateAgentInsightStore", "Required field: AgentInsightStoreId, must not be empty");
+    return UpdateAgentInsightStoreOutcome(Aws::Client::AWSError<BedrockAgentCoreControlErrors>(
+        BedrockAgentCoreControlErrors::INVALID_PARAMETER_VALUE, "INVALID_PARAMETER_VALUE",
+        "Required field [AgentInsightStoreId] must not be empty", false));
+  }
 
   auto uriResolver = [&](Aws::Endpoint::ResolveEndpointOutcome& endpointResolutionOutcome) {
     (void)endpointResolutionOutcome;
@@ -2846,6 +3301,12 @@ UpdateAgentRuntimeOutcome BedrockAgentCoreControlClient::UpdateAgentRuntime(cons
     AWS_LOGSTREAM_ERROR("UpdateAgentRuntime", "Required field: AgentRuntimeId, is not set");
     return UpdateAgentRuntimeOutcome(Aws::Client::AWSError<BedrockAgentCoreControlErrors>(
         BedrockAgentCoreControlErrors::MISSING_PARAMETER, "MISSING_PARAMETER", "Missing required field [AgentRuntimeId]", false));
+  }
+  if (request.GetAgentRuntimeId().empty()) {
+    AWS_LOGSTREAM_ERROR("UpdateAgentRuntime", "Required field: AgentRuntimeId, must not be empty");
+    return UpdateAgentRuntimeOutcome(Aws::Client::AWSError<BedrockAgentCoreControlErrors>(
+        BedrockAgentCoreControlErrors::INVALID_PARAMETER_VALUE, "INVALID_PARAMETER_VALUE",
+        "Required field [AgentRuntimeId] must not be empty", false));
   }
 
   auto uriResolver = [&](Aws::Endpoint::ResolveEndpointOutcome& endpointResolutionOutcome) {
@@ -2866,10 +3327,22 @@ UpdateAgentRuntimeEndpointOutcome BedrockAgentCoreControlClient::UpdateAgentRunt
     return UpdateAgentRuntimeEndpointOutcome(Aws::Client::AWSError<BedrockAgentCoreControlErrors>(
         BedrockAgentCoreControlErrors::MISSING_PARAMETER, "MISSING_PARAMETER", "Missing required field [AgentRuntimeId]", false));
   }
+  if (request.GetAgentRuntimeId().empty()) {
+    AWS_LOGSTREAM_ERROR("UpdateAgentRuntimeEndpoint", "Required field: AgentRuntimeId, must not be empty");
+    return UpdateAgentRuntimeEndpointOutcome(Aws::Client::AWSError<BedrockAgentCoreControlErrors>(
+        BedrockAgentCoreControlErrors::INVALID_PARAMETER_VALUE, "INVALID_PARAMETER_VALUE",
+        "Required field [AgentRuntimeId] must not be empty", false));
+  }
   if (!request.EndpointNameHasBeenSet()) {
     AWS_LOGSTREAM_ERROR("UpdateAgentRuntimeEndpoint", "Required field: EndpointName, is not set");
     return UpdateAgentRuntimeEndpointOutcome(Aws::Client::AWSError<BedrockAgentCoreControlErrors>(
         BedrockAgentCoreControlErrors::MISSING_PARAMETER, "MISSING_PARAMETER", "Missing required field [EndpointName]", false));
+  }
+  if (request.GetEndpointName().empty()) {
+    AWS_LOGSTREAM_ERROR("UpdateAgentRuntimeEndpoint", "Required field: EndpointName, must not be empty");
+    return UpdateAgentRuntimeEndpointOutcome(Aws::Client::AWSError<BedrockAgentCoreControlErrors>(
+        BedrockAgentCoreControlErrors::INVALID_PARAMETER_VALUE, "INVALID_PARAMETER_VALUE",
+        "Required field [EndpointName] must not be empty", false));
   }
 
   auto uriResolver = [&](Aws::Endpoint::ResolveEndpointOutcome& endpointResolutionOutcome) {
@@ -2903,6 +3376,12 @@ UpdateCapacityProviderOutcome BedrockAgentCoreControlClient::UpdateCapacityProvi
     return UpdateCapacityProviderOutcome(Aws::Client::AWSError<BedrockAgentCoreControlErrors>(
         BedrockAgentCoreControlErrors::MISSING_PARAMETER, "MISSING_PARAMETER", "Missing required field [CapacityProviderId]", false));
   }
+  if (request.GetCapacityProviderId().empty()) {
+    AWS_LOGSTREAM_ERROR("UpdateCapacityProvider", "Required field: CapacityProviderId, must not be empty");
+    return UpdateCapacityProviderOutcome(Aws::Client::AWSError<BedrockAgentCoreControlErrors>(
+        BedrockAgentCoreControlErrors::INVALID_PARAMETER_VALUE, "INVALID_PARAMETER_VALUE",
+        "Required field [CapacityProviderId] must not be empty", false));
+  }
 
   auto uriResolver = [&](Aws::Endpoint::ResolveEndpointOutcome& endpointResolutionOutcome) {
     (void)endpointResolutionOutcome;
@@ -2921,6 +3400,12 @@ UpdateConfigurationBundleOutcome BedrockAgentCoreControlClient::UpdateConfigurat
     AWS_LOGSTREAM_ERROR("UpdateConfigurationBundle", "Required field: BundleId, is not set");
     return UpdateConfigurationBundleOutcome(Aws::Client::AWSError<BedrockAgentCoreControlErrors>(
         BedrockAgentCoreControlErrors::MISSING_PARAMETER, "MISSING_PARAMETER", "Missing required field [BundleId]", false));
+  }
+  if (request.GetBundleId().empty()) {
+    AWS_LOGSTREAM_ERROR("UpdateConfigurationBundle", "Required field: BundleId, must not be empty");
+    return UpdateConfigurationBundleOutcome(Aws::Client::AWSError<BedrockAgentCoreControlErrors>(
+        BedrockAgentCoreControlErrors::INVALID_PARAMETER_VALUE, "INVALID_PARAMETER_VALUE", "Required field [BundleId] must not be empty",
+        false));
   }
 
   auto uriResolver = [&](Aws::Endpoint::ResolveEndpointOutcome& endpointResolutionOutcome) {
@@ -2951,6 +3436,12 @@ UpdateDatasetOutcome BedrockAgentCoreControlClient::UpdateDataset(const UpdateDa
     return UpdateDatasetOutcome(Aws::Client::AWSError<BedrockAgentCoreControlErrors>(
         BedrockAgentCoreControlErrors::MISSING_PARAMETER, "MISSING_PARAMETER", "Missing required field [DatasetId]", false));
   }
+  if (request.GetDatasetId().empty()) {
+    AWS_LOGSTREAM_ERROR("UpdateDataset", "Required field: DatasetId, must not be empty");
+    return UpdateDatasetOutcome(Aws::Client::AWSError<BedrockAgentCoreControlErrors>(
+        BedrockAgentCoreControlErrors::INVALID_PARAMETER_VALUE, "INVALID_PARAMETER_VALUE", "Required field [DatasetId] must not be empty",
+        false));
+  }
 
   auto uriResolver = [&](Aws::Endpoint::ResolveEndpointOutcome& endpointResolutionOutcome) {
     (void)endpointResolutionOutcome;
@@ -2967,6 +3458,12 @@ UpdateDatasetExamplesOutcome BedrockAgentCoreControlClient::UpdateDatasetExample
     AWS_LOGSTREAM_ERROR("UpdateDatasetExamples", "Required field: DatasetId, is not set");
     return UpdateDatasetExamplesOutcome(Aws::Client::AWSError<BedrockAgentCoreControlErrors>(
         BedrockAgentCoreControlErrors::MISSING_PARAMETER, "MISSING_PARAMETER", "Missing required field [DatasetId]", false));
+  }
+  if (request.GetDatasetId().empty()) {
+    AWS_LOGSTREAM_ERROR("UpdateDatasetExamples", "Required field: DatasetId, must not be empty");
+    return UpdateDatasetExamplesOutcome(Aws::Client::AWSError<BedrockAgentCoreControlErrors>(
+        BedrockAgentCoreControlErrors::INVALID_PARAMETER_VALUE, "INVALID_PARAMETER_VALUE", "Required field [DatasetId] must not be empty",
+        false));
   }
 
   auto uriResolver = [&](Aws::Endpoint::ResolveEndpointOutcome& endpointResolutionOutcome) {
@@ -2987,6 +3484,12 @@ UpdateEvaluatorOutcome BedrockAgentCoreControlClient::UpdateEvaluator(const Upda
     return UpdateEvaluatorOutcome(Aws::Client::AWSError<BedrockAgentCoreControlErrors>(
         BedrockAgentCoreControlErrors::MISSING_PARAMETER, "MISSING_PARAMETER", "Missing required field [EvaluatorId]", false));
   }
+  if (request.GetEvaluatorId().empty()) {
+    AWS_LOGSTREAM_ERROR("UpdateEvaluator", "Required field: EvaluatorId, must not be empty");
+    return UpdateEvaluatorOutcome(Aws::Client::AWSError<BedrockAgentCoreControlErrors>(
+        BedrockAgentCoreControlErrors::INVALID_PARAMETER_VALUE, "INVALID_PARAMETER_VALUE", "Required field [EvaluatorId] must not be empty",
+        false));
+  }
 
   auto uriResolver = [&](Aws::Endpoint::ResolveEndpointOutcome& endpointResolutionOutcome) {
     (void)endpointResolutionOutcome;
@@ -3005,6 +3508,12 @@ UpdateGatewayOutcome BedrockAgentCoreControlClient::UpdateGateway(const UpdateGa
     return UpdateGatewayOutcome(Aws::Client::AWSError<BedrockAgentCoreControlErrors>(
         BedrockAgentCoreControlErrors::MISSING_PARAMETER, "MISSING_PARAMETER", "Missing required field [GatewayIdentifier]", false));
   }
+  if (request.GetGatewayIdentifier().empty()) {
+    AWS_LOGSTREAM_ERROR("UpdateGateway", "Required field: GatewayIdentifier, must not be empty");
+    return UpdateGatewayOutcome(Aws::Client::AWSError<BedrockAgentCoreControlErrors>(
+        BedrockAgentCoreControlErrors::INVALID_PARAMETER_VALUE, "INVALID_PARAMETER_VALUE",
+        "Required field [GatewayIdentifier] must not be empty", false));
+  }
 
   auto uriResolver = [&](Aws::Endpoint::ResolveEndpointOutcome& endpointResolutionOutcome) {
     (void)endpointResolutionOutcome;
@@ -3022,10 +3531,22 @@ UpdateGatewayRateLimitOutcome BedrockAgentCoreControlClient::UpdateGatewayRateLi
     return UpdateGatewayRateLimitOutcome(Aws::Client::AWSError<BedrockAgentCoreControlErrors>(
         BedrockAgentCoreControlErrors::MISSING_PARAMETER, "MISSING_PARAMETER", "Missing required field [GatewayIdentifier]", false));
   }
+  if (request.GetGatewayIdentifier().empty()) {
+    AWS_LOGSTREAM_ERROR("UpdateGatewayRateLimit", "Required field: GatewayIdentifier, must not be empty");
+    return UpdateGatewayRateLimitOutcome(Aws::Client::AWSError<BedrockAgentCoreControlErrors>(
+        BedrockAgentCoreControlErrors::INVALID_PARAMETER_VALUE, "INVALID_PARAMETER_VALUE",
+        "Required field [GatewayIdentifier] must not be empty", false));
+  }
   if (!request.RateLimitIdHasBeenSet()) {
     AWS_LOGSTREAM_ERROR("UpdateGatewayRateLimit", "Required field: RateLimitId, is not set");
     return UpdateGatewayRateLimitOutcome(Aws::Client::AWSError<BedrockAgentCoreControlErrors>(
         BedrockAgentCoreControlErrors::MISSING_PARAMETER, "MISSING_PARAMETER", "Missing required field [RateLimitId]", false));
+  }
+  if (request.GetRateLimitId().empty()) {
+    AWS_LOGSTREAM_ERROR("UpdateGatewayRateLimit", "Required field: RateLimitId, must not be empty");
+    return UpdateGatewayRateLimitOutcome(Aws::Client::AWSError<BedrockAgentCoreControlErrors>(
+        BedrockAgentCoreControlErrors::INVALID_PARAMETER_VALUE, "INVALID_PARAMETER_VALUE", "Required field [RateLimitId] must not be empty",
+        false));
   }
 
   auto uriResolver = [&](Aws::Endpoint::ResolveEndpointOutcome& endpointResolutionOutcome) {
@@ -3047,10 +3568,22 @@ UpdateGatewayRuleOutcome BedrockAgentCoreControlClient::UpdateGatewayRule(const 
     return UpdateGatewayRuleOutcome(Aws::Client::AWSError<BedrockAgentCoreControlErrors>(
         BedrockAgentCoreControlErrors::MISSING_PARAMETER, "MISSING_PARAMETER", "Missing required field [GatewayIdentifier]", false));
   }
+  if (request.GetGatewayIdentifier().empty()) {
+    AWS_LOGSTREAM_ERROR("UpdateGatewayRule", "Required field: GatewayIdentifier, must not be empty");
+    return UpdateGatewayRuleOutcome(Aws::Client::AWSError<BedrockAgentCoreControlErrors>(
+        BedrockAgentCoreControlErrors::INVALID_PARAMETER_VALUE, "INVALID_PARAMETER_VALUE",
+        "Required field [GatewayIdentifier] must not be empty", false));
+  }
   if (!request.RuleIdHasBeenSet()) {
     AWS_LOGSTREAM_ERROR("UpdateGatewayRule", "Required field: RuleId, is not set");
     return UpdateGatewayRuleOutcome(Aws::Client::AWSError<BedrockAgentCoreControlErrors>(
         BedrockAgentCoreControlErrors::MISSING_PARAMETER, "MISSING_PARAMETER", "Missing required field [RuleId]", false));
+  }
+  if (request.GetRuleId().empty()) {
+    AWS_LOGSTREAM_ERROR("UpdateGatewayRule", "Required field: RuleId, must not be empty");
+    return UpdateGatewayRuleOutcome(Aws::Client::AWSError<BedrockAgentCoreControlErrors>(
+        BedrockAgentCoreControlErrors::INVALID_PARAMETER_VALUE, "INVALID_PARAMETER_VALUE", "Required field [RuleId] must not be empty",
+        false));
   }
 
   auto uriResolver = [&](Aws::Endpoint::ResolveEndpointOutcome& endpointResolutionOutcome) {
@@ -3072,10 +3605,22 @@ UpdateGatewayTargetOutcome BedrockAgentCoreControlClient::UpdateGatewayTarget(co
     return UpdateGatewayTargetOutcome(Aws::Client::AWSError<BedrockAgentCoreControlErrors>(
         BedrockAgentCoreControlErrors::MISSING_PARAMETER, "MISSING_PARAMETER", "Missing required field [GatewayIdentifier]", false));
   }
+  if (request.GetGatewayIdentifier().empty()) {
+    AWS_LOGSTREAM_ERROR("UpdateGatewayTarget", "Required field: GatewayIdentifier, must not be empty");
+    return UpdateGatewayTargetOutcome(Aws::Client::AWSError<BedrockAgentCoreControlErrors>(
+        BedrockAgentCoreControlErrors::INVALID_PARAMETER_VALUE, "INVALID_PARAMETER_VALUE",
+        "Required field [GatewayIdentifier] must not be empty", false));
+  }
   if (!request.TargetIdHasBeenSet()) {
     AWS_LOGSTREAM_ERROR("UpdateGatewayTarget", "Required field: TargetId, is not set");
     return UpdateGatewayTargetOutcome(Aws::Client::AWSError<BedrockAgentCoreControlErrors>(
         BedrockAgentCoreControlErrors::MISSING_PARAMETER, "MISSING_PARAMETER", "Missing required field [TargetId]", false));
+  }
+  if (request.GetTargetId().empty()) {
+    AWS_LOGSTREAM_ERROR("UpdateGatewayTarget", "Required field: TargetId, must not be empty");
+    return UpdateGatewayTargetOutcome(Aws::Client::AWSError<BedrockAgentCoreControlErrors>(
+        BedrockAgentCoreControlErrors::INVALID_PARAMETER_VALUE, "INVALID_PARAMETER_VALUE", "Required field [TargetId] must not be empty",
+        false));
   }
 
   auto uriResolver = [&](Aws::Endpoint::ResolveEndpointOutcome& endpointResolutionOutcome) {
@@ -3097,6 +3642,12 @@ UpdateHarnessOutcome BedrockAgentCoreControlClient::UpdateHarness(const UpdateHa
     return UpdateHarnessOutcome(Aws::Client::AWSError<BedrockAgentCoreControlErrors>(
         BedrockAgentCoreControlErrors::MISSING_PARAMETER, "MISSING_PARAMETER", "Missing required field [HarnessId]", false));
   }
+  if (request.GetHarnessId().empty()) {
+    AWS_LOGSTREAM_ERROR("UpdateHarness", "Required field: HarnessId, must not be empty");
+    return UpdateHarnessOutcome(Aws::Client::AWSError<BedrockAgentCoreControlErrors>(
+        BedrockAgentCoreControlErrors::INVALID_PARAMETER_VALUE, "INVALID_PARAMETER_VALUE", "Required field [HarnessId] must not be empty",
+        false));
+  }
 
   auto uriResolver = [&](Aws::Endpoint::ResolveEndpointOutcome& endpointResolutionOutcome) {
     (void)endpointResolutionOutcome;
@@ -3114,10 +3665,22 @@ UpdateHarnessEndpointOutcome BedrockAgentCoreControlClient::UpdateHarnessEndpoin
     return UpdateHarnessEndpointOutcome(Aws::Client::AWSError<BedrockAgentCoreControlErrors>(
         BedrockAgentCoreControlErrors::MISSING_PARAMETER, "MISSING_PARAMETER", "Missing required field [HarnessId]", false));
   }
+  if (request.GetHarnessId().empty()) {
+    AWS_LOGSTREAM_ERROR("UpdateHarnessEndpoint", "Required field: HarnessId, must not be empty");
+    return UpdateHarnessEndpointOutcome(Aws::Client::AWSError<BedrockAgentCoreControlErrors>(
+        BedrockAgentCoreControlErrors::INVALID_PARAMETER_VALUE, "INVALID_PARAMETER_VALUE", "Required field [HarnessId] must not be empty",
+        false));
+  }
   if (!request.EndpointNameHasBeenSet()) {
     AWS_LOGSTREAM_ERROR("UpdateHarnessEndpoint", "Required field: EndpointName, is not set");
     return UpdateHarnessEndpointOutcome(Aws::Client::AWSError<BedrockAgentCoreControlErrors>(
         BedrockAgentCoreControlErrors::MISSING_PARAMETER, "MISSING_PARAMETER", "Missing required field [EndpointName]", false));
+  }
+  if (request.GetEndpointName().empty()) {
+    AWS_LOGSTREAM_ERROR("UpdateHarnessEndpoint", "Required field: EndpointName, must not be empty");
+    return UpdateHarnessEndpointOutcome(Aws::Client::AWSError<BedrockAgentCoreControlErrors>(
+        BedrockAgentCoreControlErrors::INVALID_PARAMETER_VALUE, "INVALID_PARAMETER_VALUE",
+        "Required field [EndpointName] must not be empty", false));
   }
 
   auto uriResolver = [&](Aws::Endpoint::ResolveEndpointOutcome& endpointResolutionOutcome) {
@@ -3138,6 +3701,12 @@ UpdateMemoryOutcome BedrockAgentCoreControlClient::UpdateMemory(const UpdateMemo
     AWS_LOGSTREAM_ERROR("UpdateMemory", "Required field: MemoryId, is not set");
     return UpdateMemoryOutcome(Aws::Client::AWSError<BedrockAgentCoreControlErrors>(
         BedrockAgentCoreControlErrors::MISSING_PARAMETER, "MISSING_PARAMETER", "Missing required field [MemoryId]", false));
+  }
+  if (request.GetMemoryId().empty()) {
+    AWS_LOGSTREAM_ERROR("UpdateMemory", "Required field: MemoryId, must not be empty");
+    return UpdateMemoryOutcome(Aws::Client::AWSError<BedrockAgentCoreControlErrors>(BedrockAgentCoreControlErrors::INVALID_PARAMETER_VALUE,
+                                                                                    "INVALID_PARAMETER_VALUE",
+                                                                                    "Required field [MemoryId] must not be empty", false));
   }
 
   auto uriResolver = [&](Aws::Endpoint::ResolveEndpointOutcome& endpointResolutionOutcome) {
@@ -3170,6 +3739,12 @@ UpdateOnlineEvaluationConfigOutcome BedrockAgentCoreControlClient::UpdateOnlineE
     return UpdateOnlineEvaluationConfigOutcome(Aws::Client::AWSError<BedrockAgentCoreControlErrors>(
         BedrockAgentCoreControlErrors::MISSING_PARAMETER, "MISSING_PARAMETER", "Missing required field [OnlineEvaluationConfigId]", false));
   }
+  if (request.GetOnlineEvaluationConfigId().empty()) {
+    AWS_LOGSTREAM_ERROR("UpdateOnlineEvaluationConfig", "Required field: OnlineEvaluationConfigId, must not be empty");
+    return UpdateOnlineEvaluationConfigOutcome(Aws::Client::AWSError<BedrockAgentCoreControlErrors>(
+        BedrockAgentCoreControlErrors::INVALID_PARAMETER_VALUE, "INVALID_PARAMETER_VALUE",
+        "Required field [OnlineEvaluationConfigId] must not be empty", false));
+  }
 
   auto uriResolver = [&](Aws::Endpoint::ResolveEndpointOutcome& endpointResolutionOutcome) {
     (void)endpointResolutionOutcome;
@@ -3188,10 +3763,22 @@ UpdatePaymentConnectorOutcome BedrockAgentCoreControlClient::UpdatePaymentConnec
     return UpdatePaymentConnectorOutcome(Aws::Client::AWSError<BedrockAgentCoreControlErrors>(
         BedrockAgentCoreControlErrors::MISSING_PARAMETER, "MISSING_PARAMETER", "Missing required field [PaymentManagerId]", false));
   }
+  if (request.GetPaymentManagerId().empty()) {
+    AWS_LOGSTREAM_ERROR("UpdatePaymentConnector", "Required field: PaymentManagerId, must not be empty");
+    return UpdatePaymentConnectorOutcome(Aws::Client::AWSError<BedrockAgentCoreControlErrors>(
+        BedrockAgentCoreControlErrors::INVALID_PARAMETER_VALUE, "INVALID_PARAMETER_VALUE",
+        "Required field [PaymentManagerId] must not be empty", false));
+  }
   if (!request.PaymentConnectorIdHasBeenSet()) {
     AWS_LOGSTREAM_ERROR("UpdatePaymentConnector", "Required field: PaymentConnectorId, is not set");
     return UpdatePaymentConnectorOutcome(Aws::Client::AWSError<BedrockAgentCoreControlErrors>(
         BedrockAgentCoreControlErrors::MISSING_PARAMETER, "MISSING_PARAMETER", "Missing required field [PaymentConnectorId]", false));
+  }
+  if (request.GetPaymentConnectorId().empty()) {
+    AWS_LOGSTREAM_ERROR("UpdatePaymentConnector", "Required field: PaymentConnectorId, must not be empty");
+    return UpdatePaymentConnectorOutcome(Aws::Client::AWSError<BedrockAgentCoreControlErrors>(
+        BedrockAgentCoreControlErrors::INVALID_PARAMETER_VALUE, "INVALID_PARAMETER_VALUE",
+        "Required field [PaymentConnectorId] must not be empty", false));
   }
 
   auto uriResolver = [&](Aws::Endpoint::ResolveEndpointOutcome& endpointResolutionOutcome) {
@@ -3225,6 +3812,12 @@ UpdatePaymentManagerOutcome BedrockAgentCoreControlClient::UpdatePaymentManager(
     return UpdatePaymentManagerOutcome(Aws::Client::AWSError<BedrockAgentCoreControlErrors>(
         BedrockAgentCoreControlErrors::MISSING_PARAMETER, "MISSING_PARAMETER", "Missing required field [PaymentManagerId]", false));
   }
+  if (request.GetPaymentManagerId().empty()) {
+    AWS_LOGSTREAM_ERROR("UpdatePaymentManager", "Required field: PaymentManagerId, must not be empty");
+    return UpdatePaymentManagerOutcome(Aws::Client::AWSError<BedrockAgentCoreControlErrors>(
+        BedrockAgentCoreControlErrors::INVALID_PARAMETER_VALUE, "INVALID_PARAMETER_VALUE",
+        "Required field [PaymentManagerId] must not be empty", false));
+  }
 
   auto uriResolver = [&](Aws::Endpoint::ResolveEndpointOutcome& endpointResolutionOutcome) {
     (void)endpointResolutionOutcome;
@@ -3243,10 +3836,22 @@ UpdatePolicyOutcome BedrockAgentCoreControlClient::UpdatePolicy(const UpdatePoli
     return UpdatePolicyOutcome(Aws::Client::AWSError<BedrockAgentCoreControlErrors>(
         BedrockAgentCoreControlErrors::MISSING_PARAMETER, "MISSING_PARAMETER", "Missing required field [PolicyEngineId]", false));
   }
+  if (request.GetPolicyEngineId().empty()) {
+    AWS_LOGSTREAM_ERROR("UpdatePolicy", "Required field: PolicyEngineId, must not be empty");
+    return UpdatePolicyOutcome(Aws::Client::AWSError<BedrockAgentCoreControlErrors>(
+        BedrockAgentCoreControlErrors::INVALID_PARAMETER_VALUE, "INVALID_PARAMETER_VALUE",
+        "Required field [PolicyEngineId] must not be empty", false));
+  }
   if (!request.PolicyIdHasBeenSet()) {
     AWS_LOGSTREAM_ERROR("UpdatePolicy", "Required field: PolicyId, is not set");
     return UpdatePolicyOutcome(Aws::Client::AWSError<BedrockAgentCoreControlErrors>(
         BedrockAgentCoreControlErrors::MISSING_PARAMETER, "MISSING_PARAMETER", "Missing required field [PolicyId]", false));
+  }
+  if (request.GetPolicyId().empty()) {
+    AWS_LOGSTREAM_ERROR("UpdatePolicy", "Required field: PolicyId, must not be empty");
+    return UpdatePolicyOutcome(Aws::Client::AWSError<BedrockAgentCoreControlErrors>(BedrockAgentCoreControlErrors::INVALID_PARAMETER_VALUE,
+                                                                                    "INVALID_PARAMETER_VALUE",
+                                                                                    "Required field [PolicyId] must not be empty", false));
   }
 
   auto uriResolver = [&](Aws::Endpoint::ResolveEndpointOutcome& endpointResolutionOutcome) {
@@ -3267,6 +3872,12 @@ UpdatePolicyEngineOutcome BedrockAgentCoreControlClient::UpdatePolicyEngine(cons
     return UpdatePolicyEngineOutcome(Aws::Client::AWSError<BedrockAgentCoreControlErrors>(
         BedrockAgentCoreControlErrors::MISSING_PARAMETER, "MISSING_PARAMETER", "Missing required field [PolicyEngineId]", false));
   }
+  if (request.GetPolicyEngineId().empty()) {
+    AWS_LOGSTREAM_ERROR("UpdatePolicyEngine", "Required field: PolicyEngineId, must not be empty");
+    return UpdatePolicyEngineOutcome(Aws::Client::AWSError<BedrockAgentCoreControlErrors>(
+        BedrockAgentCoreControlErrors::INVALID_PARAMETER_VALUE, "INVALID_PARAMETER_VALUE",
+        "Required field [PolicyEngineId] must not be empty", false));
+  }
 
   auto uriResolver = [&](Aws::Endpoint::ResolveEndpointOutcome& endpointResolutionOutcome) {
     (void)endpointResolutionOutcome;
@@ -3277,75 +3888,6 @@ UpdatePolicyEngineOutcome BedrockAgentCoreControlClient::UpdatePolicyEngine(cons
   auto result = InvokeServiceOperation(request, uriResolver, Aws::Http::HttpMethod::HTTP_PATCH);
   return result.IsSuccess() ? UpdatePolicyEngineOutcome(result.GetResultWithOwnership())
                             : UpdatePolicyEngineOutcome(std::move(result.GetError()));
-}
-
-UpdateRegistryOutcome BedrockAgentCoreControlClient::UpdateRegistry(const UpdateRegistryRequest& request) const {
-  if (!request.RegistryIdHasBeenSet()) {
-    AWS_LOGSTREAM_ERROR("UpdateRegistry", "Required field: RegistryId, is not set");
-    return UpdateRegistryOutcome(Aws::Client::AWSError<BedrockAgentCoreControlErrors>(
-        BedrockAgentCoreControlErrors::MISSING_PARAMETER, "MISSING_PARAMETER", "Missing required field [RegistryId]", false));
-  }
-
-  auto uriResolver = [&](Aws::Endpoint::ResolveEndpointOutcome& endpointResolutionOutcome) {
-    (void)endpointResolutionOutcome;
-    endpointResolutionOutcome.GetResult().AddPathSegments("/registries/");
-    endpointResolutionOutcome.GetResult().AddPathSegment(request.GetRegistryId());
-  };
-
-  auto result = InvokeServiceOperation(request, uriResolver, Aws::Http::HttpMethod::HTTP_PATCH);
-  return result.IsSuccess() ? UpdateRegistryOutcome(result.GetResultWithOwnership()) : UpdateRegistryOutcome(std::move(result.GetError()));
-}
-
-UpdateRegistryRecordOutcome BedrockAgentCoreControlClient::UpdateRegistryRecord(const UpdateRegistryRecordRequest& request) const {
-  if (!request.RegistryIdHasBeenSet()) {
-    AWS_LOGSTREAM_ERROR("UpdateRegistryRecord", "Required field: RegistryId, is not set");
-    return UpdateRegistryRecordOutcome(Aws::Client::AWSError<BedrockAgentCoreControlErrors>(
-        BedrockAgentCoreControlErrors::MISSING_PARAMETER, "MISSING_PARAMETER", "Missing required field [RegistryId]", false));
-  }
-  if (!request.RecordIdHasBeenSet()) {
-    AWS_LOGSTREAM_ERROR("UpdateRegistryRecord", "Required field: RecordId, is not set");
-    return UpdateRegistryRecordOutcome(Aws::Client::AWSError<BedrockAgentCoreControlErrors>(
-        BedrockAgentCoreControlErrors::MISSING_PARAMETER, "MISSING_PARAMETER", "Missing required field [RecordId]", false));
-  }
-
-  auto uriResolver = [&](Aws::Endpoint::ResolveEndpointOutcome& endpointResolutionOutcome) {
-    (void)endpointResolutionOutcome;
-    endpointResolutionOutcome.GetResult().AddPathSegments("/registries/");
-    endpointResolutionOutcome.GetResult().AddPathSegment(request.GetRegistryId());
-    endpointResolutionOutcome.GetResult().AddPathSegments("/records/");
-    endpointResolutionOutcome.GetResult().AddPathSegment(request.GetRecordId());
-  };
-
-  auto result = InvokeServiceOperation(request, uriResolver, Aws::Http::HttpMethod::HTTP_PATCH);
-  return result.IsSuccess() ? UpdateRegistryRecordOutcome(result.GetResultWithOwnership())
-                            : UpdateRegistryRecordOutcome(std::move(result.GetError()));
-}
-
-UpdateRegistryRecordStatusOutcome BedrockAgentCoreControlClient::UpdateRegistryRecordStatus(
-    const UpdateRegistryRecordStatusRequest& request) const {
-  if (!request.RegistryIdHasBeenSet()) {
-    AWS_LOGSTREAM_ERROR("UpdateRegistryRecordStatus", "Required field: RegistryId, is not set");
-    return UpdateRegistryRecordStatusOutcome(Aws::Client::AWSError<BedrockAgentCoreControlErrors>(
-        BedrockAgentCoreControlErrors::MISSING_PARAMETER, "MISSING_PARAMETER", "Missing required field [RegistryId]", false));
-  }
-  if (!request.RecordIdHasBeenSet()) {
-    AWS_LOGSTREAM_ERROR("UpdateRegistryRecordStatus", "Required field: RecordId, is not set");
-    return UpdateRegistryRecordStatusOutcome(Aws::Client::AWSError<BedrockAgentCoreControlErrors>(
-        BedrockAgentCoreControlErrors::MISSING_PARAMETER, "MISSING_PARAMETER", "Missing required field [RecordId]", false));
-  }
-
-  auto uriResolver = [&](Aws::Endpoint::ResolveEndpointOutcome& endpointResolutionOutcome) {
-    (void)endpointResolutionOutcome;
-    endpointResolutionOutcome.GetResult().AddPathSegments("/registries/");
-    endpointResolutionOutcome.GetResult().AddPathSegment(request.GetRegistryId());
-    endpointResolutionOutcome.GetResult().AddPathSegments("/records/");
-    endpointResolutionOutcome.GetResult().AddPathSegment(request.GetRecordId());
-    endpointResolutionOutcome.GetResult().AddPathSegments("/status");
-  };
-
-  auto result = InvokeServiceOperation(request, uriResolver, Aws::Http::HttpMethod::HTTP_PATCH);
-  return result.IsSuccess() ? UpdateRegistryRecordStatusOutcome(result.GetResultWithOwnership())
-                            : UpdateRegistryRecordStatusOutcome(std::move(result.GetError()));
 }
 
 UpdateWorkloadIdentityOutcome BedrockAgentCoreControlClient::UpdateWorkloadIdentity(const UpdateWorkloadIdentityRequest& request) const {

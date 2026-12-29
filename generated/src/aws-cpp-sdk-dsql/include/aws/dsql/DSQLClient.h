@@ -90,9 +90,9 @@ class AWS_DSQL_API DSQLClient : public Aws::Client::AWSJsonClient,
 
   /**
    * <p>The CreateCluster API allows you to create both single-Region clusters and
-   * multi-Region clusters. With the addition of the <i>multiRegionProperties</i>
-   * parameter, you can create a cluster with witness Region support and establish
-   * peer relationships with clusters in other Regions during creation.</p>
+   * multi-Region clusters. Use the <i>multiRegionProperties</i> parameter to create
+   * a multi-Region cluster. A multi-Region cluster has either two peer Regions and a
+   * witness Region, or three peer Regions and no witness Region.</p>
    * <p>Creating multi-Region clusters requires additional IAM permissions beyond
    * those needed for single-Region clusters, as detailed in the <b>Required
    * permissions</b> section below.</p>  <p> <b>Required permissions</b> </p>
@@ -109,13 +109,8 @@ class AWS_DSQL_API DSQLClient : public Aws::Client::AWSJsonClient,
    * <code>arn:aws:dsql:region:account-id:cluster/ *</code> </p> </li> <li> <p>Each
    * peer cluster: exact ARN of each specified peer cluster</p> </li> </ul> </dd>
    * <dt>dsql:UpdateClusterRecoveryConfiguration</dt> <dd> <p>With this permission,
-   * you can set the cluster's recovery period. You need this permission in the
-   * following cases:</p> <ul> <li> <p>You create an empty cluster and specify
-   * <code>recoveryPeriodInDays</code>.</p> </li> <li> <p>You create a cluster from a
-   * source and the new cluster's recovery period isn't 0 (the default). The new
-   * cluster's recovery period is the value that you specify. If you don't specify
-   * <code>recoveryPeriodInDays</code>, the new cluster copies the source cluster's
-   * recovery period.</p> </li> </ul> <p>Resources:
+   * you can set the cluster's recovery period. You need this permission when you
+   * specify <code>recoveryPeriodInDays</code>.</p> <p>Resources:
    * <code>arn:aws:dsql:region:account-id:cluster/ *</code> </p> </dd>
    * <dt>dsql:CreateClusterFromSource</dt> <dd> <p>With this permission, you can
    * create a cluster from a source cluster's data. You need this permission when you
@@ -529,24 +524,31 @@ class AWS_DSQL_API DSQLClient : public Aws::Client::AWSJsonClient,
   }
 
   /**
-   * <p>The <i>UpdateCluster</i> API allows you to modify both single-Region and
-   * multi-Region cluster configurations. With the <i>multiRegionProperties</i>
-   * parameter, you can set the witness Region and peer clusters of a multi-Region
-   * cluster.</p>  <p> <i>UpdateCluster</i> accepts
-   * <i>multiRegionProperties</i> when a multi-Region cluster is in the
-   * <code>PENDING_SETUP</code> state. After peering completes, <i>UpdateCluster</i>
-   * rejects any request that includes <i>multiRegionProperties</i>. To use a
-   * different witness Region or peer clusters, create a new multi-Region
-   * cluster.</p> <p>Note that updating multi-Region clusters requires additional IAM
-   * permissions beyond those needed for standard cluster updates, as detailed in the
-   * Permissions section.</p>  <p> <b>Required permissions</b> </p> <dl>
-   * <dt>dsql:UpdateCluster</dt> <dd> <p>Permission to update a DSQL cluster.</p>
-   * <p>Resources:
+   * <p>With the <i>UpdateCluster</i> API, you can modify both single-Region and
+   * multi-Region cluster configurations. Use the <i>multiRegionProperties</i>
+   * parameter to set the peer clusters of a multi-Region cluster. For a cluster that
+   * has a witness Region, you can also set the witness Region. Use the
+   * <i>versions</i> parameter to start and manage a major version upgrade.</p>
+   *  <p> <i>UpdateCluster</i> accepts <i>multiRegionProperties</i> when a
+   * multi-Region cluster is in the <code>PENDING_SETUP</code> state. After peering
+   * completes, <i>UpdateCluster</i> rejects any request that includes
+   * <i>multiRegionProperties</i>. To use a different witness Region or peer
+   * clusters, create a new multi-Region cluster.</p> <p>Note that updating
+   * multi-Region clusters requires additional IAM permissions beyond those needed
+   * for standard cluster updates, as detailed in the Permissions section.</p>
+   *  <p> <b>Required permissions</b> </p> <dl> <dt>dsql:UpdateCluster</dt>
+   * <dd> <p>Permission to update a DSQL cluster.</p> <p>Resources:
    * <code>arn:aws:dsql:<i>region</i>:<i>account-id</i>:cluster/<i>cluster-id</i>
    * </code> </p> </dd> </dl> <dl> <dt>dsql:UpdateClusterRecoveryConfiguration</dt>
    * <dd> <p>With this permission, you can set the cluster's recovery period. You
    * need this permission when you specify <code>recoveryPeriodInDays</code>.</p>
    * <p>Resources:
+   * <code>arn:aws:dsql:<i>region</i>:<i>account-id</i>:cluster/<i>cluster-id</i>
+   * </code> </p> </dd> </dl> <dl> <dt>dsql:UpdateClusterVersions</dt> <dd> <p>To
+   * specify <code>versions</code> in <i>UpdateCluster</i>, you must have the
+   * <code>dsql:UpdateClusterVersions</code> permission. You specify
+   * <code>versions</code> to start and manage a major version upgrade of the
+   * cluster.</p> <p>Resources:
    * <code>arn:aws:dsql:<i>region</i>:<i>account-id</i>:cluster/<i>cluster-id</i>
    * </code> </p> </dd> </dl> <dl> <dt>dsql:PutMultiRegionProperties</dt> <dd>
    * <p>Permission to configure multi-Region properties for a cluster.</p>

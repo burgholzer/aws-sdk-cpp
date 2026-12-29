@@ -44,6 +44,8 @@
 #include <aws/securityhub/model/CreateFindingAggregatorRequest.h>
 #include <aws/securityhub/model/CreateInsightRequest.h>
 #include <aws/securityhub/model/CreateMembersRequest.h>
+#include <aws/securityhub/model/CreateProviderDeploymentRequest.h>
+#include <aws/securityhub/model/CreateProviderTenantRequest.h>
 #include <aws/securityhub/model/CreateTicketV2Request.h>
 #include <aws/securityhub/model/DeclineInvitationsRequest.h>
 #include <aws/securityhub/model/DeleteActionTargetRequest.h>
@@ -56,6 +58,8 @@
 #include <aws/securityhub/model/DeleteInsightRequest.h>
 #include <aws/securityhub/model/DeleteInvitationsRequest.h>
 #include <aws/securityhub/model/DeleteMembersRequest.h>
+#include <aws/securityhub/model/DeleteProviderDeploymentRequest.h>
+#include <aws/securityhub/model/DeleteProviderTenantRequest.h>
 #include <aws/securityhub/model/DescribeActionTargetsRequest.h>
 #include <aws/securityhub/model/DescribeHubRequest.h>
 #include <aws/securityhub/model/DescribeOrganizationConfigurationRequest.h>
@@ -96,6 +100,8 @@
 #include <aws/securityhub/model/GetInsightsRequest.h>
 #include <aws/securityhub/model/GetInvitationsCountRequest.h>
 #include <aws/securityhub/model/GetMembersRequest.h>
+#include <aws/securityhub/model/GetProviderDeploymentRequest.h>
+#include <aws/securityhub/model/GetProviderTenantRequest.h>
 #include <aws/securityhub/model/GetRecommendedPolicyV2Request.h>
 #include <aws/securityhub/model/GetRemediationsV2Request.h>
 #include <aws/securityhub/model/GetResourcesStatisticsV2Request.h>
@@ -121,13 +127,17 @@
 #include <aws/securityhub/model/ListInvitationsRequest.h>
 #include <aws/securityhub/model/ListMembersRequest.h>
 #include <aws/securityhub/model/ListOrganizationAdminAccountsRequest.h>
+#include <aws/securityhub/model/ListProviderDeploymentsRequest.h>
+#include <aws/securityhub/model/ListProviderTenantsRequest.h>
 #include <aws/securityhub/model/ListSecurityControlDefinitionsRequest.h>
 #include <aws/securityhub/model/ListStandardsControlAssociationsRequest.h>
 #include <aws/securityhub/model/ListTagsForResourceRequest.h>
+#include <aws/securityhub/model/PutProviderParametersRequest.h>
 #include <aws/securityhub/model/RegisterConnectorV2Request.h>
 #include <aws/securityhub/model/StartConfigurationPolicyAssociationRequest.h>
 #include <aws/securityhub/model/StartConfigurationPolicyDisassociationRequest.h>
 #include <aws/securityhub/model/StartExportJobV2Request.h>
+#include <aws/securityhub/model/StartProviderDeploymentRequest.h>
 #include <aws/securityhub/model/TagResourceRequest.h>
 #include <aws/securityhub/model/UntagResourceRequest.h>
 #include <aws/securityhub/model/UpdateActionTargetRequest.h>
@@ -140,8 +150,11 @@
 #include <aws/securityhub/model/UpdateFindingsRequest.h>
 #include <aws/securityhub/model/UpdateInsightRequest.h>
 #include <aws/securityhub/model/UpdateOrganizationConfigurationRequest.h>
+#include <aws/securityhub/model/UpdateProviderDeploymentRequest.h>
+#include <aws/securityhub/model/UpdateProviderTenantRequest.h>
 #include <aws/securityhub/model/UpdateSecurityControlRequest.h>
 #include <aws/securityhub/model/UpdateSecurityHubConfigurationRequest.h>
+#include <aws/securityhub/model/UpdateSecurityHubV2Request.h>
 #include <aws/securityhub/model/UpdateStandardsControlRequest.h>
 #include <smithy/tracing/TracingUtils.h>
 
@@ -451,6 +464,11 @@ CancelExportJobV2Outcome SecurityHubClient::CancelExportJobV2(const CancelExport
     return CancelExportJobV2Outcome(Aws::Client::AWSError<SecurityHubErrors>(SecurityHubErrors::MISSING_PARAMETER, "MISSING_PARAMETER",
                                                                              "Missing required field [ExportJobId]", false));
   }
+  if (request.GetExportJobId().empty()) {
+    AWS_LOGSTREAM_ERROR("CancelExportJobV2", "Required field: ExportJobId, must not be empty");
+    return CancelExportJobV2Outcome(Aws::Client::AWSError<SecurityHubErrors>(
+        SecurityHubErrors::INVALID_PARAMETER_VALUE, "INVALID_PARAMETER_VALUE", "Required field [ExportJobId] must not be empty", false));
+  }
 
   auto uriResolver = [&](Aws::Endpoint::ResolveEndpointOutcome& endpointResolutionOutcome) {
     (void)endpointResolutionOutcome;
@@ -572,6 +590,28 @@ CreateMembersOutcome SecurityHubClient::CreateMembers(const CreateMembersRequest
   return result.IsSuccess() ? CreateMembersOutcome(result.GetResultWithOwnership()) : CreateMembersOutcome(std::move(result.GetError()));
 }
 
+CreateProviderDeploymentOutcome SecurityHubClient::CreateProviderDeployment(const CreateProviderDeploymentRequest& request) const {
+  auto uriResolver = [&](Aws::Endpoint::ResolveEndpointOutcome& endpointResolutionOutcome) {
+    (void)endpointResolutionOutcome;
+    endpointResolutionOutcome.GetResult().AddPathSegments("/providerdeployments");
+  };
+
+  auto result = InvokeServiceOperation(request, uriResolver, Aws::Http::HttpMethod::HTTP_POST);
+  return result.IsSuccess() ? CreateProviderDeploymentOutcome(result.GetResultWithOwnership())
+                            : CreateProviderDeploymentOutcome(std::move(result.GetError()));
+}
+
+CreateProviderTenantOutcome SecurityHubClient::CreateProviderTenant(const CreateProviderTenantRequest& request) const {
+  auto uriResolver = [&](Aws::Endpoint::ResolveEndpointOutcome& endpointResolutionOutcome) {
+    (void)endpointResolutionOutcome;
+    endpointResolutionOutcome.GetResult().AddPathSegments("/providertenants");
+  };
+
+  auto result = InvokeServiceOperation(request, uriResolver, Aws::Http::HttpMethod::HTTP_POST);
+  return result.IsSuccess() ? CreateProviderTenantOutcome(result.GetResultWithOwnership())
+                            : CreateProviderTenantOutcome(std::move(result.GetError()));
+}
+
 CreateTicketV2Outcome SecurityHubClient::CreateTicketV2(const CreateTicketV2Request& request) const {
   auto uriResolver = [&](Aws::Endpoint::ResolveEndpointOutcome& endpointResolutionOutcome) {
     (void)endpointResolutionOutcome;
@@ -599,6 +639,12 @@ DeleteActionTargetOutcome SecurityHubClient::DeleteActionTarget(const DeleteActi
     return DeleteActionTargetOutcome(Aws::Client::AWSError<SecurityHubErrors>(SecurityHubErrors::MISSING_PARAMETER, "MISSING_PARAMETER",
                                                                               "Missing required field [ActionTargetArn]", false));
   }
+  if (request.GetActionTargetArn().empty()) {
+    AWS_LOGSTREAM_ERROR("DeleteActionTarget", "Required field: ActionTargetArn, must not be empty");
+    return DeleteActionTargetOutcome(Aws::Client::AWSError<SecurityHubErrors>(SecurityHubErrors::INVALID_PARAMETER_VALUE,
+                                                                              "INVALID_PARAMETER_VALUE",
+                                                                              "Required field [ActionTargetArn] must not be empty", false));
+  }
 
   auto uriResolver = [&](Aws::Endpoint::ResolveEndpointOutcome& endpointResolutionOutcome) {
     (void)endpointResolutionOutcome;
@@ -616,6 +662,12 @@ DeleteAggregatorV2Outcome SecurityHubClient::DeleteAggregatorV2(const DeleteAggr
     AWS_LOGSTREAM_ERROR("DeleteAggregatorV2", "Required field: AggregatorV2Arn, is not set");
     return DeleteAggregatorV2Outcome(Aws::Client::AWSError<SecurityHubErrors>(SecurityHubErrors::MISSING_PARAMETER, "MISSING_PARAMETER",
                                                                               "Missing required field [AggregatorV2Arn]", false));
+  }
+  if (request.GetAggregatorV2Arn().empty()) {
+    AWS_LOGSTREAM_ERROR("DeleteAggregatorV2", "Required field: AggregatorV2Arn, must not be empty");
+    return DeleteAggregatorV2Outcome(Aws::Client::AWSError<SecurityHubErrors>(SecurityHubErrors::INVALID_PARAMETER_VALUE,
+                                                                              "INVALID_PARAMETER_VALUE",
+                                                                              "Required field [AggregatorV2Arn] must not be empty", false));
   }
 
   auto uriResolver = [&](Aws::Endpoint::ResolveEndpointOutcome& endpointResolutionOutcome) {
@@ -635,6 +687,11 @@ DeleteAutomationRuleV2Outcome SecurityHubClient::DeleteAutomationRuleV2(const De
     return DeleteAutomationRuleV2Outcome(Aws::Client::AWSError<SecurityHubErrors>(SecurityHubErrors::MISSING_PARAMETER, "MISSING_PARAMETER",
                                                                                   "Missing required field [Identifier]", false));
   }
+  if (request.GetIdentifier().empty()) {
+    AWS_LOGSTREAM_ERROR("DeleteAutomationRuleV2", "Required field: Identifier, must not be empty");
+    return DeleteAutomationRuleV2Outcome(Aws::Client::AWSError<SecurityHubErrors>(
+        SecurityHubErrors::INVALID_PARAMETER_VALUE, "INVALID_PARAMETER_VALUE", "Required field [Identifier] must not be empty", false));
+  }
 
   auto uriResolver = [&](Aws::Endpoint::ResolveEndpointOutcome& endpointResolutionOutcome) {
     (void)endpointResolutionOutcome;
@@ -652,6 +709,11 @@ DeleteConfigurationPolicyOutcome SecurityHubClient::DeleteConfigurationPolicy(co
     AWS_LOGSTREAM_ERROR("DeleteConfigurationPolicy", "Required field: Identifier, is not set");
     return DeleteConfigurationPolicyOutcome(Aws::Client::AWSError<SecurityHubErrors>(
         SecurityHubErrors::MISSING_PARAMETER, "MISSING_PARAMETER", "Missing required field [Identifier]", false));
+  }
+  if (request.GetIdentifier().empty()) {
+    AWS_LOGSTREAM_ERROR("DeleteConfigurationPolicy", "Required field: Identifier, must not be empty");
+    return DeleteConfigurationPolicyOutcome(Aws::Client::AWSError<SecurityHubErrors>(
+        SecurityHubErrors::INVALID_PARAMETER_VALUE, "INVALID_PARAMETER_VALUE", "Required field [Identifier] must not be empty", false));
   }
 
   auto uriResolver = [&](Aws::Endpoint::ResolveEndpointOutcome& endpointResolutionOutcome) {
@@ -671,6 +733,11 @@ DeleteConnectorOutcome SecurityHubClient::DeleteConnector(const DeleteConnectorR
     return DeleteConnectorOutcome(Aws::Client::AWSError<SecurityHubErrors>(SecurityHubErrors::MISSING_PARAMETER, "MISSING_PARAMETER",
                                                                            "Missing required field [ConnectorId]", false));
   }
+  if (request.GetConnectorId().empty()) {
+    AWS_LOGSTREAM_ERROR("DeleteConnector", "Required field: ConnectorId, must not be empty");
+    return DeleteConnectorOutcome(Aws::Client::AWSError<SecurityHubErrors>(
+        SecurityHubErrors::INVALID_PARAMETER_VALUE, "INVALID_PARAMETER_VALUE", "Required field [ConnectorId] must not be empty", false));
+  }
 
   auto uriResolver = [&](Aws::Endpoint::ResolveEndpointOutcome& endpointResolutionOutcome) {
     (void)endpointResolutionOutcome;
@@ -688,6 +755,11 @@ DeleteConnectorV2Outcome SecurityHubClient::DeleteConnectorV2(const DeleteConnec
     AWS_LOGSTREAM_ERROR("DeleteConnectorV2", "Required field: ConnectorId, is not set");
     return DeleteConnectorV2Outcome(Aws::Client::AWSError<SecurityHubErrors>(SecurityHubErrors::MISSING_PARAMETER, "MISSING_PARAMETER",
                                                                              "Missing required field [ConnectorId]", false));
+  }
+  if (request.GetConnectorId().empty()) {
+    AWS_LOGSTREAM_ERROR("DeleteConnectorV2", "Required field: ConnectorId, must not be empty");
+    return DeleteConnectorV2Outcome(Aws::Client::AWSError<SecurityHubErrors>(
+        SecurityHubErrors::INVALID_PARAMETER_VALUE, "INVALID_PARAMETER_VALUE", "Required field [ConnectorId] must not be empty", false));
   }
 
   auto uriResolver = [&](Aws::Endpoint::ResolveEndpointOutcome& endpointResolutionOutcome) {
@@ -707,6 +779,12 @@ DeleteFindingAggregatorOutcome SecurityHubClient::DeleteFindingAggregator(const 
     return DeleteFindingAggregatorOutcome(Aws::Client::AWSError<SecurityHubErrors>(
         SecurityHubErrors::MISSING_PARAMETER, "MISSING_PARAMETER", "Missing required field [FindingAggregatorArn]", false));
   }
+  if (request.GetFindingAggregatorArn().empty()) {
+    AWS_LOGSTREAM_ERROR("DeleteFindingAggregator", "Required field: FindingAggregatorArn, must not be empty");
+    return DeleteFindingAggregatorOutcome(
+        Aws::Client::AWSError<SecurityHubErrors>(SecurityHubErrors::INVALID_PARAMETER_VALUE, "INVALID_PARAMETER_VALUE",
+                                                 "Required field [FindingAggregatorArn] must not be empty", false));
+  }
 
   auto uriResolver = [&](Aws::Endpoint::ResolveEndpointOutcome& endpointResolutionOutcome) {
     (void)endpointResolutionOutcome;
@@ -724,6 +802,11 @@ DeleteInsightOutcome SecurityHubClient::DeleteInsight(const DeleteInsightRequest
     AWS_LOGSTREAM_ERROR("DeleteInsight", "Required field: InsightArn, is not set");
     return DeleteInsightOutcome(Aws::Client::AWSError<SecurityHubErrors>(SecurityHubErrors::MISSING_PARAMETER, "MISSING_PARAMETER",
                                                                          "Missing required field [InsightArn]", false));
+  }
+  if (request.GetInsightArn().empty()) {
+    AWS_LOGSTREAM_ERROR("DeleteInsight", "Required field: InsightArn, must not be empty");
+    return DeleteInsightOutcome(Aws::Client::AWSError<SecurityHubErrors>(
+        SecurityHubErrors::INVALID_PARAMETER_VALUE, "INVALID_PARAMETER_VALUE", "Required field [InsightArn] must not be empty", false));
   }
 
   auto uriResolver = [&](Aws::Endpoint::ResolveEndpointOutcome& endpointResolutionOutcome) {
@@ -755,6 +838,52 @@ DeleteMembersOutcome SecurityHubClient::DeleteMembers(const DeleteMembersRequest
 
   auto result = InvokeServiceOperation(request, uriResolver, Aws::Http::HttpMethod::HTTP_POST);
   return result.IsSuccess() ? DeleteMembersOutcome(result.GetResultWithOwnership()) : DeleteMembersOutcome(std::move(result.GetError()));
+}
+
+DeleteProviderDeploymentOutcome SecurityHubClient::DeleteProviderDeployment(const DeleteProviderDeploymentRequest& request) const {
+  if (!request.DeploymentIdHasBeenSet()) {
+    AWS_LOGSTREAM_ERROR("DeleteProviderDeployment", "Required field: DeploymentId, is not set");
+    return DeleteProviderDeploymentOutcome(Aws::Client::AWSError<SecurityHubErrors>(
+        SecurityHubErrors::MISSING_PARAMETER, "MISSING_PARAMETER", "Missing required field [DeploymentId]", false));
+  }
+  if (request.GetDeploymentId().empty()) {
+    AWS_LOGSTREAM_ERROR("DeleteProviderDeployment", "Required field: DeploymentId, must not be empty");
+    return DeleteProviderDeploymentOutcome(Aws::Client::AWSError<SecurityHubErrors>(
+        SecurityHubErrors::INVALID_PARAMETER_VALUE, "INVALID_PARAMETER_VALUE", "Required field [DeploymentId] must not be empty", false));
+  }
+
+  auto uriResolver = [&](Aws::Endpoint::ResolveEndpointOutcome& endpointResolutionOutcome) {
+    (void)endpointResolutionOutcome;
+    endpointResolutionOutcome.GetResult().AddPathSegments("/providerdeployments/");
+    endpointResolutionOutcome.GetResult().AddPathSegment(request.GetDeploymentId());
+  };
+
+  auto result = InvokeServiceOperation(request, uriResolver, Aws::Http::HttpMethod::HTTP_DELETE);
+  return result.IsSuccess() ? DeleteProviderDeploymentOutcome(result.GetResultWithOwnership())
+                            : DeleteProviderDeploymentOutcome(std::move(result.GetError()));
+}
+
+DeleteProviderTenantOutcome SecurityHubClient::DeleteProviderTenant(const DeleteProviderTenantRequest& request) const {
+  if (!request.TenantIdHasBeenSet()) {
+    AWS_LOGSTREAM_ERROR("DeleteProviderTenant", "Required field: TenantId, is not set");
+    return DeleteProviderTenantOutcome(Aws::Client::AWSError<SecurityHubErrors>(SecurityHubErrors::MISSING_PARAMETER, "MISSING_PARAMETER",
+                                                                                "Missing required field [TenantId]", false));
+  }
+  if (request.GetTenantId().empty()) {
+    AWS_LOGSTREAM_ERROR("DeleteProviderTenant", "Required field: TenantId, must not be empty");
+    return DeleteProviderTenantOutcome(Aws::Client::AWSError<SecurityHubErrors>(
+        SecurityHubErrors::INVALID_PARAMETER_VALUE, "INVALID_PARAMETER_VALUE", "Required field [TenantId] must not be empty", false));
+  }
+
+  auto uriResolver = [&](Aws::Endpoint::ResolveEndpointOutcome& endpointResolutionOutcome) {
+    (void)endpointResolutionOutcome;
+    endpointResolutionOutcome.GetResult().AddPathSegments("/providertenants/");
+    endpointResolutionOutcome.GetResult().AddPathSegment(request.GetTenantId());
+  };
+
+  auto result = InvokeServiceOperation(request, uriResolver, Aws::Http::HttpMethod::HTTP_DELETE);
+  return result.IsSuccess() ? DeleteProviderTenantOutcome(result.GetResultWithOwnership())
+                            : DeleteProviderTenantOutcome(std::move(result.GetError()));
 }
 
 DescribeActionTargetsOutcome SecurityHubClient::DescribeActionTargets(const DescribeActionTargetsRequest& request) const {
@@ -840,6 +969,12 @@ DescribeStandardsControlsOutcome SecurityHubClient::DescribeStandardsControls(co
     return DescribeStandardsControlsOutcome(Aws::Client::AWSError<SecurityHubErrors>(
         SecurityHubErrors::MISSING_PARAMETER, "MISSING_PARAMETER", "Missing required field [StandardsSubscriptionArn]", false));
   }
+  if (request.GetStandardsSubscriptionArn().empty()) {
+    AWS_LOGSTREAM_ERROR("DescribeStandardsControls", "Required field: StandardsSubscriptionArn, must not be empty");
+    return DescribeStandardsControlsOutcome(
+        Aws::Client::AWSError<SecurityHubErrors>(SecurityHubErrors::INVALID_PARAMETER_VALUE, "INVALID_PARAMETER_VALUE",
+                                                 "Required field [StandardsSubscriptionArn] must not be empty", false));
+  }
 
   auto uriResolver = [&](Aws::Endpoint::ResolveEndpointOutcome& endpointResolutionOutcome) {
     (void)endpointResolutionOutcome;
@@ -858,6 +993,12 @@ DisableImportFindingsForProductOutcome SecurityHubClient::DisableImportFindingsF
     AWS_LOGSTREAM_ERROR("DisableImportFindingsForProduct", "Required field: ProductSubscriptionArn, is not set");
     return DisableImportFindingsForProductOutcome(Aws::Client::AWSError<SecurityHubErrors>(
         SecurityHubErrors::MISSING_PARAMETER, "MISSING_PARAMETER", "Missing required field [ProductSubscriptionArn]", false));
+  }
+  if (request.GetProductSubscriptionArn().empty()) {
+    AWS_LOGSTREAM_ERROR("DisableImportFindingsForProduct", "Required field: ProductSubscriptionArn, must not be empty");
+    return DisableImportFindingsForProductOutcome(
+        Aws::Client::AWSError<SecurityHubErrors>(SecurityHubErrors::INVALID_PARAMETER_VALUE, "INVALID_PARAMETER_VALUE",
+                                                 "Required field [ProductSubscriptionArn] must not be empty", false));
   }
 
   auto uriResolver = [&](Aws::Endpoint::ResolveEndpointOutcome& endpointResolutionOutcome) {
@@ -1016,6 +1157,11 @@ GenerateRecommendedPolicyV2Outcome SecurityHubClient::GenerateRecommendedPolicyV
     return GenerateRecommendedPolicyV2Outcome(Aws::Client::AWSError<SecurityHubErrors>(
         SecurityHubErrors::MISSING_PARAMETER, "MISSING_PARAMETER", "Missing required field [MetadataUid]", false));
   }
+  if (request.GetMetadataUid().empty()) {
+    AWS_LOGSTREAM_ERROR("GenerateRecommendedPolicyV2", "Required field: MetadataUid, must not be empty");
+    return GenerateRecommendedPolicyV2Outcome(Aws::Client::AWSError<SecurityHubErrors>(
+        SecurityHubErrors::INVALID_PARAMETER_VALUE, "INVALID_PARAMETER_VALUE", "Required field [MetadataUid] must not be empty", false));
+  }
 
   auto uriResolver = [&](Aws::Endpoint::ResolveEndpointOutcome& endpointResolutionOutcome) {
     (void)endpointResolutionOutcome;
@@ -1045,6 +1191,12 @@ GetAggregatorV2Outcome SecurityHubClient::GetAggregatorV2(const GetAggregatorV2R
     return GetAggregatorV2Outcome(Aws::Client::AWSError<SecurityHubErrors>(SecurityHubErrors::MISSING_PARAMETER, "MISSING_PARAMETER",
                                                                            "Missing required field [AggregatorV2Arn]", false));
   }
+  if (request.GetAggregatorV2Arn().empty()) {
+    AWS_LOGSTREAM_ERROR("GetAggregatorV2", "Required field: AggregatorV2Arn, must not be empty");
+    return GetAggregatorV2Outcome(Aws::Client::AWSError<SecurityHubErrors>(SecurityHubErrors::INVALID_PARAMETER_VALUE,
+                                                                           "INVALID_PARAMETER_VALUE",
+                                                                           "Required field [AggregatorV2Arn] must not be empty", false));
+  }
 
   auto uriResolver = [&](Aws::Endpoint::ResolveEndpointOutcome& endpointResolutionOutcome) {
     (void)endpointResolutionOutcome;
@@ -1063,6 +1215,11 @@ GetAutomationRuleV2Outcome SecurityHubClient::GetAutomationRuleV2(const GetAutom
     return GetAutomationRuleV2Outcome(Aws::Client::AWSError<SecurityHubErrors>(SecurityHubErrors::MISSING_PARAMETER, "MISSING_PARAMETER",
                                                                                "Missing required field [Identifier]", false));
   }
+  if (request.GetIdentifier().empty()) {
+    AWS_LOGSTREAM_ERROR("GetAutomationRuleV2", "Required field: Identifier, must not be empty");
+    return GetAutomationRuleV2Outcome(Aws::Client::AWSError<SecurityHubErrors>(
+        SecurityHubErrors::INVALID_PARAMETER_VALUE, "INVALID_PARAMETER_VALUE", "Required field [Identifier] must not be empty", false));
+  }
 
   auto uriResolver = [&](Aws::Endpoint::ResolveEndpointOutcome& endpointResolutionOutcome) {
     (void)endpointResolutionOutcome;
@@ -1080,6 +1237,11 @@ GetConfigurationPolicyOutcome SecurityHubClient::GetConfigurationPolicy(const Ge
     AWS_LOGSTREAM_ERROR("GetConfigurationPolicy", "Required field: Identifier, is not set");
     return GetConfigurationPolicyOutcome(Aws::Client::AWSError<SecurityHubErrors>(SecurityHubErrors::MISSING_PARAMETER, "MISSING_PARAMETER",
                                                                                   "Missing required field [Identifier]", false));
+  }
+  if (request.GetIdentifier().empty()) {
+    AWS_LOGSTREAM_ERROR("GetConfigurationPolicy", "Required field: Identifier, must not be empty");
+    return GetConfigurationPolicyOutcome(Aws::Client::AWSError<SecurityHubErrors>(
+        SecurityHubErrors::INVALID_PARAMETER_VALUE, "INVALID_PARAMETER_VALUE", "Required field [Identifier] must not be empty", false));
   }
 
   auto uriResolver = [&](Aws::Endpoint::ResolveEndpointOutcome& endpointResolutionOutcome) {
@@ -1111,6 +1273,11 @@ GetConnectorOutcome SecurityHubClient::GetConnector(const GetConnectorRequest& r
     return GetConnectorOutcome(Aws::Client::AWSError<SecurityHubErrors>(SecurityHubErrors::MISSING_PARAMETER, "MISSING_PARAMETER",
                                                                         "Missing required field [ConnectorId]", false));
   }
+  if (request.GetConnectorId().empty()) {
+    AWS_LOGSTREAM_ERROR("GetConnector", "Required field: ConnectorId, must not be empty");
+    return GetConnectorOutcome(Aws::Client::AWSError<SecurityHubErrors>(
+        SecurityHubErrors::INVALID_PARAMETER_VALUE, "INVALID_PARAMETER_VALUE", "Required field [ConnectorId] must not be empty", false));
+  }
 
   auto uriResolver = [&](Aws::Endpoint::ResolveEndpointOutcome& endpointResolutionOutcome) {
     (void)endpointResolutionOutcome;
@@ -1127,6 +1294,11 @@ GetConnectorV2Outcome SecurityHubClient::GetConnectorV2(const GetConnectorV2Requ
     AWS_LOGSTREAM_ERROR("GetConnectorV2", "Required field: ConnectorId, is not set");
     return GetConnectorV2Outcome(Aws::Client::AWSError<SecurityHubErrors>(SecurityHubErrors::MISSING_PARAMETER, "MISSING_PARAMETER",
                                                                           "Missing required field [ConnectorId]", false));
+  }
+  if (request.GetConnectorId().empty()) {
+    AWS_LOGSTREAM_ERROR("GetConnectorV2", "Required field: ConnectorId, must not be empty");
+    return GetConnectorV2Outcome(Aws::Client::AWSError<SecurityHubErrors>(
+        SecurityHubErrors::INVALID_PARAMETER_VALUE, "INVALID_PARAMETER_VALUE", "Required field [ConnectorId] must not be empty", false));
   }
 
   auto uriResolver = [&](Aws::Endpoint::ResolveEndpointOutcome& endpointResolutionOutcome) {
@@ -1156,6 +1328,11 @@ GetExportJobV2Outcome SecurityHubClient::GetExportJobV2(const GetExportJobV2Requ
     return GetExportJobV2Outcome(Aws::Client::AWSError<SecurityHubErrors>(SecurityHubErrors::MISSING_PARAMETER, "MISSING_PARAMETER",
                                                                           "Missing required field [ExportJobId]", false));
   }
+  if (request.GetExportJobId().empty()) {
+    AWS_LOGSTREAM_ERROR("GetExportJobV2", "Required field: ExportJobId, must not be empty");
+    return GetExportJobV2Outcome(Aws::Client::AWSError<SecurityHubErrors>(
+        SecurityHubErrors::INVALID_PARAMETER_VALUE, "INVALID_PARAMETER_VALUE", "Required field [ExportJobId] must not be empty", false));
+  }
 
   auto uriResolver = [&](Aws::Endpoint::ResolveEndpointOutcome& endpointResolutionOutcome) {
     (void)endpointResolutionOutcome;
@@ -1172,6 +1349,12 @@ GetFindingAggregatorOutcome SecurityHubClient::GetFindingAggregator(const GetFin
     AWS_LOGSTREAM_ERROR("GetFindingAggregator", "Required field: FindingAggregatorArn, is not set");
     return GetFindingAggregatorOutcome(Aws::Client::AWSError<SecurityHubErrors>(SecurityHubErrors::MISSING_PARAMETER, "MISSING_PARAMETER",
                                                                                 "Missing required field [FindingAggregatorArn]", false));
+  }
+  if (request.GetFindingAggregatorArn().empty()) {
+    AWS_LOGSTREAM_ERROR("GetFindingAggregator", "Required field: FindingAggregatorArn, must not be empty");
+    return GetFindingAggregatorOutcome(
+        Aws::Client::AWSError<SecurityHubErrors>(SecurityHubErrors::INVALID_PARAMETER_VALUE, "INVALID_PARAMETER_VALUE",
+                                                 "Required field [FindingAggregatorArn] must not be empty", false));
   }
 
   auto uriResolver = [&](Aws::Endpoint::ResolveEndpointOutcome& endpointResolutionOutcome) {
@@ -1244,6 +1427,11 @@ GetInsightResultsOutcome SecurityHubClient::GetInsightResults(const GetInsightRe
     return GetInsightResultsOutcome(Aws::Client::AWSError<SecurityHubErrors>(SecurityHubErrors::MISSING_PARAMETER, "MISSING_PARAMETER",
                                                                              "Missing required field [InsightArn]", false));
   }
+  if (request.GetInsightArn().empty()) {
+    AWS_LOGSTREAM_ERROR("GetInsightResults", "Required field: InsightArn, must not be empty");
+    return GetInsightResultsOutcome(Aws::Client::AWSError<SecurityHubErrors>(
+        SecurityHubErrors::INVALID_PARAMETER_VALUE, "INVALID_PARAMETER_VALUE", "Required field [InsightArn] must not be empty", false));
+  }
 
   auto uriResolver = [&](Aws::Endpoint::ResolveEndpointOutcome& endpointResolutionOutcome) {
     (void)endpointResolutionOutcome;
@@ -1287,11 +1475,62 @@ GetMembersOutcome SecurityHubClient::GetMembers(const GetMembersRequest& request
   return result.IsSuccess() ? GetMembersOutcome(result.GetResultWithOwnership()) : GetMembersOutcome(std::move(result.GetError()));
 }
 
+GetProviderDeploymentOutcome SecurityHubClient::GetProviderDeployment(const GetProviderDeploymentRequest& request) const {
+  if (!request.DeploymentIdHasBeenSet()) {
+    AWS_LOGSTREAM_ERROR("GetProviderDeployment", "Required field: DeploymentId, is not set");
+    return GetProviderDeploymentOutcome(Aws::Client::AWSError<SecurityHubErrors>(SecurityHubErrors::MISSING_PARAMETER, "MISSING_PARAMETER",
+                                                                                 "Missing required field [DeploymentId]", false));
+  }
+  if (request.GetDeploymentId().empty()) {
+    AWS_LOGSTREAM_ERROR("GetProviderDeployment", "Required field: DeploymentId, must not be empty");
+    return GetProviderDeploymentOutcome(Aws::Client::AWSError<SecurityHubErrors>(
+        SecurityHubErrors::INVALID_PARAMETER_VALUE, "INVALID_PARAMETER_VALUE", "Required field [DeploymentId] must not be empty", false));
+  }
+
+  auto uriResolver = [&](Aws::Endpoint::ResolveEndpointOutcome& endpointResolutionOutcome) {
+    (void)endpointResolutionOutcome;
+    endpointResolutionOutcome.GetResult().AddPathSegments("/providerdeployments/");
+    endpointResolutionOutcome.GetResult().AddPathSegment(request.GetDeploymentId());
+  };
+
+  auto result = InvokeServiceOperation(request, uriResolver, Aws::Http::HttpMethod::HTTP_GET);
+  return result.IsSuccess() ? GetProviderDeploymentOutcome(result.GetResultWithOwnership())
+                            : GetProviderDeploymentOutcome(std::move(result.GetError()));
+}
+
+GetProviderTenantOutcome SecurityHubClient::GetProviderTenant(const GetProviderTenantRequest& request) const {
+  if (!request.TenantIdHasBeenSet()) {
+    AWS_LOGSTREAM_ERROR("GetProviderTenant", "Required field: TenantId, is not set");
+    return GetProviderTenantOutcome(Aws::Client::AWSError<SecurityHubErrors>(SecurityHubErrors::MISSING_PARAMETER, "MISSING_PARAMETER",
+                                                                             "Missing required field [TenantId]", false));
+  }
+  if (request.GetTenantId().empty()) {
+    AWS_LOGSTREAM_ERROR("GetProviderTenant", "Required field: TenantId, must not be empty");
+    return GetProviderTenantOutcome(Aws::Client::AWSError<SecurityHubErrors>(
+        SecurityHubErrors::INVALID_PARAMETER_VALUE, "INVALID_PARAMETER_VALUE", "Required field [TenantId] must not be empty", false));
+  }
+
+  auto uriResolver = [&](Aws::Endpoint::ResolveEndpointOutcome& endpointResolutionOutcome) {
+    (void)endpointResolutionOutcome;
+    endpointResolutionOutcome.GetResult().AddPathSegments("/providertenants/");
+    endpointResolutionOutcome.GetResult().AddPathSegment(request.GetTenantId());
+  };
+
+  auto result = InvokeServiceOperation(request, uriResolver, Aws::Http::HttpMethod::HTTP_GET);
+  return result.IsSuccess() ? GetProviderTenantOutcome(result.GetResultWithOwnership())
+                            : GetProviderTenantOutcome(std::move(result.GetError()));
+}
+
 GetRecommendedPolicyV2Outcome SecurityHubClient::GetRecommendedPolicyV2(const GetRecommendedPolicyV2Request& request) const {
   if (!request.MetadataUidHasBeenSet()) {
     AWS_LOGSTREAM_ERROR("GetRecommendedPolicyV2", "Required field: MetadataUid, is not set");
     return GetRecommendedPolicyV2Outcome(Aws::Client::AWSError<SecurityHubErrors>(SecurityHubErrors::MISSING_PARAMETER, "MISSING_PARAMETER",
                                                                                   "Missing required field [MetadataUid]", false));
+  }
+  if (request.GetMetadataUid().empty()) {
+    AWS_LOGSTREAM_ERROR("GetRecommendedPolicyV2", "Required field: MetadataUid, must not be empty");
+    return GetRecommendedPolicyV2Outcome(Aws::Client::AWSError<SecurityHubErrors>(
+        SecurityHubErrors::INVALID_PARAMETER_VALUE, "INVALID_PARAMETER_VALUE", "Required field [MetadataUid] must not be empty", false));
   }
 
   auto uriResolver = [&](Aws::Endpoint::ResolveEndpointOutcome& endpointResolutionOutcome) {
@@ -1575,6 +1814,28 @@ ListOrganizationAdminAccountsOutcome SecurityHubClient::ListOrganizationAdminAcc
                             : ListOrganizationAdminAccountsOutcome(std::move(result.GetError()));
 }
 
+ListProviderDeploymentsOutcome SecurityHubClient::ListProviderDeployments(const ListProviderDeploymentsRequest& request) const {
+  auto uriResolver = [&](Aws::Endpoint::ResolveEndpointOutcome& endpointResolutionOutcome) {
+    (void)endpointResolutionOutcome;
+    endpointResolutionOutcome.GetResult().AddPathSegments("/providerdeployments");
+  };
+
+  auto result = InvokeServiceOperation(request, uriResolver, Aws::Http::HttpMethod::HTTP_GET);
+  return result.IsSuccess() ? ListProviderDeploymentsOutcome(result.GetResultWithOwnership())
+                            : ListProviderDeploymentsOutcome(std::move(result.GetError()));
+}
+
+ListProviderTenantsOutcome SecurityHubClient::ListProviderTenants(const ListProviderTenantsRequest& request) const {
+  auto uriResolver = [&](Aws::Endpoint::ResolveEndpointOutcome& endpointResolutionOutcome) {
+    (void)endpointResolutionOutcome;
+    endpointResolutionOutcome.GetResult().AddPathSegments("/providertenants");
+  };
+
+  auto result = InvokeServiceOperation(request, uriResolver, Aws::Http::HttpMethod::HTTP_GET);
+  return result.IsSuccess() ? ListProviderTenantsOutcome(result.GetResultWithOwnership())
+                            : ListProviderTenantsOutcome(std::move(result.GetError()));
+}
+
 ListSecurityControlDefinitionsOutcome SecurityHubClient::ListSecurityControlDefinitions(
     const ListSecurityControlDefinitionsRequest& request) const {
   auto uriResolver = [&](Aws::Endpoint::ResolveEndpointOutcome& endpointResolutionOutcome) {
@@ -1611,6 +1872,11 @@ ListTagsForResourceOutcome SecurityHubClient::ListTagsForResource(const ListTags
     return ListTagsForResourceOutcome(Aws::Client::AWSError<SecurityHubErrors>(SecurityHubErrors::MISSING_PARAMETER, "MISSING_PARAMETER",
                                                                                "Missing required field [ResourceArn]", false));
   }
+  if (request.GetResourceArn().empty()) {
+    AWS_LOGSTREAM_ERROR("ListTagsForResource", "Required field: ResourceArn, must not be empty");
+    return ListTagsForResourceOutcome(Aws::Client::AWSError<SecurityHubErrors>(
+        SecurityHubErrors::INVALID_PARAMETER_VALUE, "INVALID_PARAMETER_VALUE", "Required field [ResourceArn] must not be empty", false));
+  }
 
   auto uriResolver = [&](Aws::Endpoint::ResolveEndpointOutcome& endpointResolutionOutcome) {
     (void)endpointResolutionOutcome;
@@ -1621,6 +1887,29 @@ ListTagsForResourceOutcome SecurityHubClient::ListTagsForResource(const ListTags
   auto result = InvokeServiceOperation(request, uriResolver, Aws::Http::HttpMethod::HTTP_GET);
   return result.IsSuccess() ? ListTagsForResourceOutcome(result.GetResultWithOwnership())
                             : ListTagsForResourceOutcome(std::move(result.GetError()));
+}
+
+PutProviderParametersOutcome SecurityHubClient::PutProviderParameters(const PutProviderParametersRequest& request) const {
+  if (!request.MessageIdHasBeenSet()) {
+    AWS_LOGSTREAM_ERROR("PutProviderParameters", "Required field: MessageId, is not set");
+    return PutProviderParametersOutcome(Aws::Client::AWSError<SecurityHubErrors>(SecurityHubErrors::MISSING_PARAMETER, "MISSING_PARAMETER",
+                                                                                 "Missing required field [MessageId]", false));
+  }
+  if (request.GetMessageId().empty()) {
+    AWS_LOGSTREAM_ERROR("PutProviderParameters", "Required field: MessageId, must not be empty");
+    return PutProviderParametersOutcome(Aws::Client::AWSError<SecurityHubErrors>(
+        SecurityHubErrors::INVALID_PARAMETER_VALUE, "INVALID_PARAMETER_VALUE", "Required field [MessageId] must not be empty", false));
+  }
+
+  auto uriResolver = [&](Aws::Endpoint::ResolveEndpointOutcome& endpointResolutionOutcome) {
+    (void)endpointResolutionOutcome;
+    endpointResolutionOutcome.GetResult().AddPathSegments("/providerparameters/");
+    endpointResolutionOutcome.GetResult().AddPathSegment(request.GetMessageId());
+  };
+
+  auto result = InvokeServiceOperation(request, uriResolver, Aws::Http::HttpMethod::HTTP_POST);
+  return result.IsSuccess() ? PutProviderParametersOutcome(result.GetResultWithOwnership())
+                            : PutProviderParametersOutcome(std::move(result.GetError()));
 }
 
 RegisterConnectorV2Outcome SecurityHubClient::RegisterConnectorV2(const RegisterConnectorV2Request& request) const {
@@ -1669,11 +1958,40 @@ StartExportJobV2Outcome SecurityHubClient::StartExportJobV2(const StartExportJob
                             : StartExportJobV2Outcome(std::move(result.GetError()));
 }
 
+StartProviderDeploymentOutcome SecurityHubClient::StartProviderDeployment(const StartProviderDeploymentRequest& request) const {
+  if (!request.DeploymentIdHasBeenSet()) {
+    AWS_LOGSTREAM_ERROR("StartProviderDeployment", "Required field: DeploymentId, is not set");
+    return StartProviderDeploymentOutcome(Aws::Client::AWSError<SecurityHubErrors>(
+        SecurityHubErrors::MISSING_PARAMETER, "MISSING_PARAMETER", "Missing required field [DeploymentId]", false));
+  }
+  if (request.GetDeploymentId().empty()) {
+    AWS_LOGSTREAM_ERROR("StartProviderDeployment", "Required field: DeploymentId, must not be empty");
+    return StartProviderDeploymentOutcome(Aws::Client::AWSError<SecurityHubErrors>(
+        SecurityHubErrors::INVALID_PARAMETER_VALUE, "INVALID_PARAMETER_VALUE", "Required field [DeploymentId] must not be empty", false));
+  }
+
+  auto uriResolver = [&](Aws::Endpoint::ResolveEndpointOutcome& endpointResolutionOutcome) {
+    (void)endpointResolutionOutcome;
+    endpointResolutionOutcome.GetResult().AddPathSegments("/providerdeployments/");
+    endpointResolutionOutcome.GetResult().AddPathSegment(request.GetDeploymentId());
+    endpointResolutionOutcome.GetResult().AddPathSegments("/start");
+  };
+
+  auto result = InvokeServiceOperation(request, uriResolver, Aws::Http::HttpMethod::HTTP_POST);
+  return result.IsSuccess() ? StartProviderDeploymentOutcome(result.GetResultWithOwnership())
+                            : StartProviderDeploymentOutcome(std::move(result.GetError()));
+}
+
 TagResourceOutcome SecurityHubClient::TagResource(const TagResourceRequest& request) const {
   if (!request.ResourceArnHasBeenSet()) {
     AWS_LOGSTREAM_ERROR("TagResource", "Required field: ResourceArn, is not set");
     return TagResourceOutcome(Aws::Client::AWSError<SecurityHubErrors>(SecurityHubErrors::MISSING_PARAMETER, "MISSING_PARAMETER",
                                                                        "Missing required field [ResourceArn]", false));
+  }
+  if (request.GetResourceArn().empty()) {
+    AWS_LOGSTREAM_ERROR("TagResource", "Required field: ResourceArn, must not be empty");
+    return TagResourceOutcome(Aws::Client::AWSError<SecurityHubErrors>(
+        SecurityHubErrors::INVALID_PARAMETER_VALUE, "INVALID_PARAMETER_VALUE", "Required field [ResourceArn] must not be empty", false));
   }
 
   auto uriResolver = [&](Aws::Endpoint::ResolveEndpointOutcome& endpointResolutionOutcome) {
@@ -1691,6 +2009,11 @@ UntagResourceOutcome SecurityHubClient::UntagResource(const UntagResourceRequest
     AWS_LOGSTREAM_ERROR("UntagResource", "Required field: ResourceArn, is not set");
     return UntagResourceOutcome(Aws::Client::AWSError<SecurityHubErrors>(SecurityHubErrors::MISSING_PARAMETER, "MISSING_PARAMETER",
                                                                          "Missing required field [ResourceArn]", false));
+  }
+  if (request.GetResourceArn().empty()) {
+    AWS_LOGSTREAM_ERROR("UntagResource", "Required field: ResourceArn, must not be empty");
+    return UntagResourceOutcome(Aws::Client::AWSError<SecurityHubErrors>(
+        SecurityHubErrors::INVALID_PARAMETER_VALUE, "INVALID_PARAMETER_VALUE", "Required field [ResourceArn] must not be empty", false));
   }
   if (!request.TagKeysHasBeenSet()) {
     AWS_LOGSTREAM_ERROR("UntagResource", "Required field: TagKeys, is not set");
@@ -1714,6 +2037,12 @@ UpdateActionTargetOutcome SecurityHubClient::UpdateActionTarget(const UpdateActi
     return UpdateActionTargetOutcome(Aws::Client::AWSError<SecurityHubErrors>(SecurityHubErrors::MISSING_PARAMETER, "MISSING_PARAMETER",
                                                                               "Missing required field [ActionTargetArn]", false));
   }
+  if (request.GetActionTargetArn().empty()) {
+    AWS_LOGSTREAM_ERROR("UpdateActionTarget", "Required field: ActionTargetArn, must not be empty");
+    return UpdateActionTargetOutcome(Aws::Client::AWSError<SecurityHubErrors>(SecurityHubErrors::INVALID_PARAMETER_VALUE,
+                                                                              "INVALID_PARAMETER_VALUE",
+                                                                              "Required field [ActionTargetArn] must not be empty", false));
+  }
 
   auto uriResolver = [&](Aws::Endpoint::ResolveEndpointOutcome& endpointResolutionOutcome) {
     (void)endpointResolutionOutcome;
@@ -1731,6 +2060,12 @@ UpdateAggregatorV2Outcome SecurityHubClient::UpdateAggregatorV2(const UpdateAggr
     AWS_LOGSTREAM_ERROR("UpdateAggregatorV2", "Required field: AggregatorV2Arn, is not set");
     return UpdateAggregatorV2Outcome(Aws::Client::AWSError<SecurityHubErrors>(SecurityHubErrors::MISSING_PARAMETER, "MISSING_PARAMETER",
                                                                               "Missing required field [AggregatorV2Arn]", false));
+  }
+  if (request.GetAggregatorV2Arn().empty()) {
+    AWS_LOGSTREAM_ERROR("UpdateAggregatorV2", "Required field: AggregatorV2Arn, must not be empty");
+    return UpdateAggregatorV2Outcome(Aws::Client::AWSError<SecurityHubErrors>(SecurityHubErrors::INVALID_PARAMETER_VALUE,
+                                                                              "INVALID_PARAMETER_VALUE",
+                                                                              "Required field [AggregatorV2Arn] must not be empty", false));
   }
 
   auto uriResolver = [&](Aws::Endpoint::ResolveEndpointOutcome& endpointResolutionOutcome) {
@@ -1750,6 +2085,11 @@ UpdateAutomationRuleV2Outcome SecurityHubClient::UpdateAutomationRuleV2(const Up
     return UpdateAutomationRuleV2Outcome(Aws::Client::AWSError<SecurityHubErrors>(SecurityHubErrors::MISSING_PARAMETER, "MISSING_PARAMETER",
                                                                                   "Missing required field [Identifier]", false));
   }
+  if (request.GetIdentifier().empty()) {
+    AWS_LOGSTREAM_ERROR("UpdateAutomationRuleV2", "Required field: Identifier, must not be empty");
+    return UpdateAutomationRuleV2Outcome(Aws::Client::AWSError<SecurityHubErrors>(
+        SecurityHubErrors::INVALID_PARAMETER_VALUE, "INVALID_PARAMETER_VALUE", "Required field [Identifier] must not be empty", false));
+  }
 
   auto uriResolver = [&](Aws::Endpoint::ResolveEndpointOutcome& endpointResolutionOutcome) {
     (void)endpointResolutionOutcome;
@@ -1767,6 +2107,11 @@ UpdateConfigurationPolicyOutcome SecurityHubClient::UpdateConfigurationPolicy(co
     AWS_LOGSTREAM_ERROR("UpdateConfigurationPolicy", "Required field: Identifier, is not set");
     return UpdateConfigurationPolicyOutcome(Aws::Client::AWSError<SecurityHubErrors>(
         SecurityHubErrors::MISSING_PARAMETER, "MISSING_PARAMETER", "Missing required field [Identifier]", false));
+  }
+  if (request.GetIdentifier().empty()) {
+    AWS_LOGSTREAM_ERROR("UpdateConfigurationPolicy", "Required field: Identifier, must not be empty");
+    return UpdateConfigurationPolicyOutcome(Aws::Client::AWSError<SecurityHubErrors>(
+        SecurityHubErrors::INVALID_PARAMETER_VALUE, "INVALID_PARAMETER_VALUE", "Required field [Identifier] must not be empty", false));
   }
 
   auto uriResolver = [&](Aws::Endpoint::ResolveEndpointOutcome& endpointResolutionOutcome) {
@@ -1786,6 +2131,11 @@ UpdateConnectorOutcome SecurityHubClient::UpdateConnector(const UpdateConnectorR
     return UpdateConnectorOutcome(Aws::Client::AWSError<SecurityHubErrors>(SecurityHubErrors::MISSING_PARAMETER, "MISSING_PARAMETER",
                                                                            "Missing required field [ConnectorId]", false));
   }
+  if (request.GetConnectorId().empty()) {
+    AWS_LOGSTREAM_ERROR("UpdateConnector", "Required field: ConnectorId, must not be empty");
+    return UpdateConnectorOutcome(Aws::Client::AWSError<SecurityHubErrors>(
+        SecurityHubErrors::INVALID_PARAMETER_VALUE, "INVALID_PARAMETER_VALUE", "Required field [ConnectorId] must not be empty", false));
+  }
 
   auto uriResolver = [&](Aws::Endpoint::ResolveEndpointOutcome& endpointResolutionOutcome) {
     (void)endpointResolutionOutcome;
@@ -1803,6 +2153,11 @@ UpdateConnectorV2Outcome SecurityHubClient::UpdateConnectorV2(const UpdateConnec
     AWS_LOGSTREAM_ERROR("UpdateConnectorV2", "Required field: ConnectorId, is not set");
     return UpdateConnectorV2Outcome(Aws::Client::AWSError<SecurityHubErrors>(SecurityHubErrors::MISSING_PARAMETER, "MISSING_PARAMETER",
                                                                              "Missing required field [ConnectorId]", false));
+  }
+  if (request.GetConnectorId().empty()) {
+    AWS_LOGSTREAM_ERROR("UpdateConnectorV2", "Required field: ConnectorId, must not be empty");
+    return UpdateConnectorV2Outcome(Aws::Client::AWSError<SecurityHubErrors>(
+        SecurityHubErrors::INVALID_PARAMETER_VALUE, "INVALID_PARAMETER_VALUE", "Required field [ConnectorId] must not be empty", false));
   }
 
   auto uriResolver = [&](Aws::Endpoint::ResolveEndpointOutcome& endpointResolutionOutcome) {
@@ -1843,6 +2198,11 @@ UpdateInsightOutcome SecurityHubClient::UpdateInsight(const UpdateInsightRequest
     return UpdateInsightOutcome(Aws::Client::AWSError<SecurityHubErrors>(SecurityHubErrors::MISSING_PARAMETER, "MISSING_PARAMETER",
                                                                          "Missing required field [InsightArn]", false));
   }
+  if (request.GetInsightArn().empty()) {
+    AWS_LOGSTREAM_ERROR("UpdateInsight", "Required field: InsightArn, must not be empty");
+    return UpdateInsightOutcome(Aws::Client::AWSError<SecurityHubErrors>(
+        SecurityHubErrors::INVALID_PARAMETER_VALUE, "INVALID_PARAMETER_VALUE", "Required field [InsightArn] must not be empty", false));
+  }
 
   auto uriResolver = [&](Aws::Endpoint::ResolveEndpointOutcome& endpointResolutionOutcome) {
     (void)endpointResolutionOutcome;
@@ -1864,6 +2224,52 @@ UpdateOrganizationConfigurationOutcome SecurityHubClient::UpdateOrganizationConf
   auto result = InvokeServiceOperation(request, uriResolver, Aws::Http::HttpMethod::HTTP_POST);
   return result.IsSuccess() ? UpdateOrganizationConfigurationOutcome(result.GetResultWithOwnership())
                             : UpdateOrganizationConfigurationOutcome(std::move(result.GetError()));
+}
+
+UpdateProviderDeploymentOutcome SecurityHubClient::UpdateProviderDeployment(const UpdateProviderDeploymentRequest& request) const {
+  if (!request.DeploymentIdHasBeenSet()) {
+    AWS_LOGSTREAM_ERROR("UpdateProviderDeployment", "Required field: DeploymentId, is not set");
+    return UpdateProviderDeploymentOutcome(Aws::Client::AWSError<SecurityHubErrors>(
+        SecurityHubErrors::MISSING_PARAMETER, "MISSING_PARAMETER", "Missing required field [DeploymentId]", false));
+  }
+  if (request.GetDeploymentId().empty()) {
+    AWS_LOGSTREAM_ERROR("UpdateProviderDeployment", "Required field: DeploymentId, must not be empty");
+    return UpdateProviderDeploymentOutcome(Aws::Client::AWSError<SecurityHubErrors>(
+        SecurityHubErrors::INVALID_PARAMETER_VALUE, "INVALID_PARAMETER_VALUE", "Required field [DeploymentId] must not be empty", false));
+  }
+
+  auto uriResolver = [&](Aws::Endpoint::ResolveEndpointOutcome& endpointResolutionOutcome) {
+    (void)endpointResolutionOutcome;
+    endpointResolutionOutcome.GetResult().AddPathSegments("/providerdeployments/");
+    endpointResolutionOutcome.GetResult().AddPathSegment(request.GetDeploymentId());
+  };
+
+  auto result = InvokeServiceOperation(request, uriResolver, Aws::Http::HttpMethod::HTTP_PATCH);
+  return result.IsSuccess() ? UpdateProviderDeploymentOutcome(result.GetResultWithOwnership())
+                            : UpdateProviderDeploymentOutcome(std::move(result.GetError()));
+}
+
+UpdateProviderTenantOutcome SecurityHubClient::UpdateProviderTenant(const UpdateProviderTenantRequest& request) const {
+  if (!request.TenantIdHasBeenSet()) {
+    AWS_LOGSTREAM_ERROR("UpdateProviderTenant", "Required field: TenantId, is not set");
+    return UpdateProviderTenantOutcome(Aws::Client::AWSError<SecurityHubErrors>(SecurityHubErrors::MISSING_PARAMETER, "MISSING_PARAMETER",
+                                                                                "Missing required field [TenantId]", false));
+  }
+  if (request.GetTenantId().empty()) {
+    AWS_LOGSTREAM_ERROR("UpdateProviderTenant", "Required field: TenantId, must not be empty");
+    return UpdateProviderTenantOutcome(Aws::Client::AWSError<SecurityHubErrors>(
+        SecurityHubErrors::INVALID_PARAMETER_VALUE, "INVALID_PARAMETER_VALUE", "Required field [TenantId] must not be empty", false));
+  }
+
+  auto uriResolver = [&](Aws::Endpoint::ResolveEndpointOutcome& endpointResolutionOutcome) {
+    (void)endpointResolutionOutcome;
+    endpointResolutionOutcome.GetResult().AddPathSegments("/providertenants/");
+    endpointResolutionOutcome.GetResult().AddPathSegment(request.GetTenantId());
+  };
+
+  auto result = InvokeServiceOperation(request, uriResolver, Aws::Http::HttpMethod::HTTP_PATCH);
+  return result.IsSuccess() ? UpdateProviderTenantOutcome(result.GetResultWithOwnership())
+                            : UpdateProviderTenantOutcome(std::move(result.GetError()));
 }
 
 UpdateSecurityControlOutcome SecurityHubClient::UpdateSecurityControl(const UpdateSecurityControlRequest& request) const {
@@ -1889,11 +2295,28 @@ UpdateSecurityHubConfigurationOutcome SecurityHubClient::UpdateSecurityHubConfig
                             : UpdateSecurityHubConfigurationOutcome(std::move(result.GetError()));
 }
 
+UpdateSecurityHubV2Outcome SecurityHubClient::UpdateSecurityHubV2(const UpdateSecurityHubV2Request& request) const {
+  auto uriResolver = [&](Aws::Endpoint::ResolveEndpointOutcome& endpointResolutionOutcome) {
+    (void)endpointResolutionOutcome;
+    endpointResolutionOutcome.GetResult().AddPathSegments("/hubv2");
+  };
+
+  auto result = InvokeServiceOperation(request, uriResolver, Aws::Http::HttpMethod::HTTP_PATCH);
+  return result.IsSuccess() ? UpdateSecurityHubV2Outcome(result.GetResultWithOwnership())
+                            : UpdateSecurityHubV2Outcome(std::move(result.GetError()));
+}
+
 UpdateStandardsControlOutcome SecurityHubClient::UpdateStandardsControl(const UpdateStandardsControlRequest& request) const {
   if (!request.StandardsControlArnHasBeenSet()) {
     AWS_LOGSTREAM_ERROR("UpdateStandardsControl", "Required field: StandardsControlArn, is not set");
     return UpdateStandardsControlOutcome(Aws::Client::AWSError<SecurityHubErrors>(SecurityHubErrors::MISSING_PARAMETER, "MISSING_PARAMETER",
                                                                                   "Missing required field [StandardsControlArn]", false));
+  }
+  if (request.GetStandardsControlArn().empty()) {
+    AWS_LOGSTREAM_ERROR("UpdateStandardsControl", "Required field: StandardsControlArn, must not be empty");
+    return UpdateStandardsControlOutcome(
+        Aws::Client::AWSError<SecurityHubErrors>(SecurityHubErrors::INVALID_PARAMETER_VALUE, "INVALID_PARAMETER_VALUE",
+                                                 "Required field [StandardsControlArn] must not be empty", false));
   }
 
   auto uriResolver = [&](Aws::Endpoint::ResolveEndpointOutcome& endpointResolutionOutcome) {

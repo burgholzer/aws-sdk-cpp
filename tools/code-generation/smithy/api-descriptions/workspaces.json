@@ -112,7 +112,7 @@
         "com.amazonaws.workspaces#ARN": {
             "type": "string",
             "traits": {
-                "smithy.api#pattern": "^arn:aws[a-z-]{0,7}:[A-Za-z0-9][A-za-z0-9_/.-]{0,62}:[A-za-z0-9_/.-]{0,63}:[A-za-z0-9_/.-]{0,63}:[A-Za-z0-9][A-Za-z0-9:_/+=,@.\\\\-]{0,1023}$"
+                "smithy.api#pattern": "^arn:aws[a-z-]{0,7}:[A-Za-z0-9][A-Za-z0-9_/.-]{0,62}:[A-Za-z0-9_/.-]{0,63}:[A-Za-z0-9_/.-]{0,63}:[A-Za-z0-9][A-Za-z0-9:_/+=,@.\\\\-]{0,1023}$"
             }
         },
         "com.amazonaws.workspaces#AcceptAccountLinkInvitation": {
@@ -6716,6 +6716,23 @@
                 }
             }
         },
+        "com.amazonaws.workspaces#DeletableIamPropertiesList": {
+            "type": "list",
+            "member": {
+                "target": "com.amazonaws.workspaces#DeletableIamProperty"
+            }
+        },
+        "com.amazonaws.workspaces#DeletableIamProperty": {
+            "type": "enum",
+            "members": {
+                "WORKSPACE_IAM_ROLE_ARN": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#enumValue": "WORKSPACE_IAM_ROLE_ARN"
+                    }
+                }
+            }
+        },
         "com.amazonaws.workspaces#DeletableSamlPropertiesList": {
             "type": "list",
             "member": {
@@ -10547,6 +10564,20 @@
                 "smithy.api#documentation": "<p>Specifies the configurations of the identity center.</p>"
             }
         },
+        "com.amazonaws.workspaces#IamProperties": {
+            "type": "structure",
+            "members": {
+                "WorkspaceIamRoleArn": {
+                    "target": "com.amazonaws.workspaces#ARN",
+                    "traits": {
+                        "smithy.api#documentation": "<p>The ARN of the IAM role that the WorkSpace assumes to obtain short-lived\n         credentials.</p>"
+                    }
+                }
+            },
+            "traits": {
+                "smithy.api#documentation": "<p>Describes the IAM role that a WorkSpace uses to obtain short-lived\n         credentials.</p>"
+            }
+        },
         "com.amazonaws.workspaces#IdempotencyToken": {
             "type": "string",
             "traits": {
@@ -11126,6 +11157,20 @@
                     "max": 2048
                 },
                 "smithy.api#pattern": "^arn:aws[^:]*:imagebuilder:[^:]+:(?:[0-9]{12}|aws):infrastructure-configuration/[a-z0-9-_]+$"
+            }
+        },
+        "com.amazonaws.workspaces#InstalledApplicationsDifference": {
+            "type": "structure",
+            "members": {
+                "RemovedApplications": {
+                    "target": "com.amazonaws.workspaces#WorkSpaceApplicationSummaryList",
+                    "traits": {
+                        "smithy.api#documentation": "<p>The applications that were installed when the snapshot was taken and aren't installed\n         on the WorkSpace now. Restoring the snapshot restores the files of these applications, but\n         it doesn't update the WorkSpaces application metadata. Associate and deploy each\n         application again before you use it.</p>"
+                    }
+                }
+            },
+            "traits": {
+                "smithy.api#documentation": "<p>Describes the applications that differ between a snapshot and the WorkSpace as it is\n         now.</p>"
             }
         },
         "com.amazonaws.workspaces#InternalServerException": {
@@ -13144,6 +13189,69 @@
                 "smithy.api#output": {}
             }
         },
+        "com.amazonaws.workspaces#ModifyWorkspaceIamProperties": {
+            "type": "operation",
+            "input": {
+                "target": "com.amazonaws.workspaces#ModifyWorkspaceIamPropertiesRequest"
+            },
+            "output": {
+                "target": "com.amazonaws.workspaces#ModifyWorkspaceIamPropertiesResult"
+            },
+            "errors": [
+                {
+                    "target": "com.amazonaws.workspaces#AccessDeniedException"
+                },
+                {
+                    "target": "com.amazonaws.workspaces#InvalidParameterValuesException"
+                },
+                {
+                    "target": "com.amazonaws.workspaces#OperationNotSupportedException"
+                },
+                {
+                    "target": "com.amazonaws.workspaces#ResourceLimitExceededException"
+                },
+                {
+                    "target": "com.amazonaws.workspaces#ResourceNotFoundException"
+                }
+            ],
+            "traits": {
+                "smithy.api#documentation": "<p>Modifies the IAM role associated with a WorkSpace or with a WorkSpace\n         directory.</p>\n         <p>Specify the identifier of a WorkSpace to set the role for that WorkSpace, or the\n         identifier of a directory to set the default role for the WorkSpaces in that directory.\n         WorkSpaces that have a role of their own keep it; a WorkSpace that has no role of its own\n         uses the default role of its directory.</p>\n         <p>To remove a role instead of replacing it, specify <code>WORKSPACE_IAM_ROLE_ARN</code> in\n            <code>PropertiesToDelete</code>.</p>\n         <note>\n            <p>Removing or replacing a role does not revoke credentials that a WorkSpace already\n            obtained for it. Those credentials remain valid until they expire. To end them sooner,\n            revoke the active sessions for the role in IAM.</p>\n            <p>Revoking sessions affects every use of the role, not only the WorkSpaces that you\n            changed. A WorkSpace that still uses the role obtains new credentials the next time it\n            requests them.</p>\n         </note>"
+            }
+        },
+        "com.amazonaws.workspaces#ModifyWorkspaceIamPropertiesRequest": {
+            "type": "structure",
+            "members": {
+                "ResourceId": {
+                    "target": "com.amazonaws.workspaces#WorkspaceIamResourceId",
+                    "traits": {
+                        "smithy.api#documentation": "<p>The identifier of the WorkSpace or of the WorkSpace directory.</p>",
+                        "smithy.api#required": {}
+                    }
+                },
+                "WorkspaceIamRoleArn": {
+                    "target": "com.amazonaws.workspaces#ARN",
+                    "traits": {
+                        "smithy.api#documentation": "<p>The ARN of the IAM role to associate. Omit this member when you are\n         removing the role with <code>PropertiesToDelete</code>.</p>"
+                    }
+                },
+                "PropertiesToDelete": {
+                    "target": "com.amazonaws.workspaces#DeletableIamPropertiesList",
+                    "traits": {
+                        "smithy.api#documentation": "<p>The IAM properties to remove.</p>"
+                    }
+                }
+            },
+            "traits": {
+                "smithy.api#input": {}
+            }
+        },
+        "com.amazonaws.workspaces#ModifyWorkspaceIamPropertiesResult": {
+            "type": "structure",
+            "members": {},
+            "traits": {
+                "smithy.api#output": {}
+            }
+        },
         "com.amazonaws.workspaces#ModifyWorkspaceProperties": {
             "type": "operation",
             "input": {
@@ -13750,6 +13858,12 @@
                         "smithy.api#documentation": "<p>The identifier of the WorkSpace.</p>",
                         "smithy.api#required": {}
                     }
+                },
+                "SelectedSnapshotTimestamp": {
+                    "target": "com.amazonaws.workspaces#Timestamp",
+                    "traits": {
+                        "smithy.api#documentation": "<p>The time of the snapshot to rebuild the WorkSpace from. Use a <code>SnapshotTime</code>\n         value from <code>RebuildSnapshots</code> in the <code>DescribeWorkspaceSnapshots</code>\n         response. If you don't specify a time, WorkSpaces rebuilds the WorkSpace from its most\n         recent snapshot.</p>"
+                    }
                 }
             },
             "traits": {
@@ -13777,6 +13891,9 @@
                 "target": "com.amazonaws.workspaces#RebuildWorkspacesResult"
             },
             "errors": [
+                {
+                    "target": "com.amazonaws.workspaces#AccessDeniedException"
+                },
                 {
                     "target": "com.amazonaws.workspaces#OperationNotSupportedException"
                 }
@@ -14280,6 +14397,12 @@
                         "smithy.api#documentation": "<p>The identifier of the WorkSpace.</p>",
                         "smithy.api#required": {}
                     }
+                },
+                "SelectedSnapshotTimestamp": {
+                    "target": "com.amazonaws.workspaces#Timestamp",
+                    "traits": {
+                        "smithy.api#documentation": "<p>The time of the snapshot to restore the WorkSpace from. Use a <code>SnapshotTime</code>\n         value from <code>RestoreSnapshots</code> in the <code>DescribeWorkspaceSnapshots</code>\n         response. If you don't specify a time, WorkSpaces restores the WorkSpace to its last known\n         healthy state.</p>"
+                    }
                 }
             },
             "traits": {
@@ -14464,7 +14587,7 @@
         "com.amazonaws.workspaces#SecretsManagerArn": {
             "type": "string",
             "traits": {
-                "smithy.api#pattern": "^arn:aws[a-z-]{0,7}:secretsmanager:[A-za-z0-9_/.-]{0,63}:[A-za-z0-9_/.-]{0,63}:secret:[A-Za-z0-9][A-za-z0-9_/.-]{8,519}$"
+                "smithy.api#pattern": "^arn:aws[a-z-]{0,7}:secretsmanager:[A-Za-z0-9_/.-]{0,63}:[A-Za-z0-9_/.-]{0,63}:secret:[A-Za-z0-9_/+=.@-]{8,519}$"
             }
         },
         "com.amazonaws.workspaces#SecurityGroupId": {
@@ -14608,6 +14731,18 @@
                     "traits": {
                         "smithy.api#documentation": "<p>The time when the snapshot was created.</p>"
                     }
+                },
+                "ExpirationTime": {
+                    "target": "com.amazonaws.workspaces#Timestamp",
+                    "traits": {
+                        "smithy.api#documentation": "<p>The time when the snapshot expires. After this time, you can't use the snapshot to\n         restore or rebuild the WorkSpace.</p>"
+                    }
+                },
+                "SnapshotProperties": {
+                    "target": "com.amazonaws.workspaces#SnapshotProperties",
+                    "traits": {
+                        "smithy.api#documentation": "<p>The properties of the snapshot, including how it differs from the WorkSpace as it is\n         now.</p>"
+                    }
                 }
             },
             "traits": {
@@ -14618,6 +14753,83 @@
             "type": "list",
             "member": {
                 "target": "com.amazonaws.workspaces#Snapshot"
+            }
+        },
+        "com.amazonaws.workspaces#SnapshotProperties": {
+            "type": "structure",
+            "members": {
+                "PropertyDifferences": {
+                    "target": "com.amazonaws.workspaces#SnapshotPropertyDifferenceList",
+                    "traits": {
+                        "smithy.api#documentation": "<p>The differences between the snapshot and the WorkSpace as it is now.</p>"
+                    }
+                }
+            },
+            "traits": {
+                "smithy.api#documentation": "<p>Describes the properties of a snapshot.</p>"
+            }
+        },
+        "com.amazonaws.workspaces#SnapshotPropertyDifference": {
+            "type": "structure",
+            "members": {
+                "PropertyName": {
+                    "target": "com.amazonaws.workspaces#SnapshotPropertyName",
+                    "traits": {
+                        "smithy.api#documentation": "<p>The property that differs. The possible values are:</p>\n         <ul>\n            <li>\n               <p>\n                  <code>INSTALLED_APPLICATIONS</code> means that applications installed when the\n               snapshot was taken aren't installed on the WorkSpace now.</p>\n            </li>\n            <li>\n               <p>\n                  <code>PROTOCOL_COMPATIBILITY</code> means that the streaming protocol of the\n               WorkSpace changed after the snapshot was taken. You can use the snapshot only to\n               rebuild the WorkSpace.</p>\n            </li>\n            <li>\n               <p>\n                  <code>FIRMWARE_COMPATIBILITY</code> means that the firmware of the WorkSpace\n               changed after the snapshot was taken. You can use the snapshot only to rebuild the\n               WorkSpace.</p>\n            </li>\n         </ul>"
+                    }
+                },
+                "Details": {
+                    "target": "com.amazonaws.workspaces#SnapshotPropertyDifferenceDetails",
+                    "traits": {
+                        "smithy.api#documentation": "<p>The details of the difference that <code>PropertyName</code> names. This member is\n         absent when the property has no details to report.</p>"
+                    }
+                }
+            },
+            "traits": {
+                "smithy.api#documentation": "<p>Describes a difference between a snapshot and the WorkSpace as it is now.</p>"
+            }
+        },
+        "com.amazonaws.workspaces#SnapshotPropertyDifferenceDetails": {
+            "type": "structure",
+            "members": {
+                "InstalledApplications": {
+                    "target": "com.amazonaws.workspaces#InstalledApplicationsDifference",
+                    "traits": {
+                        "smithy.api#documentation": "<p>The details of an <code>INSTALLED_APPLICATIONS</code> difference.</p>"
+                    }
+                }
+            },
+            "traits": {
+                "smithy.api#documentation": "<p>Describes the details of a snapshot property difference. At most one member is set, and\n         it matches <code>PropertyName</code>. No member exists for\n            <code>PROTOCOL_COMPATIBILITY</code> or <code>FIRMWARE_COMPATIBILITY</code>.</p>"
+            }
+        },
+        "com.amazonaws.workspaces#SnapshotPropertyDifferenceList": {
+            "type": "list",
+            "member": {
+                "target": "com.amazonaws.workspaces#SnapshotPropertyDifference"
+            }
+        },
+        "com.amazonaws.workspaces#SnapshotPropertyName": {
+            "type": "enum",
+            "members": {
+                "INSTALLED_APPLICATIONS": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#enumValue": "INSTALLED_APPLICATIONS"
+                    }
+                },
+                "PROTOCOL_COMPATIBILITY": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#enumValue": "PROTOCOL_COMPATIBILITY"
+                    }
+                },
+                "FIRMWARE_COMPATIBILITY": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#enumValue": "FIRMWARE_COMPATIBILITY"
+                    }
+                }
             }
         },
         "com.amazonaws.workspaces#StandbyWorkspace": {
@@ -16321,6 +16533,48 @@
                 }
             }
         },
+        "com.amazonaws.workspaces#WorkSpaceApplicationSummary": {
+            "type": "structure",
+            "members": {
+                "ApplicationId": {
+                    "target": "com.amazonaws.workspaces#WorkSpaceApplicationId",
+                    "traits": {
+                        "smithy.api#documentation": "<p>The identifier of the WorkSpaces application. Use it to associate and deploy the\n         application again after a restore.</p>",
+                        "smithy.api#required": {}
+                    }
+                },
+                "DisplayName": {
+                    "target": "com.amazonaws.workspaces#WorkSpaceApplicationSummaryDisplayName",
+                    "traits": {
+                        "smithy.api#documentation": "<p>The display name of the application. Use <code>ApplicationId</code> to identify or\n         compare applications. This member is absent when WorkSpaces can't resolve the\n         name.</p>"
+                    }
+                }
+            },
+            "traits": {
+                "smithy.api#documentation": "<p>Describes a WorkSpaces application that a snapshot property difference refers\n         to.</p>"
+            }
+        },
+        "com.amazonaws.workspaces#WorkSpaceApplicationSummaryDisplayName": {
+            "type": "string",
+            "traits": {
+                "smithy.api#length": {
+                    "min": 0,
+                    "max": 100
+                }
+            }
+        },
+        "com.amazonaws.workspaces#WorkSpaceApplicationSummaryList": {
+            "type": "list",
+            "member": {
+                "target": "com.amazonaws.workspaces#WorkSpaceApplicationSummary"
+            },
+            "traits": {
+                "smithy.api#length": {
+                    "min": 0,
+                    "max": 500
+                }
+            }
+        },
         "com.amazonaws.workspaces#WorkSpaceAssociatedResourceType": {
             "type": "enum",
             "members": {
@@ -16438,6 +16692,12 @@
                     "target": "com.amazonaws.workspaces#WorkspaceName",
                     "traits": {
                         "smithy.api#documentation": "<p>The name of the user-decoupled WorkSpace.</p>"
+                    }
+                },
+                "IamProperties": {
+                    "target": "com.amazonaws.workspaces#IamProperties",
+                    "traits": {
+                        "smithy.api#documentation": "<p>The IAM role that is associated with the WorkSpace. This member is absent\n         when the WorkSpace has no role of its own, in which case it uses the default role of its\n         directory.</p>"
                     }
                 },
                 "WorkspaceProperties": {
@@ -17077,6 +17337,12 @@
                         "smithy.api#documentation": "<p>Indicates how users are set up on the WorkSpace operating system.</p>"
                     }
                 },
+                "IamProperties": {
+                    "target": "com.amazonaws.workspaces#IamProperties",
+                    "traits": {
+                        "smithy.api#documentation": "<p>The default IAM role for the WorkSpaces in the directory. A WorkSpace\n         that has a role of its own uses that role instead. This is not the role that\n            Amazon WorkSpaces itself assumes to call other services on your behalf, which is\n         reported by <code>IamRoleId</code>.</p>"
+                    }
+                },
                 "ErrorMessage": {
                     "target": "com.amazonaws.workspaces#Description",
                     "traits": {
@@ -17417,6 +17683,12 @@
         },
         "com.amazonaws.workspaces#WorkspaceErrorCode": {
             "type": "string"
+        },
+        "com.amazonaws.workspaces#WorkspaceIamResourceId": {
+            "type": "string",
+            "traits": {
+                "smithy.api#pattern": "^(d-[0-9a-f]{8,63}|wsd-[0-9a-z]{8,63}|ws-[0-9a-z]{8,63})$"
+            }
         },
         "com.amazonaws.workspaces#WorkspaceId": {
             "type": "string",
@@ -18168,6 +18440,12 @@
                     "target": "com.amazonaws.workspaces#AgenticPersonaConfigurationId",
                     "traits": {
                         "smithy.api#documentation": "<p>The identifier of the agentic persona configuration to apply when you create the WorkSpace. If you omit this field, the service creates the WorkSpace without a persona configuration.</p>\n         <p>The persona configuration must be in your account, and your account must have its agentic models set up. The models in the persona configuration must be allowed for your account, and its connectors must be activated.</p>\n         <p>The bundle must meet all of these requirements:</p>\n         <ul>\n            <li>\n               <p>It runs Windows Server 2025.</p>\n            </li>\n            <li>\n               <p>It uses the DCV (formerly WSP) protocol.</p>\n            </li>\n            <li>\n               <p>It isn't a Bring Your Own License or Bring Your Own Protocol bundle.</p>\n            </li>\n            <li>\n               <p>It doesn't use the Value, Standard, or Performance compute type.</p>\n            </li>\n         </ul>\n         <p>If the persona configuration isn't found or your account can't use it, the request is listed in <code>FailedRequests</code> with the error code <code>AgenticWorkspaceInvalidPersona</code>, and the WorkSpace isn't created. An unsupported bundle is also listed in <code>FailedRequests</code>, and the WorkSpace isn't created.</p>\n         <p>A WorkSpace that you create with a persona configuration has the <code>AGENTIC</code> category. If you delete the persona configuration before the WorkSpace is provisioned, the WorkSpace goes to the <code>ERROR</code> state with the error code <code>AgenticConfiguration.PersonaNotFound</code>.</p>"
+                    }
+                },
+                "IamProperties": {
+                    "target": "com.amazonaws.workspaces#IamProperties",
+                    "traits": {
+                        "smithy.api#documentation": "<p>The IAM role to associate with the WorkSpace. Omit this member to have\n         the WorkSpace use the default role of its directory.</p>"
                     }
                 }
             },
@@ -19259,6 +19537,9 @@
                 },
                 {
                     "target": "com.amazonaws.workspaces#ModifyWorkspaceCreationProperties"
+                },
+                {
+                    "target": "com.amazonaws.workspaces#ModifyWorkspaceIamProperties"
                 },
                 {
                     "target": "com.amazonaws.workspaces#ModifyWorkspaceProperties"

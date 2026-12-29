@@ -30,6 +30,14 @@ AIRecommendationComputeSpec& AIRecommendationComputeSpec::operator=(JsonView jso
     m_capacityReservationConfig = jsonValue.GetObject("CapacityReservationConfig");
     m_capacityReservationConfigHasBeenSet = true;
   }
+  if (jsonValue.ValueExists("ClusterConfig")) {
+    m_clusterConfig = jsonValue.GetObject("ClusterConfig");
+    m_clusterConfigHasBeenSet = true;
+  }
+  if (jsonValue.ValueExists("ResourceLimits")) {
+    m_resourceLimits = jsonValue.GetObject("ResourceLimits");
+    m_resourceLimitsHasBeenSet = true;
+  }
   return *this;
 }
 
@@ -47,6 +55,14 @@ JsonValue AIRecommendationComputeSpec::Jsonize() const {
 
   if (m_capacityReservationConfigHasBeenSet) {
     payload.WithObject("CapacityReservationConfig", m_capacityReservationConfig.Jsonize());
+  }
+
+  if (m_clusterConfigHasBeenSet) {
+    payload.WithObject("ClusterConfig", m_clusterConfig.Jsonize());
+  }
+
+  if (m_resourceLimitsHasBeenSet) {
+    payload.WithObject("ResourceLimits", m_resourceLimits.Jsonize());
   }
 
   return payload;

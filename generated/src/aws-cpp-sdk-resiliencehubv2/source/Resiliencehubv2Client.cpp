@@ -29,6 +29,8 @@
 #include <aws/resiliencehubv2/model/CreateServiceRequest.h>
 #include <aws/resiliencehubv2/model/CreateSystemRequest.h>
 #include <aws/resiliencehubv2/model/CreateTestRequest.h>
+#include <aws/resiliencehubv2/model/CreateTestTemplateRequest.h>
+#include <aws/resiliencehubv2/model/CreateTestTemplateVersionRequest.h>
 #include <aws/resiliencehubv2/model/CreateUserJourneyRequest.h>
 #include <aws/resiliencehubv2/model/DeleteAssertionRequest.h>
 #include <aws/resiliencehubv2/model/DeleteInputSourceRequest.h>
@@ -39,6 +41,7 @@
 #include <aws/resiliencehubv2/model/DeleteSystemRequest.h>
 #include <aws/resiliencehubv2/model/DeleteTestRequest.h>
 #include <aws/resiliencehubv2/model/DeleteTestSourcesRequest.h>
+#include <aws/resiliencehubv2/model/DeleteTestTemplateRequest.h>
 #include <aws/resiliencehubv2/model/DeleteUserJourneyRequest.h>
 #include <aws/resiliencehubv2/model/GetDependencyInsightsRequest.h>
 #include <aws/resiliencehubv2/model/GetFailureModeFindingRequest.h>
@@ -77,6 +80,7 @@
 #include <aws/resiliencehubv2/model/ListTestRunSourcesRequest.h>
 #include <aws/resiliencehubv2/model/ListTestRunsRequest.h>
 #include <aws/resiliencehubv2/model/ListTestSourcesRequest.h>
+#include <aws/resiliencehubv2/model/ListTestTemplateVersionsRequest.h>
 #include <aws/resiliencehubv2/model/ListTestTemplatesRequest.h>
 #include <aws/resiliencehubv2/model/ListTestsRequest.h>
 #include <aws/resiliencehubv2/model/ListUserJourneysRequest.h>
@@ -96,6 +100,7 @@
 #include <aws/resiliencehubv2/model/UpdateServiceRequest.h>
 #include <aws/resiliencehubv2/model/UpdateSystemRequest.h>
 #include <aws/resiliencehubv2/model/UpdateTestRequest.h>
+#include <aws/resiliencehubv2/model/UpdateTestTemplateRequest.h>
 #include <aws/resiliencehubv2/model/UpdateUserJourneyRequest.h>
 #include <smithy/tracing/TracingUtils.h>
 
@@ -351,6 +356,28 @@ CreateTestOutcome Resiliencehubv2Client::CreateTest(const CreateTestRequest& req
   return result.IsSuccess() ? CreateTestOutcome(result.GetResultWithOwnership()) : CreateTestOutcome(std::move(result.GetError()));
 }
 
+CreateTestTemplateOutcome Resiliencehubv2Client::CreateTestTemplate(const CreateTestTemplateRequest& request) const {
+  auto uriResolver = [&](Aws::Endpoint::ResolveEndpointOutcome& endpointResolutionOutcome) {
+    (void)endpointResolutionOutcome;
+    endpointResolutionOutcome.GetResult().AddPathSegments("/v2/create-test-template");
+  };
+
+  auto result = InvokeServiceOperation(request, uriResolver, Aws::Http::HttpMethod::HTTP_POST);
+  return result.IsSuccess() ? CreateTestTemplateOutcome(result.GetResultWithOwnership())
+                            : CreateTestTemplateOutcome(std::move(result.GetError()));
+}
+
+CreateTestTemplateVersionOutcome Resiliencehubv2Client::CreateTestTemplateVersion(const CreateTestTemplateVersionRequest& request) const {
+  auto uriResolver = [&](Aws::Endpoint::ResolveEndpointOutcome& endpointResolutionOutcome) {
+    (void)endpointResolutionOutcome;
+    endpointResolutionOutcome.GetResult().AddPathSegments("/v2/create-test-template-version");
+  };
+
+  auto result = InvokeServiceOperation(request, uriResolver, Aws::Http::HttpMethod::HTTP_POST);
+  return result.IsSuccess() ? CreateTestTemplateVersionOutcome(result.GetResultWithOwnership())
+                            : CreateTestTemplateVersionOutcome(std::move(result.GetError()));
+}
+
 CreateUserJourneyOutcome Resiliencehubv2Client::CreateUserJourney(const CreateUserJourneyRequest& request) const {
   auto uriResolver = [&](Aws::Endpoint::ResolveEndpointOutcome& endpointResolutionOutcome) {
     (void)endpointResolutionOutcome;
@@ -456,6 +483,17 @@ DeleteTestSourcesOutcome Resiliencehubv2Client::DeleteTestSources(const DeleteTe
   auto result = InvokeServiceOperation(request, uriResolver, Aws::Http::HttpMethod::HTTP_POST);
   return result.IsSuccess() ? DeleteTestSourcesOutcome(result.GetResultWithOwnership())
                             : DeleteTestSourcesOutcome(std::move(result.GetError()));
+}
+
+DeleteTestTemplateOutcome Resiliencehubv2Client::DeleteTestTemplate(const DeleteTestTemplateRequest& request) const {
+  auto uriResolver = [&](Aws::Endpoint::ResolveEndpointOutcome& endpointResolutionOutcome) {
+    (void)endpointResolutionOutcome;
+    endpointResolutionOutcome.GetResult().AddPathSegments("/v2/delete-test-template");
+  };
+
+  auto result = InvokeServiceOperation(request, uriResolver, Aws::Http::HttpMethod::HTTP_POST);
+  return result.IsSuccess() ? DeleteTestTemplateOutcome(result.GetResultWithOwnership())
+                            : DeleteTestTemplateOutcome(std::move(result.GetError()));
 }
 
 DeleteUserJourneyOutcome Resiliencehubv2Client::DeleteUserJourney(const DeleteUserJourneyRequest& request) const {
@@ -801,6 +839,11 @@ ListResolvedTestRunTargetResourcesOutcome Resiliencehubv2Client::ListResolvedTes
     return ListResolvedTestRunTargetResourcesOutcome(Aws::Client::AWSError<Resiliencehubv2Errors>(
         Resiliencehubv2Errors::MISSING_PARAMETER, "MISSING_PARAMETER", "Missing required field [TestRunId]", false));
   }
+  if (request.GetTestRunId().empty()) {
+    AWS_LOGSTREAM_ERROR("ListResolvedTestRunTargetResources", "Required field: TestRunId, must not be empty");
+    return ListResolvedTestRunTargetResourcesOutcome(Aws::Client::AWSError<Resiliencehubv2Errors>(
+        Resiliencehubv2Errors::INVALID_PARAMETER_VALUE, "INVALID_PARAMETER_VALUE", "Required field [TestRunId] must not be empty", false));
+  }
   if (!request.ServiceArnHasBeenSet()) {
     AWS_LOGSTREAM_ERROR("ListResolvedTestRunTargetResources", "Required field: ServiceArn, is not set");
     return ListResolvedTestRunTargetResourcesOutcome(Aws::Client::AWSError<Resiliencehubv2Errors>(
@@ -946,6 +989,12 @@ ListTagsForResourceOutcome Resiliencehubv2Client::ListTagsForResource(const List
     return ListTagsForResourceOutcome(Aws::Client::AWSError<Resiliencehubv2Errors>(
         Resiliencehubv2Errors::MISSING_PARAMETER, "MISSING_PARAMETER", "Missing required field [ResourceArn]", false));
   }
+  if (request.GetResourceArn().empty()) {
+    AWS_LOGSTREAM_ERROR("ListTagsForResource", "Required field: ResourceArn, must not be empty");
+    return ListTagsForResourceOutcome(
+        Aws::Client::AWSError<Resiliencehubv2Errors>(Resiliencehubv2Errors::INVALID_PARAMETER_VALUE, "INVALID_PARAMETER_VALUE",
+                                                     "Required field [ResourceArn] must not be empty", false));
+  }
 
   auto uriResolver = [&](Aws::Endpoint::ResolveEndpointOutcome& endpointResolutionOutcome) {
     (void)endpointResolutionOutcome;
@@ -963,6 +1012,11 @@ ListTestRunDependenciesOutcome Resiliencehubv2Client::ListTestRunDependencies(co
     AWS_LOGSTREAM_ERROR("ListTestRunDependencies", "Required field: TestRunId, is not set");
     return ListTestRunDependenciesOutcome(Aws::Client::AWSError<Resiliencehubv2Errors>(
         Resiliencehubv2Errors::MISSING_PARAMETER, "MISSING_PARAMETER", "Missing required field [TestRunId]", false));
+  }
+  if (request.GetTestRunId().empty()) {
+    AWS_LOGSTREAM_ERROR("ListTestRunDependencies", "Required field: TestRunId, must not be empty");
+    return ListTestRunDependenciesOutcome(Aws::Client::AWSError<Resiliencehubv2Errors>(
+        Resiliencehubv2Errors::INVALID_PARAMETER_VALUE, "INVALID_PARAMETER_VALUE", "Required field [TestRunId] must not be empty", false));
   }
   if (!request.ServiceArnHasBeenSet()) {
     AWS_LOGSTREAM_ERROR("ListTestRunDependencies", "Required field: ServiceArn, is not set");
@@ -988,6 +1042,11 @@ ListTestRunEventsOutcome Resiliencehubv2Client::ListTestRunEvents(const ListTest
     return ListTestRunEventsOutcome(Aws::Client::AWSError<Resiliencehubv2Errors>(
         Resiliencehubv2Errors::MISSING_PARAMETER, "MISSING_PARAMETER", "Missing required field [TestRunId]", false));
   }
+  if (request.GetTestRunId().empty()) {
+    AWS_LOGSTREAM_ERROR("ListTestRunEvents", "Required field: TestRunId, must not be empty");
+    return ListTestRunEventsOutcome(Aws::Client::AWSError<Resiliencehubv2Errors>(
+        Resiliencehubv2Errors::INVALID_PARAMETER_VALUE, "INVALID_PARAMETER_VALUE", "Required field [TestRunId] must not be empty", false));
+  }
   if (!request.ServiceArnHasBeenSet()) {
     AWS_LOGSTREAM_ERROR("ListTestRunEvents", "Required field: ServiceArn, is not set");
     return ListTestRunEventsOutcome(Aws::Client::AWSError<Resiliencehubv2Errors>(
@@ -1011,6 +1070,11 @@ ListTestRunSourceEventsOutcome Resiliencehubv2Client::ListTestRunSourceEvents(co
     AWS_LOGSTREAM_ERROR("ListTestRunSourceEvents", "Required field: TestRunId, is not set");
     return ListTestRunSourceEventsOutcome(Aws::Client::AWSError<Resiliencehubv2Errors>(
         Resiliencehubv2Errors::MISSING_PARAMETER, "MISSING_PARAMETER", "Missing required field [TestRunId]", false));
+  }
+  if (request.GetTestRunId().empty()) {
+    AWS_LOGSTREAM_ERROR("ListTestRunSourceEvents", "Required field: TestRunId, must not be empty");
+    return ListTestRunSourceEventsOutcome(Aws::Client::AWSError<Resiliencehubv2Errors>(
+        Resiliencehubv2Errors::INVALID_PARAMETER_VALUE, "INVALID_PARAMETER_VALUE", "Required field [TestRunId] must not be empty", false));
   }
   if (!request.ServiceArnHasBeenSet()) {
     AWS_LOGSTREAM_ERROR("ListTestRunSourceEvents", "Required field: ServiceArn, is not set");
@@ -1040,6 +1104,11 @@ ListTestRunSourcesOutcome Resiliencehubv2Client::ListTestRunSources(const ListTe
     AWS_LOGSTREAM_ERROR("ListTestRunSources", "Required field: TestRunId, is not set");
     return ListTestRunSourcesOutcome(Aws::Client::AWSError<Resiliencehubv2Errors>(
         Resiliencehubv2Errors::MISSING_PARAMETER, "MISSING_PARAMETER", "Missing required field [TestRunId]", false));
+  }
+  if (request.GetTestRunId().empty()) {
+    AWS_LOGSTREAM_ERROR("ListTestRunSources", "Required field: TestRunId, must not be empty");
+    return ListTestRunSourcesOutcome(Aws::Client::AWSError<Resiliencehubv2Errors>(
+        Resiliencehubv2Errors::INVALID_PARAMETER_VALUE, "INVALID_PARAMETER_VALUE", "Required field [TestRunId] must not be empty", false));
   }
   if (!request.ServiceArnHasBeenSet()) {
     AWS_LOGSTREAM_ERROR("ListTestRunSources", "Required field: ServiceArn, is not set");
@@ -1081,6 +1150,11 @@ ListTestSourcesOutcome Resiliencehubv2Client::ListTestSources(const ListTestSour
     return ListTestSourcesOutcome(Aws::Client::AWSError<Resiliencehubv2Errors>(
         Resiliencehubv2Errors::MISSING_PARAMETER, "MISSING_PARAMETER", "Missing required field [TestId]", false));
   }
+  if (request.GetTestId().empty()) {
+    AWS_LOGSTREAM_ERROR("ListTestSources", "Required field: TestId, must not be empty");
+    return ListTestSourcesOutcome(Aws::Client::AWSError<Resiliencehubv2Errors>(
+        Resiliencehubv2Errors::INVALID_PARAMETER_VALUE, "INVALID_PARAMETER_VALUE", "Required field [TestId] must not be empty", false));
+  }
   if (!request.ServiceArnHasBeenSet()) {
     AWS_LOGSTREAM_ERROR("ListTestSources", "Required field: ServiceArn, is not set");
     return ListTestSourcesOutcome(Aws::Client::AWSError<Resiliencehubv2Errors>(
@@ -1097,6 +1171,23 @@ ListTestSourcesOutcome Resiliencehubv2Client::ListTestSources(const ListTestSour
   auto result = InvokeServiceOperation(request, uriResolver, Aws::Http::HttpMethod::HTTP_GET);
   return result.IsSuccess() ? ListTestSourcesOutcome(result.GetResultWithOwnership())
                             : ListTestSourcesOutcome(std::move(result.GetError()));
+}
+
+ListTestTemplateVersionsOutcome Resiliencehubv2Client::ListTestTemplateVersions(const ListTestTemplateVersionsRequest& request) const {
+  if (!request.TestTemplateArnHasBeenSet()) {
+    AWS_LOGSTREAM_ERROR("ListTestTemplateVersions", "Required field: TestTemplateArn, is not set");
+    return ListTestTemplateVersionsOutcome(Aws::Client::AWSError<Resiliencehubv2Errors>(
+        Resiliencehubv2Errors::MISSING_PARAMETER, "MISSING_PARAMETER", "Missing required field [TestTemplateArn]", false));
+  }
+
+  auto uriResolver = [&](Aws::Endpoint::ResolveEndpointOutcome& endpointResolutionOutcome) {
+    (void)endpointResolutionOutcome;
+    endpointResolutionOutcome.GetResult().AddPathSegments("/v2/list-test-template-versions");
+  };
+
+  auto result = InvokeServiceOperation(request, uriResolver, Aws::Http::HttpMethod::HTTP_GET);
+  return result.IsSuccess() ? ListTestTemplateVersionsOutcome(result.GetResultWithOwnership())
+                            : ListTestTemplateVersionsOutcome(std::move(result.GetError()));
 }
 
 ListTestTemplatesOutcome Resiliencehubv2Client::ListTestTemplates(const ListTestTemplatesRequest& request) const {
@@ -1213,6 +1304,12 @@ TagResourceOutcome Resiliencehubv2Client::TagResource(const TagResourceRequest& 
     return TagResourceOutcome(Aws::Client::AWSError<Resiliencehubv2Errors>(Resiliencehubv2Errors::MISSING_PARAMETER, "MISSING_PARAMETER",
                                                                            "Missing required field [ResourceArn]", false));
   }
+  if (request.GetResourceArn().empty()) {
+    AWS_LOGSTREAM_ERROR("TagResource", "Required field: ResourceArn, must not be empty");
+    return TagResourceOutcome(Aws::Client::AWSError<Resiliencehubv2Errors>(Resiliencehubv2Errors::INVALID_PARAMETER_VALUE,
+                                                                           "INVALID_PARAMETER_VALUE",
+                                                                           "Required field [ResourceArn] must not be empty", false));
+  }
 
   auto uriResolver = [&](Aws::Endpoint::ResolveEndpointOutcome& endpointResolutionOutcome) {
     (void)endpointResolutionOutcome;
@@ -1229,6 +1326,12 @@ UntagResourceOutcome Resiliencehubv2Client::UntagResource(const UntagResourceReq
     AWS_LOGSTREAM_ERROR("UntagResource", "Required field: ResourceArn, is not set");
     return UntagResourceOutcome(Aws::Client::AWSError<Resiliencehubv2Errors>(Resiliencehubv2Errors::MISSING_PARAMETER, "MISSING_PARAMETER",
                                                                              "Missing required field [ResourceArn]", false));
+  }
+  if (request.GetResourceArn().empty()) {
+    AWS_LOGSTREAM_ERROR("UntagResource", "Required field: ResourceArn, must not be empty");
+    return UntagResourceOutcome(Aws::Client::AWSError<Resiliencehubv2Errors>(Resiliencehubv2Errors::INVALID_PARAMETER_VALUE,
+                                                                             "INVALID_PARAMETER_VALUE",
+                                                                             "Required field [ResourceArn] must not be empty", false));
   }
   if (!request.TagKeysHasBeenSet()) {
     AWS_LOGSTREAM_ERROR("UntagResource", "Required field: TagKeys, is not set");
@@ -1328,6 +1431,17 @@ UpdateTestOutcome Resiliencehubv2Client::UpdateTest(const UpdateTestRequest& req
 
   auto result = InvokeServiceOperation(request, uriResolver, Aws::Http::HttpMethod::HTTP_POST);
   return result.IsSuccess() ? UpdateTestOutcome(result.GetResultWithOwnership()) : UpdateTestOutcome(std::move(result.GetError()));
+}
+
+UpdateTestTemplateOutcome Resiliencehubv2Client::UpdateTestTemplate(const UpdateTestTemplateRequest& request) const {
+  auto uriResolver = [&](Aws::Endpoint::ResolveEndpointOutcome& endpointResolutionOutcome) {
+    (void)endpointResolutionOutcome;
+    endpointResolutionOutcome.GetResult().AddPathSegments("/v2/update-test-template");
+  };
+
+  auto result = InvokeServiceOperation(request, uriResolver, Aws::Http::HttpMethod::HTTP_POST);
+  return result.IsSuccess() ? UpdateTestTemplateOutcome(result.GetResultWithOwnership())
+                            : UpdateTestTemplateOutcome(std::move(result.GetError()));
 }
 
 UpdateUserJourneyOutcome Resiliencehubv2Client::UpdateUserJourney(const UpdateUserJourneyRequest& request) const {

@@ -5,6 +5,7 @@
 
 #pragma once
 #include <aws/continuum/Continuum_EXPORTS.h>
+#include <aws/continuum/model/CodeSourceRepository.h>
 #include <aws/continuum/model/IssueEvidenceAvailability.h>
 #include <aws/continuum/model/IssuePatchDelivery.h>
 #include <aws/continuum/model/IssuePhase.h>
@@ -43,7 +44,28 @@ class GetCodeIssueResult {
 
   ///@{
   /**
-   * <p>The unique identifier of the issue.</p>
+   * <p>The historical repository or archive this item came from. Absent when source
+   * lineage is not yet pinned, or when older records cannot be resolved. Absence
+   * means unknown, not the currently configured repository. An issue carries its
+   * primary finding's source; all sourced members must have compatible repository
+   * provenance.</p>
+   */
+  inline const CodeSourceRepository& GetSourceRepository() const { return m_sourceRepository; }
+  template <typename SourceRepositoryT = CodeSourceRepository>
+  void SetSourceRepository(SourceRepositoryT&& value) {
+    m_sourceRepositoryHasBeenSet = true;
+    m_sourceRepository = std::forward<SourceRepositoryT>(value);
+  }
+  template <typename SourceRepositoryT = CodeSourceRepository>
+  GetCodeIssueResult& WithSourceRepository(SourceRepositoryT&& value) {
+    SetSourceRepository(std::forward<SourceRepositoryT>(value));
+    return *this;
+  }
+  ///@}
+
+  ///@{
+  /**
+   * <p>The identifier of the issue.</p>
    */
   inline const Aws::String& GetIssueId() const { return m_issueId; }
   template <typename IssueIdT = Aws::String>
@@ -60,7 +82,7 @@ class GetCodeIssueResult {
 
   ///@{
   /**
-   * <p>The ARN of the issue.</p>
+   * <p>The Amazon Resource Name (ARN) of the issue.</p>
    */
   inline const Aws::String& GetIssueArn() const { return m_issueArn; }
   template <typename IssueArnT = Aws::String>
@@ -77,7 +99,7 @@ class GetCodeIssueResult {
 
   ///@{
   /**
-   * <p>The name of the issue.</p>
+   * <p>The name of the resource.</p>
    */
   inline const Aws::String& GetName() const { return m_name; }
   template <typename NameT = Aws::String>
@@ -94,7 +116,7 @@ class GetCodeIssueResult {
 
   ///@{
   /**
-   * <p>A free-form synopsis of the issue.</p>
+   * <p>The synopsis.</p>
    */
   inline const Aws::String& GetSynopsis() const { return m_synopsis; }
   template <typename SynopsisT = Aws::String>
@@ -111,8 +133,7 @@ class GetCodeIssueResult {
 
   ///@{
   /**
-   * <p>Current severity: the FindingSeverity seed at create, overwritten by the
-   * authoritative severity that prioritization assigns after validation.</p>
+   * <p>The severity.</p>
    */
   inline IssueSeverity GetSeverity() const { return m_severity; }
   inline void SetSeverity(IssueSeverity value) {
@@ -127,8 +148,7 @@ class GetCodeIssueResult {
 
   ///@{
   /**
-   * <p>The likelihood that this issue is a true positive, expressed as a percentage
-   * (0-100).</p>
+   * <p>The confidence.</p>
    */
   inline int GetConfidence() const { return m_confidence; }
   inline void SetConfidence(int value) {
@@ -143,12 +163,7 @@ class GetCodeIssueResult {
 
   ///@{
   /**
-   * <p>The justification for the current severity. Always leads with a
-   * customer-facing basis clause synthesized from how the severity was determined
-   * (e.g. &quot;Severity from finding.&quot;, &quot;Severity from Continuum
-   * system.&quot;); when prioritization has run, its own reasoning follows. Issues
-   * created before the basis clause was introduced return their original reasoning
-   * without it.</p>
+   * <p>The severity Reasoning.</p>
    */
   inline const Aws::String& GetSeverityReasoning() const { return m_severityReasoning; }
   template <typename SeverityReasoningT = Aws::String>
@@ -165,7 +180,7 @@ class GetCodeIssueResult {
 
   ///@{
   /**
-   * <p>The remediation completion summary, when the green stage has run.</p>
+   * <p>The summary.</p>
    */
   inline const Aws::String& GetSummary() const { return m_summary; }
   template <typename SummaryT = Aws::String>
@@ -182,10 +197,7 @@ class GetCodeIssueResult {
 
   ///@{
   /**
-   * <p>The findings that motivated this issue. Bare identifiers only -- a caller
-   * authorized for GetCodeIssue is not necessarily authorized to read finding
-   * detail; call GetCodeFinding for that. Every referenced finding is included
-   * regardless of origin (both CustomerUploaded and ContinuumScanner).</p>
+   * <p>The finding Ids.</p>
    */
   inline const Aws::Vector<Aws::String>& GetFindingIds() const { return m_findingIds; }
   template <typename FindingIdsT = Aws::Vector<Aws::String>>
@@ -208,7 +220,7 @@ class GetCodeIssueResult {
 
   ///@{
   /**
-   * <p>The current lifecycle status of the issue.</p>
+   * <p>The current status of the resource.</p>
    */
   inline IssueStatus GetStatus() const { return m_status; }
   inline void SetStatus(IssueStatus value) {
@@ -223,8 +235,7 @@ class GetCodeIssueResult {
 
   ///@{
   /**
-   * <p>The part of the workflow the issue is in. Present when status is IN_PROGRESS,
-   * and when status is FAILED and the failing phase is known.</p>
+   * <p>The phase.</p>
    */
   inline IssuePhase GetPhase() const { return m_phase; }
   inline void SetPhase(IssuePhase value) {
@@ -239,7 +250,7 @@ class GetCodeIssueResult {
 
   ///@{
   /**
-   * <p>Why the issue failed. Present only when status is FAILED.</p>
+   * <p>The status Reason.</p>
    */
   inline IssueStatusReason GetStatusReason() const { return m_statusReason; }
   inline void SetStatusReason(IssueStatusReason value) {
@@ -254,8 +265,7 @@ class GetCodeIssueResult {
 
   ///@{
   /**
-   * <p>Customer-facing explanation of statusReason. Present only when status is
-   * FAILED.</p>
+   * <p>The status Message.</p>
    */
   inline const Aws::String& GetStatusMessage() const { return m_statusMessage; }
   template <typename StatusMessageT = Aws::String>
@@ -272,7 +282,7 @@ class GetCodeIssueResult {
 
   ///@{
   /**
-   * <p>The timestamp when the status or phase last changed.</p>
+   * <p>The status Updated At.</p>
    */
   inline const Aws::Utils::DateTime& GetStatusUpdatedAt() const { return m_statusUpdatedAt; }
   template <typename StatusUpdatedAtT = Aws::Utils::DateTime>
@@ -289,7 +299,7 @@ class GetCodeIssueResult {
 
   ///@{
   /**
-   * <p>The timestamp when the issue was created.</p>
+   * <p>The timestamp when the resource was created.</p>
    */
   inline const Aws::Utils::DateTime& GetCreatedAt() const { return m_createdAt; }
   template <typename CreatedAtT = Aws::Utils::DateTime>
@@ -306,9 +316,7 @@ class GetCodeIssueResult {
 
   ///@{
   /**
-   * <p>The timestamp when any field of the issue last changed. Advances on every
-   * mutation (including score-only updates that do not transition status), so it is
-   * greater than or equal to statusUpdatedAt.</p>
+   * <p>The timestamp when the resource was last updated.</p>
    */
   inline const Aws::Utils::DateTime& GetUpdatedAt() const { return m_updatedAt; }
   template <typename UpdatedAtT = Aws::Utils::DateTime>
@@ -325,9 +333,7 @@ class GetCodeIssueResult {
 
   ///@{
   /**
-   * <p>Whether the issue has any attached evidence (formerly 'artifacts': tool
-   * output, remediation proposals, patches). NONE = no evidence; AVAILABLE = at
-   * least one evidence item exists. Computed at read time.</p>
+   * <p>The evidence Availability.</p>
    */
   inline IssueEvidenceAvailability GetEvidenceAvailability() const { return m_evidenceAvailability; }
   inline void SetEvidenceAvailability(IssueEvidenceAvailability value) {
@@ -342,8 +348,7 @@ class GetCodeIssueResult {
 
   ///@{
   /**
-   * <p>Customer delivery of the issue's patches, summarized from its PATCH artifacts
-   * at read time. Absent when no patch has a destination delivery.</p>
+   * <p>The patch Delivery.</p>
    */
   inline const IssuePatchDelivery& GetPatchDelivery() const { return m_patchDelivery; }
   template <typename PatchDeliveryT = IssuePatchDelivery>
@@ -375,6 +380,8 @@ class GetCodeIssueResult {
   inline Aws::Http::HttpResponseCode GetHttpResponseCode() const { return m_HttpResponseCode; }
 
  private:
+  CodeSourceRepository m_sourceRepository;
+
   Aws::String m_issueId;
 
   Aws::String m_issueArn;
@@ -413,6 +420,7 @@ class GetCodeIssueResult {
 
   Aws::String m_requestId;
   Aws::Http::HttpResponseCode m_HttpResponseCode;
+  bool m_sourceRepositoryHasBeenSet = false;
   bool m_issueIdHasBeenSet = false;
   bool m_issueArnHasBeenSet = false;
   bool m_nameHasBeenSet = false;

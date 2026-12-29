@@ -3,6 +3,8 @@
  */
 #pragma once
 
+#include <aws/core/VersionConfig.h>
+
 #include <array>
 #include <chrono>
 #include <cstdio>
@@ -25,7 +27,7 @@ inline auto Stream() noexcept -> std::FILE* {
       std::setvbuf(output, nullptr, _IOLBF, BUFSIZ);
       const auto now = Now();
       std::fprintf(output,
-                   "{\"event\":\"aws_sdk_trace_version\",\"build\":\"aws-sdk-cpp/1.11.949 curl timing v3\","
+                   "{\"event\":\"aws_sdk_trace_version\",\"build\":\"aws-sdk-cpp/" AWS_SDK_VERSION_STRING " curl timing v3\","
                    "\"value\":1,\"start_ns\":%lld,\"end_ns\":%lld,\"thread\":%zu}\n",
                    now, now, Thread());
     }

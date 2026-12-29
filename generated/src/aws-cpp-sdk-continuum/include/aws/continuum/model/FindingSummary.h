@@ -5,6 +5,7 @@
 
 #pragma once
 #include <aws/continuum/Continuum_EXPORTS.h>
+#include <aws/continuum/model/CodeSourceRepository.h>
 #include <aws/continuum/model/FindingDiscardReason.h>
 #include <aws/continuum/model/FindingSeverityId.h>
 #include <aws/continuum/model/FindingStatus.h>
@@ -28,7 +29,7 @@ namespace Model {
 /**
  * <p>A summary of a finding returned in list responses. Shares
  * FindingLifecycleFields with the read operations so the list and get projections
- * cannot drift. Carries a lean content subset -- fetch the finding for its full
+ * cannot drift. Carries a lean content subset — fetch the finding for its full
  * contents.</p><p><h3>See Also:</h3>   <a
  * href="http://docs.aws.amazon.com/goto/WebAPI/continuum-2022-07-26/FindingSummary">AWS
  * API Reference</a></p>
@@ -42,7 +43,7 @@ class FindingSummary {
 
   ///@{
   /**
-   * <p>The unique identifier of the finding.</p>
+   * <p>The identifier of the finding.</p>
    */
   inline const Aws::String& GetFindingId() const { return m_findingId; }
   inline bool FindingIdHasBeenSet() const { return m_findingIdHasBeenSet; }
@@ -60,7 +61,7 @@ class FindingSummary {
 
   ///@{
   /**
-   * <p>The ARN of the finding.</p>
+   * <p>The Amazon Resource Name (ARN) of the finding.</p>
    */
   inline const Aws::String& GetFindingArn() const { return m_findingArn; }
   inline bool FindingArnHasBeenSet() const { return m_findingArnHasBeenSet; }
@@ -78,7 +79,7 @@ class FindingSummary {
 
   ///@{
   /**
-   * <p>The environment that owns the finding.</p>
+   * <p>The identifier of the environment.</p>
    */
   inline const Aws::String& GetEnvironmentId() const { return m_environmentId; }
   inline bool EnvironmentIdHasBeenSet() const { return m_environmentIdHasBeenSet; }
@@ -96,7 +97,7 @@ class FindingSummary {
 
   ///@{
   /**
-   * <p>The system that produced the finding.</p>
+   * <p>The source.</p>
    */
   inline const Aws::String& GetSource() const { return m_source; }
   inline bool SourceHasBeenSet() const { return m_sourceHasBeenSet; }
@@ -114,7 +115,7 @@ class FindingSummary {
 
   ///@{
   /**
-   * <p>The producer's own identifier for the finding.</p>
+   * <p>The identifier of the source Finding.</p>
    */
   inline const Aws::String& GetSourceFindingId() const { return m_sourceFindingId; }
   inline bool SourceFindingIdHasBeenSet() const { return m_sourceFindingIdHasBeenSet; }
@@ -132,14 +133,7 @@ class FindingSummary {
 
   ///@{
   /**
-   * <p>When the producer reported the finding -- its own clock, which is not
-   * Continuum's ingestion time. <code>createdAt</code> is when Continuum accepted
-   * it; these are genuinely different instants and a reader usually wants this
-   * one.</p> <p>For CreateCodeFinding, this is the submitted OCSF document's own
-   * top-level <code>time</code>. For findings Continuum's scanner produces, it is
-   * the finding's own creation time.</p> <p>Continuum does not validate it for
-   * plausibility: a producer's value is echoed as given, so a <code>timestamp</code>
-   * here asserts the unit and format, not that the instant is genuine.</p>
+   * <p>The reported At.</p>
    */
   inline const Aws::Utils::DateTime& GetReportedAt() const { return m_reportedAt; }
   inline bool ReportedAtHasBeenSet() const { return m_reportedAtHasBeenSet; }
@@ -157,7 +151,10 @@ class FindingSummary {
 
   ///@{
   /**
-   * <p>The current lifecycle status of the finding.</p>
+   * <p>The lifecycle status of a finding as it moves through Continuum's processing
+   * pipeline. CONFIRMED, DISCARDED, and NOT_PURSUED are terminal states. A CONFIRMED
+   * finding is associated with an issue, which owns the subsequent remediation
+   * lifecycle. The finding's own status doesn't change after that.</p>
    */
   inline FindingStatus GetStatus() const { return m_status; }
   inline bool StatusHasBeenSet() const { return m_statusHasBeenSet; }
@@ -173,7 +170,7 @@ class FindingSummary {
 
   ///@{
   /**
-   * <p>The timestamp when the status last transitioned.</p>
+   * <p>The status Updated At.</p>
    */
   inline const Aws::Utils::DateTime& GetStatusUpdatedAt() const { return m_statusUpdatedAt; }
   inline bool StatusUpdatedAtHasBeenSet() const { return m_statusUpdatedAtHasBeenSet; }
@@ -191,7 +188,7 @@ class FindingSummary {
 
   ///@{
   /**
-   * <p>The timestamp when the finding was ingested.</p>
+   * <p>The timestamp when the resource was created.</p>
    */
   inline const Aws::Utils::DateTime& GetCreatedAt() const { return m_createdAt; }
   inline bool CreatedAtHasBeenSet() const { return m_createdAtHasBeenSet; }
@@ -209,11 +206,7 @@ class FindingSummary {
 
   ///@{
   /**
-   * <p>The scan that produced the finding, when it came from one. For a finding
-   * Continuum's scanner produced, this is the Continuum scan run (see GetCodeScan).
-   * For a finding submitted with CreateCodeFinding, it is the OCSF document's
-   * <code>metadata.correlation_uid</code>, when that value is a valid ScanRunId.
-   * Absent when the finding did not come from a scan.</p>
+   * <p>The identifier of the scan Run.</p>
    */
   inline const Aws::String& GetScanRunId() const { return m_scanRunId; }
   inline bool ScanRunIdHasBeenSet() const { return m_scanRunIdHasBeenSet; }
@@ -231,7 +224,7 @@ class FindingSummary {
 
   ///@{
   /**
-   * <p>Human-readable context about the current status.</p>
+   * <p>The status Message.</p>
    */
   inline const Aws::String& GetStatusMessage() const { return m_statusMessage; }
   inline bool StatusMessageHasBeenSet() const { return m_statusMessageHasBeenSet; }
@@ -249,7 +242,8 @@ class FindingSummary {
 
   ///@{
   /**
-   * <p>Why the finding was not escalated. Present only when status is DISCARDED.</p>
+   * <p>Why a finding was not escalated into an issue. Present only when status is
+   * DISCARDED.</p>
    */
   inline FindingDiscardReason GetDiscardReason() const { return m_discardReason; }
   inline bool DiscardReasonHasBeenSet() const { return m_discardReasonHasBeenSet; }
@@ -265,7 +259,7 @@ class FindingSummary {
 
   ///@{
   /**
-   * <p>Customer-facing explanation accompanying <code>discardReason</code>.</p>
+   * <p>The discard Reasoning.</p>
    */
   inline const Aws::String& GetDiscardReasoning() const { return m_discardReasoning; }
   inline bool DiscardReasoningHasBeenSet() const { return m_discardReasoningHasBeenSet; }
@@ -283,8 +277,7 @@ class FindingSummary {
 
   ///@{
   /**
-   * <p>The existing issue this finding duplicates. Present only for the
-   * DUPLICATE_OF_* discard reasons.</p>
+   * <p>The identifier of the duplicate Of Issue.</p>
    */
   inline const Aws::String& GetDuplicateOfIssueId() const { return m_duplicateOfIssueId; }
   inline bool DuplicateOfIssueIdHasBeenSet() const { return m_duplicateOfIssueIdHasBeenSet; }
@@ -302,7 +295,7 @@ class FindingSummary {
 
   ///@{
   /**
-   * <p>The issue Continuum created from this finding.</p>
+   * <p>The identifier of the created Issue.</p>
    */
   inline const Aws::String& GetCreatedIssueId() const { return m_createdIssueId; }
   inline bool CreatedIssueIdHasBeenSet() const { return m_createdIssueIdHasBeenSet; }
@@ -320,8 +313,7 @@ class FindingSummary {
 
   ///@{
   /**
-   * <p>When processing finished, whether by creating an issue or discarding. Absent
-   * while the finding is still in flight.</p>
+   * <p>The completed At.</p>
    */
   inline const Aws::Utils::DateTime& GetCompletedAt() const { return m_completedAt; }
   inline bool CompletedAtHasBeenSet() const { return m_completedAtHasBeenSet; }
@@ -339,7 +331,29 @@ class FindingSummary {
 
   ///@{
   /**
-   * <p>What kind of finding this is.</p>
+   * <p>The historical repository or archive this item came from. Absent when source
+   * lineage is not yet pinned, or when older records cannot be resolved. Absence
+   * means unknown, not the currently configured repository. An issue carries its
+   * primary finding's source; all sourced members must have compatible repository
+   * provenance.</p>
+   */
+  inline const CodeSourceRepository& GetSourceRepository() const { return m_sourceRepository; }
+  inline bool SourceRepositoryHasBeenSet() const { return m_sourceRepositoryHasBeenSet; }
+  template <typename SourceRepositoryT = CodeSourceRepository>
+  void SetSourceRepository(SourceRepositoryT&& value) {
+    m_sourceRepositoryHasBeenSet = true;
+    m_sourceRepository = std::forward<SourceRepositoryT>(value);
+  }
+  template <typename SourceRepositoryT = CodeSourceRepository>
+  FindingSummary& WithSourceRepository(SourceRepositoryT&& value) {
+    SetSourceRepository(std::forward<SourceRepositoryT>(value));
+    return *this;
+  }
+  ///@}
+
+  ///@{
+  /**
+   * <p>What kind of finding this is, and who produced it.</p>
    */
   inline FindingType GetType() const { return m_type; }
   inline bool TypeHasBeenSet() const { return m_typeHasBeenSet; }
@@ -355,7 +369,7 @@ class FindingSummary {
 
   ///@{
   /**
-   * <p>The producer's title for the finding.</p>
+   * <p>The title.</p>
    */
   inline const Aws::String& GetTitle() const { return m_title; }
   inline bool TitleHasBeenSet() const { return m_titleHasBeenSet; }
@@ -373,7 +387,7 @@ class FindingSummary {
 
   ///@{
   /**
-   * <p>The finding's severity.</p>
+   * <p>The severity.</p>
    */
   inline FindingSeverityId GetSeverity() const { return m_severity; }
   inline bool SeverityHasBeenSet() const { return m_severityHasBeenSet; }
@@ -389,7 +403,7 @@ class FindingSummary {
 
   ///@{
   /**
-   * <p>The producer's vulnerability category.</p>
+   * <p>The category.</p>
    */
   inline const Aws::String& GetCategory() const { return m_category; }
   inline bool CategoryHasBeenSet() const { return m_categoryHasBeenSet; }
@@ -407,7 +421,7 @@ class FindingSummary {
 
   ///@{
   /**
-   * <p>The file the finding is about, when it has a code location.</p>
+   * <p>The file Path.</p>
    */
   inline const Aws::String& GetFilePath() const { return m_filePath; }
   inline bool FilePathHasBeenSet() const { return m_filePathHasBeenSet; }
@@ -473,6 +487,8 @@ class FindingSummary {
 
   Aws::Utils::DateTime m_completedAt{};
 
+  CodeSourceRepository m_sourceRepository;
+
   FindingType m_type{FindingType::NOT_SET};
 
   Aws::String m_title;
@@ -500,6 +516,7 @@ class FindingSummary {
   bool m_duplicateOfIssueIdHasBeenSet = false;
   bool m_createdIssueIdHasBeenSet = false;
   bool m_completedAtHasBeenSet = false;
+  bool m_sourceRepositoryHasBeenSet = false;
   bool m_typeHasBeenSet = false;
   bool m_titleHasBeenSet = false;
   bool m_severityHasBeenSet = false;

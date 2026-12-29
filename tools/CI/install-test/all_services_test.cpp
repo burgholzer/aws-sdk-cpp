@@ -94,6 +94,8 @@
 #include <aws/cloudtrail-data/CloudTrailDataClient.h>
 #include <aws/cloudtrail/CloudTrailClient.h>
 #include <aws/cloudwatchomni/CloudWatchOmniClient.h>
+#include <aws/coda-access/CODAAccessClient.h>
+#include <aws/coda/CODAClient.h>
 #include <aws/codeartifact/CodeArtifactClient.h>
 #include <aws/codebuild/CodeBuildClient.h>
 #include <aws/codecatalyst/CodeCatalystClient.h>
@@ -242,6 +244,7 @@
 #include <aws/kinesisanalytics/KinesisAnalyticsClient.h>
 #include <aws/kinesisanalyticsv2/KinesisAnalyticsV2Client.h>
 #include <aws/kinesisvideo/KinesisVideoClient.h>
+#include <aws/kiro-admin/KiroAdminClient.h>
 #include <aws/kms/KMSClient.h>
 #include <aws/lakeformation/LakeFormationClient.h>
 #include <aws/lambda-core/LambdaCoreClient.h>
@@ -259,7 +262,6 @@
 #include <aws/lightsail/LightsailClient.h>
 #include <aws/location/LocationServiceClient.h>
 #include <aws/logs/CloudWatchLogsClient.h>
-#include <aws/lookoutequipment/LookoutEquipmentClient.h>
 #include <aws/m2/MainframeModernizationClient.h>
 #include <aws/machinelearning/MachineLearningClient.h>
 #include <aws/macie2/Macie2Client.h>
@@ -342,7 +344,6 @@
 #include <aws/polly/PollyClient.h>
 #include <aws/pricing-plan-manager/PricingPlanManagerClient.h>
 #include <aws/pricing/PricingClient.h>
-#include <aws/proton/ProtonClient.h>
 #include <aws/qapps/QAppsClient.h>
 #include <aws/qbusiness/QBusinessClient.h>
 #include <aws/qconnect/QConnectClient.h>

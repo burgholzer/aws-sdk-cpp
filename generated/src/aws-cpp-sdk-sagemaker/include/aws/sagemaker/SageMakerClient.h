@@ -471,18 +471,16 @@ class AWS_SAGEMAKER_API SageMakerClient : public Aws::Client::AWSJsonClient,
 
   /**
    * <p>Replaces specific nodes within a SageMaker HyperPod cluster with new
-   * hardware. <code>BatchReplaceClusterNodes</code> terminates the specified
+   * instances. <code>BatchReplaceClusterNodes</code> terminates the specified
    * instances and provisions new replacement instances with the same configuration
-   * but fresh hardware. The Amazon Machine Image (AMI) and instance configuration
-   * remain the same.</p> <p>This operation is useful for recovering from hardware
-   * failures or persistent issues that cannot be resolved through a reboot.</p>
-   *  <ul> <li> <p> <b>Data Loss Warning:</b> Replacing nodes destroys all
-   * instance volumes, including both root and secondary volumes. All data stored on
-   * these volumes will be permanently lost and cannot be recovered.</p> </li> <li>
-   * <p>To safeguard your work, back up your data to Amazon S3 or an FSx for Lustre
-   * file system before invoking the API on a worker node group. This will help
-   * prevent any potential data loss from the instance root volume. For more
-   * information about backup, see <a
+   * but freshly booted. The Amazon Machine Image (AMI) and instance configuration
+   * remain the same.</p>  <ul> <li> <p> <b>Data Loss Warning:</b>
+   * Replacing nodes destroys all instance volumes, including both root and secondary
+   * volumes. All data stored on these volumes will be permanently lost and cannot be
+   * recovered.</p> </li> <li> <p>To safeguard your work, back up your data to Amazon
+   * S3 or an FSx for Lustre file system before invoking the API on a worker node
+   * group. This will help prevent any potential data loss from the instance root
+   * volume. For more information about backup, see <a
    * href="https://docs.aws.amazon.com/sagemaker/latest/dg/sagemaker-hyperpod-operate-cli-command.html#sagemaker-hyperpod-operate-cli-command-update-cluster-software-backup">Use
    * the backup script provided by SageMaker HyperPod</a>.</p> </li> <li> <p>If you
    * want to invoke this API on an existing cluster, you'll first need to patch the
@@ -2337,10 +2335,8 @@ class AWS_SAGEMAKER_API SageMakerClient : public Aws::Client::AWSJsonClient,
   /**
    * <p>Creates a model monitor configuration.</p> <p>The operation runs
    * synchronously and is idempotent. If you retry the request with the same
-   * <code>ClientToken</code>, you get the result of the original request.</p>
-   * <p>This operation is in public preview release for Amazon SageMaker AI and is
-   * subject to change. This feature is not recommended for production
-   * environments.</p> <p><h3>See Also:</h3>   <a
+   * <code>ClientToken</code>, you get the result of the original
+   * request.</p><p><h3>See Also:</h3>   <a
    * href="http://docs.aws.amazon.com/goto/WebAPI/sagemaker-2017-07-24/CreateModelMonitorConfig">AWS
    * API Reference</a></p>
    */
@@ -4732,10 +4728,8 @@ class AWS_SAGEMAKER_API SageMakerClient : public Aws::Client::AWSJsonClient,
    * <p>Deletes a model monitor configuration. You identify the configuration by its
    * name or Amazon Resource Name (ARN). Deletion is asynchronous: the status of the
    * configuration changes to <code>Deleting</code>, and SageMaker AI removes the
-   * configuration when deletion completes. The response is empty.</p>  <p>This
-   * operation is in public preview release for Amazon SageMaker AI and is subject to
-   * change. This feature is not recommended for production environments.</p>
-   * <p><h3>See Also:</h3>   <a
+   * configuration when deletion completes. The response is empty.</p><p><h3>See
+   * Also:</h3>   <a
    * href="http://docs.aws.amazon.com/goto/WebAPI/sagemaker-2017-07-24/DeleteModelMonitorConfig">AWS
    * API Reference</a></p>
    */
@@ -8138,10 +8132,8 @@ class AWS_SAGEMAKER_API SageMakerClient : public Aws::Client::AWSJsonClient,
 
   /**
    * <p>Returns information about a model monitor configuration. You identify the
-   * configuration by its name or Amazon Resource Name (ARN).</p>  <p>This
-   * operation is in public preview release for Amazon SageMaker AI and is subject to
-   * change. This feature is not recommended for production environments.</p>
-   * <p><h3>See Also:</h3>   <a
+   * configuration by its name or Amazon Resource Name (ARN).</p><p><h3>See
+   * Also:</h3>   <a
    * href="http://docs.aws.amazon.com/goto/WebAPI/sagemaker-2017-07-24/GetModelMonitorConfig">AWS
    * API Reference</a></p>
    */
@@ -8169,10 +8161,8 @@ class AWS_SAGEMAKER_API SageMakerClient : public Aws::Client::AWSJsonClient,
   /**
    * <p>Returns information about one execution of a model monitor configuration. You
    * identify the execution by the name or Amazon Resource Name (ARN) of the
-   * configuration and the time that the execution was scheduled to run.</p>
-   * <p>This operation is in public preview release for Amazon SageMaker AI and is
-   * subject to change. This feature is not recommended for production
-   * environments.</p> <p><h3>See Also:</h3>   <a
+   * configuration and the time that the execution was scheduled to
+   * run.</p><p><h3>See Also:</h3>   <a
    * href="http://docs.aws.amazon.com/goto/WebAPI/sagemaker-2017-07-24/GetModelMonitorExecution">AWS
    * API Reference</a></p>
    */
@@ -9879,7 +9869,7 @@ class AWS_SAGEMAKER_API SageMakerClient : public Aws::Client::AWSJsonClient,
   }
 
   /**
-   * <p>Lists the leaderboards in the caller's account and Region.</p><p><h3>See
+   * <p>Lists the leaderboards in your account in the current Region.</p><p><h3>See
    * Also:</h3>   <a
    * href="http://docs.aws.amazon.com/goto/WebAPI/sagemaker-2017-07-24/ListLeaderboards">AWS
    * API Reference</a></p>
@@ -10167,9 +10157,7 @@ class AWS_SAGEMAKER_API SageMakerClient : public Aws::Client::AWSJsonClient,
    * AI lists the configurations newest first. Results are paginated. To get the next
    * page, use <code>NextToken</code>. A target can have more than one configuration,
    * so the response includes every configuration that is attached to the target that
-   * you specify.</p>  <p>This operation is in public preview release for
-   * Amazon SageMaker AI and is subject to change. This feature is not recommended
-   * for production environments.</p> <p><h3>See Also:</h3>   <a
+   * you specify.</p><p><h3>See Also:</h3>   <a
    * href="http://docs.aws.amazon.com/goto/WebAPI/sagemaker-2017-07-24/ListModelMonitorConfigs">AWS
    * API Reference</a></p>
    */
@@ -10197,10 +10185,8 @@ class AWS_SAGEMAKER_API SageMakerClient : public Aws::Client::AWSJsonClient,
 
   /**
    * <p>Lists the executions of a model monitor configuration, newest first. Results
-   * are paginated. To get the next page, use <code>NextToken</code>.</p>
-   * <p>This operation is in public preview release for Amazon SageMaker AI and is
-   * subject to change. This feature is not recommended for production
-   * environments.</p> <p><h3>See Also:</h3>   <a
+   * are paginated. To get the next page, use <code>NextToken</code>.</p><p><h3>See
+   * Also:</h3>   <a
    * href="http://docs.aws.amazon.com/goto/WebAPI/sagemaker-2017-07-24/ListModelMonitorExecutions">AWS
    * API Reference</a></p>
    */
@@ -13419,10 +13405,8 @@ class AWS_SAGEMAKER_API SageMakerClient : public Aws::Client::AWSJsonClient,
    * their current values. If another request modifies the configuration at the same
    * time, you get a <code>ConflictException</code>.</p> <p>The operation runs
    * synchronously and is idempotent. If you retry the request with the same
-   * <code>ClientToken</code>, you get the result of the original request.</p>
-   * <p>This operation is in public preview release for Amazon SageMaker AI and is
-   * subject to change. This feature is not recommended for production
-   * environments.</p> <p><h3>See Also:</h3>   <a
+   * <code>ClientToken</code>, you get the result of the original
+   * request.</p><p><h3>See Also:</h3>   <a
    * href="http://docs.aws.amazon.com/goto/WebAPI/sagemaker-2017-07-24/UpdateModelMonitorConfig">AWS
    * API Reference</a></p>
    */

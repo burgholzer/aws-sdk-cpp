@@ -30,6 +30,7 @@
 #include <aws/sesv2/model/CreateCustomVerificationEmailTemplateRequest.h>
 #include <aws/sesv2/model/CreateDedicatedIpPoolRequest.h>
 #include <aws/sesv2/model/CreateDeliverabilityTestReportRequest.h>
+#include <aws/sesv2/model/CreateDnsSetupUrlRequest.h>
 #include <aws/sesv2/model/CreateEmailIdentityPolicyRequest.h>
 #include <aws/sesv2/model/CreateEmailIdentityRequest.h>
 #include <aws/sesv2/model/CreateEmailTemplateRequest.h>
@@ -71,9 +72,11 @@
 #include <aws/sesv2/model/GetEmailIdentityRequest.h>
 #include <aws/sesv2/model/GetEmailTemplateRequest.h>
 #include <aws/sesv2/model/GetExportJobRequest.h>
+#include <aws/sesv2/model/GetHealthRequest.h>
 #include <aws/sesv2/model/GetImportJobRequest.h>
 #include <aws/sesv2/model/GetMessageInsightsRequest.h>
 #include <aws/sesv2/model/GetMultiRegionEndpointRequest.h>
+#include <aws/sesv2/model/GetRecommendationRequest.h>
 #include <aws/sesv2/model/GetReputationEntityRequest.h>
 #include <aws/sesv2/model/GetSuppressedDestinationRequest.h>
 #include <aws/sesv2/model/GetTenantRequest.h>
@@ -90,6 +93,7 @@
 #include <aws/sesv2/model/ListExportJobsRequest.h>
 #include <aws/sesv2/model/ListImportJobsRequest.h>
 #include <aws/sesv2/model/ListMultiRegionEndpointsRequest.h>
+#include <aws/sesv2/model/ListRecommendationEventsRequest.h>
 #include <aws/sesv2/model/ListRecommendationsRequest.h>
 #include <aws/sesv2/model/ListReputationEntitiesRequest.h>
 #include <aws/sesv2/model/ListResourceTenantsRequest.h>
@@ -135,6 +139,7 @@
 #include <aws/sesv2/model/UpdateCustomVerificationEmailTemplateRequest.h>
 #include <aws/sesv2/model/UpdateEmailIdentityPolicyRequest.h>
 #include <aws/sesv2/model/UpdateEmailTemplateRequest.h>
+#include <aws/sesv2/model/UpdateRecommendationRequest.h>
 #include <aws/sesv2/model/UpdateReputationEntityCustomerManagedStatusRequest.h>
 #include <aws/sesv2/model/UpdateReputationEntityPolicyRequest.h>
 #include <smithy/tracing/TracingUtils.h>
@@ -325,6 +330,11 @@ CancelExportJobOutcome SESV2Client::CancelExportJob(const CancelExportJobRequest
     return CancelExportJobOutcome(
         Aws::Client::AWSError<SESV2Errors>(SESV2Errors::MISSING_PARAMETER, "MISSING_PARAMETER", "Missing required field [JobId]", false));
   }
+  if (request.GetJobId().empty()) {
+    AWS_LOGSTREAM_ERROR("CancelExportJob", "Required field: JobId, must not be empty");
+    return CancelExportJobOutcome(Aws::Client::AWSError<SESV2Errors>(SESV2Errors::INVALID_PARAMETER_VALUE, "INVALID_PARAMETER_VALUE",
+                                                                     "Required field [JobId] must not be empty", false));
+  }
 
   auto uriResolver = [&](Aws::Endpoint::ResolveEndpointOutcome& endpointResolutionOutcome) {
     (void)endpointResolutionOutcome;
@@ -356,6 +366,11 @@ CreateConfigurationSetEventDestinationOutcome SESV2Client::CreateConfigurationSe
     return CreateConfigurationSetEventDestinationOutcome(Aws::Client::AWSError<SESV2Errors>(
         SESV2Errors::MISSING_PARAMETER, "MISSING_PARAMETER", "Missing required field [ConfigurationSetName]", false));
   }
+  if (request.GetConfigurationSetName().empty()) {
+    AWS_LOGSTREAM_ERROR("CreateConfigurationSetEventDestination", "Required field: ConfigurationSetName, must not be empty");
+    return CreateConfigurationSetEventDestinationOutcome(Aws::Client::AWSError<SESV2Errors>(
+        SESV2Errors::INVALID_PARAMETER_VALUE, "INVALID_PARAMETER_VALUE", "Required field [ConfigurationSetName] must not be empty", false));
+  }
 
   auto uriResolver = [&](Aws::Endpoint::ResolveEndpointOutcome& endpointResolutionOutcome) {
     (void)endpointResolutionOutcome;
@@ -374,6 +389,11 @@ CreateContactOutcome SESV2Client::CreateContact(const CreateContactRequest& requ
     AWS_LOGSTREAM_ERROR("CreateContact", "Required field: ContactListName, is not set");
     return CreateContactOutcome(Aws::Client::AWSError<SESV2Errors>(SESV2Errors::MISSING_PARAMETER, "MISSING_PARAMETER",
                                                                    "Missing required field [ContactListName]", false));
+  }
+  if (request.GetContactListName().empty()) {
+    AWS_LOGSTREAM_ERROR("CreateContact", "Required field: ContactListName, must not be empty");
+    return CreateContactOutcome(Aws::Client::AWSError<SESV2Errors>(SESV2Errors::INVALID_PARAMETER_VALUE, "INVALID_PARAMETER_VALUE",
+                                                                   "Required field [ContactListName] must not be empty", false));
   }
 
   auto uriResolver = [&](Aws::Endpoint::ResolveEndpointOutcome& endpointResolutionOutcome) {
@@ -433,6 +453,30 @@ CreateDeliverabilityTestReportOutcome SESV2Client::CreateDeliverabilityTestRepor
                             : CreateDeliverabilityTestReportOutcome(std::move(result.GetError()));
 }
 
+CreateDnsSetupUrlOutcome SESV2Client::CreateDnsSetupUrl(const CreateDnsSetupUrlRequest& request) const {
+  if (!request.EmailIdentityHasBeenSet()) {
+    AWS_LOGSTREAM_ERROR("CreateDnsSetupUrl", "Required field: EmailIdentity, is not set");
+    return CreateDnsSetupUrlOutcome(Aws::Client::AWSError<SESV2Errors>(SESV2Errors::MISSING_PARAMETER, "MISSING_PARAMETER",
+                                                                       "Missing required field [EmailIdentity]", false));
+  }
+  if (request.GetEmailIdentity().empty()) {
+    AWS_LOGSTREAM_ERROR("CreateDnsSetupUrl", "Required field: EmailIdentity, must not be empty");
+    return CreateDnsSetupUrlOutcome(Aws::Client::AWSError<SESV2Errors>(SESV2Errors::INVALID_PARAMETER_VALUE, "INVALID_PARAMETER_VALUE",
+                                                                       "Required field [EmailIdentity] must not be empty", false));
+  }
+
+  auto uriResolver = [&](Aws::Endpoint::ResolveEndpointOutcome& endpointResolutionOutcome) {
+    (void)endpointResolutionOutcome;
+    endpointResolutionOutcome.GetResult().AddPathSegments("/v2/email/identities/");
+    endpointResolutionOutcome.GetResult().AddPathSegment(request.GetEmailIdentity());
+    endpointResolutionOutcome.GetResult().AddPathSegments("/dns-setup-url");
+  };
+
+  auto result = InvokeServiceOperation(request, uriResolver, Aws::Http::HttpMethod::HTTP_POST);
+  return result.IsSuccess() ? CreateDnsSetupUrlOutcome(result.GetResultWithOwnership())
+                            : CreateDnsSetupUrlOutcome(std::move(result.GetError()));
+}
+
 CreateEmailIdentityOutcome SESV2Client::CreateEmailIdentity(const CreateEmailIdentityRequest& request) const {
   auto uriResolver = [&](Aws::Endpoint::ResolveEndpointOutcome& endpointResolutionOutcome) {
     (void)endpointResolutionOutcome;
@@ -450,10 +494,20 @@ CreateEmailIdentityPolicyOutcome SESV2Client::CreateEmailIdentityPolicy(const Cr
     return CreateEmailIdentityPolicyOutcome(Aws::Client::AWSError<SESV2Errors>(SESV2Errors::MISSING_PARAMETER, "MISSING_PARAMETER",
                                                                                "Missing required field [EmailIdentity]", false));
   }
+  if (request.GetEmailIdentity().empty()) {
+    AWS_LOGSTREAM_ERROR("CreateEmailIdentityPolicy", "Required field: EmailIdentity, must not be empty");
+    return CreateEmailIdentityPolicyOutcome(Aws::Client::AWSError<SESV2Errors>(
+        SESV2Errors::INVALID_PARAMETER_VALUE, "INVALID_PARAMETER_VALUE", "Required field [EmailIdentity] must not be empty", false));
+  }
   if (!request.PolicyNameHasBeenSet()) {
     AWS_LOGSTREAM_ERROR("CreateEmailIdentityPolicy", "Required field: PolicyName, is not set");
     return CreateEmailIdentityPolicyOutcome(Aws::Client::AWSError<SESV2Errors>(SESV2Errors::MISSING_PARAMETER, "MISSING_PARAMETER",
                                                                                "Missing required field [PolicyName]", false));
+  }
+  if (request.GetPolicyName().empty()) {
+    AWS_LOGSTREAM_ERROR("CreateEmailIdentityPolicy", "Required field: PolicyName, must not be empty");
+    return CreateEmailIdentityPolicyOutcome(Aws::Client::AWSError<SESV2Errors>(
+        SESV2Errors::INVALID_PARAMETER_VALUE, "INVALID_PARAMETER_VALUE", "Required field [PolicyName] must not be empty", false));
   }
 
   auto uriResolver = [&](Aws::Endpoint::ResolveEndpointOutcome& endpointResolutionOutcome) {
@@ -541,6 +595,11 @@ DeleteConfigurationSetOutcome SESV2Client::DeleteConfigurationSet(const DeleteCo
     return DeleteConfigurationSetOutcome(Aws::Client::AWSError<SESV2Errors>(SESV2Errors::MISSING_PARAMETER, "MISSING_PARAMETER",
                                                                             "Missing required field [ConfigurationSetName]", false));
   }
+  if (request.GetConfigurationSetName().empty()) {
+    AWS_LOGSTREAM_ERROR("DeleteConfigurationSet", "Required field: ConfigurationSetName, must not be empty");
+    return DeleteConfigurationSetOutcome(Aws::Client::AWSError<SESV2Errors>(
+        SESV2Errors::INVALID_PARAMETER_VALUE, "INVALID_PARAMETER_VALUE", "Required field [ConfigurationSetName] must not be empty", false));
+  }
 
   auto uriResolver = [&](Aws::Endpoint::ResolveEndpointOutcome& endpointResolutionOutcome) {
     (void)endpointResolutionOutcome;
@@ -560,10 +619,20 @@ DeleteConfigurationSetEventDestinationOutcome SESV2Client::DeleteConfigurationSe
     return DeleteConfigurationSetEventDestinationOutcome(Aws::Client::AWSError<SESV2Errors>(
         SESV2Errors::MISSING_PARAMETER, "MISSING_PARAMETER", "Missing required field [ConfigurationSetName]", false));
   }
+  if (request.GetConfigurationSetName().empty()) {
+    AWS_LOGSTREAM_ERROR("DeleteConfigurationSetEventDestination", "Required field: ConfigurationSetName, must not be empty");
+    return DeleteConfigurationSetEventDestinationOutcome(Aws::Client::AWSError<SESV2Errors>(
+        SESV2Errors::INVALID_PARAMETER_VALUE, "INVALID_PARAMETER_VALUE", "Required field [ConfigurationSetName] must not be empty", false));
+  }
   if (!request.EventDestinationNameHasBeenSet()) {
     AWS_LOGSTREAM_ERROR("DeleteConfigurationSetEventDestination", "Required field: EventDestinationName, is not set");
     return DeleteConfigurationSetEventDestinationOutcome(Aws::Client::AWSError<SESV2Errors>(
         SESV2Errors::MISSING_PARAMETER, "MISSING_PARAMETER", "Missing required field [EventDestinationName]", false));
+  }
+  if (request.GetEventDestinationName().empty()) {
+    AWS_LOGSTREAM_ERROR("DeleteConfigurationSetEventDestination", "Required field: EventDestinationName, must not be empty");
+    return DeleteConfigurationSetEventDestinationOutcome(Aws::Client::AWSError<SESV2Errors>(
+        SESV2Errors::INVALID_PARAMETER_VALUE, "INVALID_PARAMETER_VALUE", "Required field [EventDestinationName] must not be empty", false));
   }
 
   auto uriResolver = [&](Aws::Endpoint::ResolveEndpointOutcome& endpointResolutionOutcome) {
@@ -585,10 +654,20 @@ DeleteContactOutcome SESV2Client::DeleteContact(const DeleteContactRequest& requ
     return DeleteContactOutcome(Aws::Client::AWSError<SESV2Errors>(SESV2Errors::MISSING_PARAMETER, "MISSING_PARAMETER",
                                                                    "Missing required field [ContactListName]", false));
   }
+  if (request.GetContactListName().empty()) {
+    AWS_LOGSTREAM_ERROR("DeleteContact", "Required field: ContactListName, must not be empty");
+    return DeleteContactOutcome(Aws::Client::AWSError<SESV2Errors>(SESV2Errors::INVALID_PARAMETER_VALUE, "INVALID_PARAMETER_VALUE",
+                                                                   "Required field [ContactListName] must not be empty", false));
+  }
   if (!request.EmailAddressHasBeenSet()) {
     AWS_LOGSTREAM_ERROR("DeleteContact", "Required field: EmailAddress, is not set");
     return DeleteContactOutcome(Aws::Client::AWSError<SESV2Errors>(SESV2Errors::MISSING_PARAMETER, "MISSING_PARAMETER",
                                                                    "Missing required field [EmailAddress]", false));
+  }
+  if (request.GetEmailAddress().empty()) {
+    AWS_LOGSTREAM_ERROR("DeleteContact", "Required field: EmailAddress, must not be empty");
+    return DeleteContactOutcome(Aws::Client::AWSError<SESV2Errors>(SESV2Errors::INVALID_PARAMETER_VALUE, "INVALID_PARAMETER_VALUE",
+                                                                   "Required field [EmailAddress] must not be empty", false));
   }
 
   auto uriResolver = [&](Aws::Endpoint::ResolveEndpointOutcome& endpointResolutionOutcome) {
@@ -609,6 +688,11 @@ DeleteContactListOutcome SESV2Client::DeleteContactList(const DeleteContactListR
     return DeleteContactListOutcome(Aws::Client::AWSError<SESV2Errors>(SESV2Errors::MISSING_PARAMETER, "MISSING_PARAMETER",
                                                                        "Missing required field [ContactListName]", false));
   }
+  if (request.GetContactListName().empty()) {
+    AWS_LOGSTREAM_ERROR("DeleteContactList", "Required field: ContactListName, must not be empty");
+    return DeleteContactListOutcome(Aws::Client::AWSError<SESV2Errors>(SESV2Errors::INVALID_PARAMETER_VALUE, "INVALID_PARAMETER_VALUE",
+                                                                       "Required field [ContactListName] must not be empty", false));
+  }
 
   auto uriResolver = [&](Aws::Endpoint::ResolveEndpointOutcome& endpointResolutionOutcome) {
     (void)endpointResolutionOutcome;
@@ -628,6 +712,11 @@ DeleteCustomVerificationEmailTemplateOutcome SESV2Client::DeleteCustomVerificati
     return DeleteCustomVerificationEmailTemplateOutcome(Aws::Client::AWSError<SESV2Errors>(
         SESV2Errors::MISSING_PARAMETER, "MISSING_PARAMETER", "Missing required field [TemplateName]", false));
   }
+  if (request.GetTemplateName().empty()) {
+    AWS_LOGSTREAM_ERROR("DeleteCustomVerificationEmailTemplate", "Required field: TemplateName, must not be empty");
+    return DeleteCustomVerificationEmailTemplateOutcome(Aws::Client::AWSError<SESV2Errors>(
+        SESV2Errors::INVALID_PARAMETER_VALUE, "INVALID_PARAMETER_VALUE", "Required field [TemplateName] must not be empty", false));
+  }
 
   auto uriResolver = [&](Aws::Endpoint::ResolveEndpointOutcome& endpointResolutionOutcome) {
     (void)endpointResolutionOutcome;
@@ -645,6 +734,11 @@ DeleteDedicatedIpPoolOutcome SESV2Client::DeleteDedicatedIpPool(const DeleteDedi
     AWS_LOGSTREAM_ERROR("DeleteDedicatedIpPool", "Required field: PoolName, is not set");
     return DeleteDedicatedIpPoolOutcome(Aws::Client::AWSError<SESV2Errors>(SESV2Errors::MISSING_PARAMETER, "MISSING_PARAMETER",
                                                                            "Missing required field [PoolName]", false));
+  }
+  if (request.GetPoolName().empty()) {
+    AWS_LOGSTREAM_ERROR("DeleteDedicatedIpPool", "Required field: PoolName, must not be empty");
+    return DeleteDedicatedIpPoolOutcome(Aws::Client::AWSError<SESV2Errors>(SESV2Errors::INVALID_PARAMETER_VALUE, "INVALID_PARAMETER_VALUE",
+                                                                           "Required field [PoolName] must not be empty", false));
   }
 
   auto uriResolver = [&](Aws::Endpoint::ResolveEndpointOutcome& endpointResolutionOutcome) {
@@ -664,6 +758,11 @@ DeleteEmailIdentityOutcome SESV2Client::DeleteEmailIdentity(const DeleteEmailIde
     return DeleteEmailIdentityOutcome(Aws::Client::AWSError<SESV2Errors>(SESV2Errors::MISSING_PARAMETER, "MISSING_PARAMETER",
                                                                          "Missing required field [EmailIdentity]", false));
   }
+  if (request.GetEmailIdentity().empty()) {
+    AWS_LOGSTREAM_ERROR("DeleteEmailIdentity", "Required field: EmailIdentity, must not be empty");
+    return DeleteEmailIdentityOutcome(Aws::Client::AWSError<SESV2Errors>(SESV2Errors::INVALID_PARAMETER_VALUE, "INVALID_PARAMETER_VALUE",
+                                                                         "Required field [EmailIdentity] must not be empty", false));
+  }
 
   auto uriResolver = [&](Aws::Endpoint::ResolveEndpointOutcome& endpointResolutionOutcome) {
     (void)endpointResolutionOutcome;
@@ -682,10 +781,20 @@ DeleteEmailIdentityPolicyOutcome SESV2Client::DeleteEmailIdentityPolicy(const De
     return DeleteEmailIdentityPolicyOutcome(Aws::Client::AWSError<SESV2Errors>(SESV2Errors::MISSING_PARAMETER, "MISSING_PARAMETER",
                                                                                "Missing required field [EmailIdentity]", false));
   }
+  if (request.GetEmailIdentity().empty()) {
+    AWS_LOGSTREAM_ERROR("DeleteEmailIdentityPolicy", "Required field: EmailIdentity, must not be empty");
+    return DeleteEmailIdentityPolicyOutcome(Aws::Client::AWSError<SESV2Errors>(
+        SESV2Errors::INVALID_PARAMETER_VALUE, "INVALID_PARAMETER_VALUE", "Required field [EmailIdentity] must not be empty", false));
+  }
   if (!request.PolicyNameHasBeenSet()) {
     AWS_LOGSTREAM_ERROR("DeleteEmailIdentityPolicy", "Required field: PolicyName, is not set");
     return DeleteEmailIdentityPolicyOutcome(Aws::Client::AWSError<SESV2Errors>(SESV2Errors::MISSING_PARAMETER, "MISSING_PARAMETER",
                                                                                "Missing required field [PolicyName]", false));
+  }
+  if (request.GetPolicyName().empty()) {
+    AWS_LOGSTREAM_ERROR("DeleteEmailIdentityPolicy", "Required field: PolicyName, must not be empty");
+    return DeleteEmailIdentityPolicyOutcome(Aws::Client::AWSError<SESV2Errors>(
+        SESV2Errors::INVALID_PARAMETER_VALUE, "INVALID_PARAMETER_VALUE", "Required field [PolicyName] must not be empty", false));
   }
 
   auto uriResolver = [&](Aws::Endpoint::ResolveEndpointOutcome& endpointResolutionOutcome) {
@@ -707,6 +816,11 @@ DeleteEmailTemplateOutcome SESV2Client::DeleteEmailTemplate(const DeleteEmailTem
     return DeleteEmailTemplateOutcome(Aws::Client::AWSError<SESV2Errors>(SESV2Errors::MISSING_PARAMETER, "MISSING_PARAMETER",
                                                                          "Missing required field [TemplateName]", false));
   }
+  if (request.GetTemplateName().empty()) {
+    AWS_LOGSTREAM_ERROR("DeleteEmailTemplate", "Required field: TemplateName, must not be empty");
+    return DeleteEmailTemplateOutcome(Aws::Client::AWSError<SESV2Errors>(SESV2Errors::INVALID_PARAMETER_VALUE, "INVALID_PARAMETER_VALUE",
+                                                                         "Required field [TemplateName] must not be empty", false));
+  }
 
   auto uriResolver = [&](Aws::Endpoint::ResolveEndpointOutcome& endpointResolutionOutcome) {
     (void)endpointResolutionOutcome;
@@ -725,6 +839,11 @@ DeleteMultiRegionEndpointOutcome SESV2Client::DeleteMultiRegionEndpoint(const De
     return DeleteMultiRegionEndpointOutcome(Aws::Client::AWSError<SESV2Errors>(SESV2Errors::MISSING_PARAMETER, "MISSING_PARAMETER",
                                                                                "Missing required field [EndpointName]", false));
   }
+  if (request.GetEndpointName().empty()) {
+    AWS_LOGSTREAM_ERROR("DeleteMultiRegionEndpoint", "Required field: EndpointName, must not be empty");
+    return DeleteMultiRegionEndpointOutcome(Aws::Client::AWSError<SESV2Errors>(
+        SESV2Errors::INVALID_PARAMETER_VALUE, "INVALID_PARAMETER_VALUE", "Required field [EndpointName] must not be empty", false));
+  }
 
   auto uriResolver = [&](Aws::Endpoint::ResolveEndpointOutcome& endpointResolutionOutcome) {
     (void)endpointResolutionOutcome;
@@ -742,6 +861,11 @@ DeleteSuppressedDestinationOutcome SESV2Client::DeleteSuppressedDestination(cons
     AWS_LOGSTREAM_ERROR("DeleteSuppressedDestination", "Required field: EmailAddress, is not set");
     return DeleteSuppressedDestinationOutcome(Aws::Client::AWSError<SESV2Errors>(SESV2Errors::MISSING_PARAMETER, "MISSING_PARAMETER",
                                                                                  "Missing required field [EmailAddress]", false));
+  }
+  if (request.GetEmailAddress().empty()) {
+    AWS_LOGSTREAM_ERROR("DeleteSuppressedDestination", "Required field: EmailAddress, must not be empty");
+    return DeleteSuppressedDestinationOutcome(Aws::Client::AWSError<SESV2Errors>(
+        SESV2Errors::INVALID_PARAMETER_VALUE, "INVALID_PARAMETER_VALUE", "Required field [EmailAddress] must not be empty", false));
   }
 
   auto uriResolver = [&](Aws::Endpoint::ResolveEndpointOutcome& endpointResolutionOutcome) {
@@ -822,6 +946,11 @@ GetConfigurationSetOutcome SESV2Client::GetConfigurationSet(const GetConfigurati
     return GetConfigurationSetOutcome(Aws::Client::AWSError<SESV2Errors>(SESV2Errors::MISSING_PARAMETER, "MISSING_PARAMETER",
                                                                          "Missing required field [ConfigurationSetName]", false));
   }
+  if (request.GetConfigurationSetName().empty()) {
+    AWS_LOGSTREAM_ERROR("GetConfigurationSet", "Required field: ConfigurationSetName, must not be empty");
+    return GetConfigurationSetOutcome(Aws::Client::AWSError<SESV2Errors>(SESV2Errors::INVALID_PARAMETER_VALUE, "INVALID_PARAMETER_VALUE",
+                                                                         "Required field [ConfigurationSetName] must not be empty", false));
+  }
 
   auto uriResolver = [&](Aws::Endpoint::ResolveEndpointOutcome& endpointResolutionOutcome) {
     (void)endpointResolutionOutcome;
@@ -840,6 +969,11 @@ GetConfigurationSetEventDestinationsOutcome SESV2Client::GetConfigurationSetEven
     AWS_LOGSTREAM_ERROR("GetConfigurationSetEventDestinations", "Required field: ConfigurationSetName, is not set");
     return GetConfigurationSetEventDestinationsOutcome(Aws::Client::AWSError<SESV2Errors>(
         SESV2Errors::MISSING_PARAMETER, "MISSING_PARAMETER", "Missing required field [ConfigurationSetName]", false));
+  }
+  if (request.GetConfigurationSetName().empty()) {
+    AWS_LOGSTREAM_ERROR("GetConfigurationSetEventDestinations", "Required field: ConfigurationSetName, must not be empty");
+    return GetConfigurationSetEventDestinationsOutcome(Aws::Client::AWSError<SESV2Errors>(
+        SESV2Errors::INVALID_PARAMETER_VALUE, "INVALID_PARAMETER_VALUE", "Required field [ConfigurationSetName] must not be empty", false));
   }
 
   auto uriResolver = [&](Aws::Endpoint::ResolveEndpointOutcome& endpointResolutionOutcome) {
@@ -860,10 +994,20 @@ GetContactOutcome SESV2Client::GetContact(const GetContactRequest& request) cons
     return GetContactOutcome(Aws::Client::AWSError<SESV2Errors>(SESV2Errors::MISSING_PARAMETER, "MISSING_PARAMETER",
                                                                 "Missing required field [ContactListName]", false));
   }
+  if (request.GetContactListName().empty()) {
+    AWS_LOGSTREAM_ERROR("GetContact", "Required field: ContactListName, must not be empty");
+    return GetContactOutcome(Aws::Client::AWSError<SESV2Errors>(SESV2Errors::INVALID_PARAMETER_VALUE, "INVALID_PARAMETER_VALUE",
+                                                                "Required field [ContactListName] must not be empty", false));
+  }
   if (!request.EmailAddressHasBeenSet()) {
     AWS_LOGSTREAM_ERROR("GetContact", "Required field: EmailAddress, is not set");
     return GetContactOutcome(Aws::Client::AWSError<SESV2Errors>(SESV2Errors::MISSING_PARAMETER, "MISSING_PARAMETER",
                                                                 "Missing required field [EmailAddress]", false));
+  }
+  if (request.GetEmailAddress().empty()) {
+    AWS_LOGSTREAM_ERROR("GetContact", "Required field: EmailAddress, must not be empty");
+    return GetContactOutcome(Aws::Client::AWSError<SESV2Errors>(SESV2Errors::INVALID_PARAMETER_VALUE, "INVALID_PARAMETER_VALUE",
+                                                                "Required field [EmailAddress] must not be empty", false));
   }
 
   auto uriResolver = [&](Aws::Endpoint::ResolveEndpointOutcome& endpointResolutionOutcome) {
@@ -884,6 +1028,11 @@ GetContactListOutcome SESV2Client::GetContactList(const GetContactListRequest& r
     return GetContactListOutcome(Aws::Client::AWSError<SESV2Errors>(SESV2Errors::MISSING_PARAMETER, "MISSING_PARAMETER",
                                                                     "Missing required field [ContactListName]", false));
   }
+  if (request.GetContactListName().empty()) {
+    AWS_LOGSTREAM_ERROR("GetContactList", "Required field: ContactListName, must not be empty");
+    return GetContactListOutcome(Aws::Client::AWSError<SESV2Errors>(SESV2Errors::INVALID_PARAMETER_VALUE, "INVALID_PARAMETER_VALUE",
+                                                                    "Required field [ContactListName] must not be empty", false));
+  }
 
   auto uriResolver = [&](Aws::Endpoint::ResolveEndpointOutcome& endpointResolutionOutcome) {
     (void)endpointResolutionOutcome;
@@ -901,6 +1050,11 @@ GetCustomVerificationEmailTemplateOutcome SESV2Client::GetCustomVerificationEmai
     AWS_LOGSTREAM_ERROR("GetCustomVerificationEmailTemplate", "Required field: TemplateName, is not set");
     return GetCustomVerificationEmailTemplateOutcome(Aws::Client::AWSError<SESV2Errors>(SESV2Errors::MISSING_PARAMETER, "MISSING_PARAMETER",
                                                                                         "Missing required field [TemplateName]", false));
+  }
+  if (request.GetTemplateName().empty()) {
+    AWS_LOGSTREAM_ERROR("GetCustomVerificationEmailTemplate", "Required field: TemplateName, must not be empty");
+    return GetCustomVerificationEmailTemplateOutcome(Aws::Client::AWSError<SESV2Errors>(
+        SESV2Errors::INVALID_PARAMETER_VALUE, "INVALID_PARAMETER_VALUE", "Required field [TemplateName] must not be empty", false));
   }
 
   auto uriResolver = [&](Aws::Endpoint::ResolveEndpointOutcome& endpointResolutionOutcome) {
@@ -920,6 +1074,11 @@ GetDedicatedIpOutcome SESV2Client::GetDedicatedIp(const GetDedicatedIpRequest& r
     return GetDedicatedIpOutcome(
         Aws::Client::AWSError<SESV2Errors>(SESV2Errors::MISSING_PARAMETER, "MISSING_PARAMETER", "Missing required field [Ip]", false));
   }
+  if (request.GetIp().empty()) {
+    AWS_LOGSTREAM_ERROR("GetDedicatedIp", "Required field: Ip, must not be empty");
+    return GetDedicatedIpOutcome(Aws::Client::AWSError<SESV2Errors>(SESV2Errors::INVALID_PARAMETER_VALUE, "INVALID_PARAMETER_VALUE",
+                                                                    "Required field [Ip] must not be empty", false));
+  }
 
   auto uriResolver = [&](Aws::Endpoint::ResolveEndpointOutcome& endpointResolutionOutcome) {
     (void)endpointResolutionOutcome;
@@ -936,6 +1095,11 @@ GetDedicatedIpPoolOutcome SESV2Client::GetDedicatedIpPool(const GetDedicatedIpPo
     AWS_LOGSTREAM_ERROR("GetDedicatedIpPool", "Required field: PoolName, is not set");
     return GetDedicatedIpPoolOutcome(Aws::Client::AWSError<SESV2Errors>(SESV2Errors::MISSING_PARAMETER, "MISSING_PARAMETER",
                                                                         "Missing required field [PoolName]", false));
+  }
+  if (request.GetPoolName().empty()) {
+    AWS_LOGSTREAM_ERROR("GetDedicatedIpPool", "Required field: PoolName, must not be empty");
+    return GetDedicatedIpPoolOutcome(Aws::Client::AWSError<SESV2Errors>(SESV2Errors::INVALID_PARAMETER_VALUE, "INVALID_PARAMETER_VALUE",
+                                                                        "Required field [PoolName] must not be empty", false));
   }
 
   auto uriResolver = [&](Aws::Endpoint::ResolveEndpointOutcome& endpointResolutionOutcome) {
@@ -978,6 +1142,11 @@ GetDeliverabilityTestReportOutcome SESV2Client::GetDeliverabilityTestReport(cons
     return GetDeliverabilityTestReportOutcome(Aws::Client::AWSError<SESV2Errors>(SESV2Errors::MISSING_PARAMETER, "MISSING_PARAMETER",
                                                                                  "Missing required field [ReportId]", false));
   }
+  if (request.GetReportId().empty()) {
+    AWS_LOGSTREAM_ERROR("GetDeliverabilityTestReport", "Required field: ReportId, must not be empty");
+    return GetDeliverabilityTestReportOutcome(Aws::Client::AWSError<SESV2Errors>(
+        SESV2Errors::INVALID_PARAMETER_VALUE, "INVALID_PARAMETER_VALUE", "Required field [ReportId] must not be empty", false));
+  }
 
   auto uriResolver = [&](Aws::Endpoint::ResolveEndpointOutcome& endpointResolutionOutcome) {
     (void)endpointResolutionOutcome;
@@ -997,6 +1166,11 @@ GetDomainDeliverabilityCampaignOutcome SESV2Client::GetDomainDeliverabilityCampa
     return GetDomainDeliverabilityCampaignOutcome(Aws::Client::AWSError<SESV2Errors>(SESV2Errors::MISSING_PARAMETER, "MISSING_PARAMETER",
                                                                                      "Missing required field [CampaignId]", false));
   }
+  if (request.GetCampaignId().empty()) {
+    AWS_LOGSTREAM_ERROR("GetDomainDeliverabilityCampaign", "Required field: CampaignId, must not be empty");
+    return GetDomainDeliverabilityCampaignOutcome(Aws::Client::AWSError<SESV2Errors>(
+        SESV2Errors::INVALID_PARAMETER_VALUE, "INVALID_PARAMETER_VALUE", "Required field [CampaignId] must not be empty", false));
+  }
 
   auto uriResolver = [&](Aws::Endpoint::ResolveEndpointOutcome& endpointResolutionOutcome) {
     (void)endpointResolutionOutcome;
@@ -1014,6 +1188,11 @@ GetDomainStatisticsReportOutcome SESV2Client::GetDomainStatisticsReport(const Ge
     AWS_LOGSTREAM_ERROR("GetDomainStatisticsReport", "Required field: Domain, is not set");
     return GetDomainStatisticsReportOutcome(
         Aws::Client::AWSError<SESV2Errors>(SESV2Errors::MISSING_PARAMETER, "MISSING_PARAMETER", "Missing required field [Domain]", false));
+  }
+  if (request.GetDomain().empty()) {
+    AWS_LOGSTREAM_ERROR("GetDomainStatisticsReport", "Required field: Domain, must not be empty");
+    return GetDomainStatisticsReportOutcome(Aws::Client::AWSError<SESV2Errors>(
+        SESV2Errors::INVALID_PARAMETER_VALUE, "INVALID_PARAMETER_VALUE", "Required field [Domain] must not be empty", false));
   }
   if (!request.StartDateHasBeenSet()) {
     AWS_LOGSTREAM_ERROR("GetDomainStatisticsReport", "Required field: StartDate, is not set");
@@ -1054,6 +1233,11 @@ GetEmailIdentityOutcome SESV2Client::GetEmailIdentity(const GetEmailIdentityRequ
     return GetEmailIdentityOutcome(Aws::Client::AWSError<SESV2Errors>(SESV2Errors::MISSING_PARAMETER, "MISSING_PARAMETER",
                                                                       "Missing required field [EmailIdentity]", false));
   }
+  if (request.GetEmailIdentity().empty()) {
+    AWS_LOGSTREAM_ERROR("GetEmailIdentity", "Required field: EmailIdentity, must not be empty");
+    return GetEmailIdentityOutcome(Aws::Client::AWSError<SESV2Errors>(SESV2Errors::INVALID_PARAMETER_VALUE, "INVALID_PARAMETER_VALUE",
+                                                                      "Required field [EmailIdentity] must not be empty", false));
+  }
 
   auto uriResolver = [&](Aws::Endpoint::ResolveEndpointOutcome& endpointResolutionOutcome) {
     (void)endpointResolutionOutcome;
@@ -1071,6 +1255,11 @@ GetEmailIdentityPoliciesOutcome SESV2Client::GetEmailIdentityPolicies(const GetE
     AWS_LOGSTREAM_ERROR("GetEmailIdentityPolicies", "Required field: EmailIdentity, is not set");
     return GetEmailIdentityPoliciesOutcome(Aws::Client::AWSError<SESV2Errors>(SESV2Errors::MISSING_PARAMETER, "MISSING_PARAMETER",
                                                                               "Missing required field [EmailIdentity]", false));
+  }
+  if (request.GetEmailIdentity().empty()) {
+    AWS_LOGSTREAM_ERROR("GetEmailIdentityPolicies", "Required field: EmailIdentity, must not be empty");
+    return GetEmailIdentityPoliciesOutcome(Aws::Client::AWSError<SESV2Errors>(
+        SESV2Errors::INVALID_PARAMETER_VALUE, "INVALID_PARAMETER_VALUE", "Required field [EmailIdentity] must not be empty", false));
   }
 
   auto uriResolver = [&](Aws::Endpoint::ResolveEndpointOutcome& endpointResolutionOutcome) {
@@ -1091,6 +1280,11 @@ GetEmailTemplateOutcome SESV2Client::GetEmailTemplate(const GetEmailTemplateRequ
     return GetEmailTemplateOutcome(Aws::Client::AWSError<SESV2Errors>(SESV2Errors::MISSING_PARAMETER, "MISSING_PARAMETER",
                                                                       "Missing required field [TemplateName]", false));
   }
+  if (request.GetTemplateName().empty()) {
+    AWS_LOGSTREAM_ERROR("GetEmailTemplate", "Required field: TemplateName, must not be empty");
+    return GetEmailTemplateOutcome(Aws::Client::AWSError<SESV2Errors>(SESV2Errors::INVALID_PARAMETER_VALUE, "INVALID_PARAMETER_VALUE",
+                                                                      "Required field [TemplateName] must not be empty", false));
+  }
 
   auto uriResolver = [&](Aws::Endpoint::ResolveEndpointOutcome& endpointResolutionOutcome) {
     (void)endpointResolutionOutcome;
@@ -1109,6 +1303,11 @@ GetExportJobOutcome SESV2Client::GetExportJob(const GetExportJobRequest& request
     return GetExportJobOutcome(
         Aws::Client::AWSError<SESV2Errors>(SESV2Errors::MISSING_PARAMETER, "MISSING_PARAMETER", "Missing required field [JobId]", false));
   }
+  if (request.GetJobId().empty()) {
+    AWS_LOGSTREAM_ERROR("GetExportJob", "Required field: JobId, must not be empty");
+    return GetExportJobOutcome(Aws::Client::AWSError<SESV2Errors>(SESV2Errors::INVALID_PARAMETER_VALUE, "INVALID_PARAMETER_VALUE",
+                                                                  "Required field [JobId] must not be empty", false));
+  }
 
   auto uriResolver = [&](Aws::Endpoint::ResolveEndpointOutcome& endpointResolutionOutcome) {
     (void)endpointResolutionOutcome;
@@ -1120,11 +1319,26 @@ GetExportJobOutcome SESV2Client::GetExportJob(const GetExportJobRequest& request
   return result.IsSuccess() ? GetExportJobOutcome(result.GetResultWithOwnership()) : GetExportJobOutcome(std::move(result.GetError()));
 }
 
+GetHealthOutcome SESV2Client::GetHealth(const GetHealthRequest& request) const {
+  auto uriResolver = [&](Aws::Endpoint::ResolveEndpointOutcome& endpointResolutionOutcome) {
+    (void)endpointResolutionOutcome;
+    endpointResolutionOutcome.GetResult().AddPathSegments("/v2/email/vdm/health");
+  };
+
+  auto result = InvokeServiceOperation(request, uriResolver, Aws::Http::HttpMethod::HTTP_GET);
+  return result.IsSuccess() ? GetHealthOutcome(result.GetResultWithOwnership()) : GetHealthOutcome(std::move(result.GetError()));
+}
+
 GetImportJobOutcome SESV2Client::GetImportJob(const GetImportJobRequest& request) const {
   if (!request.JobIdHasBeenSet()) {
     AWS_LOGSTREAM_ERROR("GetImportJob", "Required field: JobId, is not set");
     return GetImportJobOutcome(
         Aws::Client::AWSError<SESV2Errors>(SESV2Errors::MISSING_PARAMETER, "MISSING_PARAMETER", "Missing required field [JobId]", false));
+  }
+  if (request.GetJobId().empty()) {
+    AWS_LOGSTREAM_ERROR("GetImportJob", "Required field: JobId, must not be empty");
+    return GetImportJobOutcome(Aws::Client::AWSError<SESV2Errors>(SESV2Errors::INVALID_PARAMETER_VALUE, "INVALID_PARAMETER_VALUE",
+                                                                  "Required field [JobId] must not be empty", false));
   }
 
   auto uriResolver = [&](Aws::Endpoint::ResolveEndpointOutcome& endpointResolutionOutcome) {
@@ -1142,6 +1356,11 @@ GetMessageInsightsOutcome SESV2Client::GetMessageInsights(const GetMessageInsigh
     AWS_LOGSTREAM_ERROR("GetMessageInsights", "Required field: MessageId, is not set");
     return GetMessageInsightsOutcome(Aws::Client::AWSError<SESV2Errors>(SESV2Errors::MISSING_PARAMETER, "MISSING_PARAMETER",
                                                                         "Missing required field [MessageId]", false));
+  }
+  if (request.GetMessageId().empty()) {
+    AWS_LOGSTREAM_ERROR("GetMessageInsights", "Required field: MessageId, must not be empty");
+    return GetMessageInsightsOutcome(Aws::Client::AWSError<SESV2Errors>(SESV2Errors::INVALID_PARAMETER_VALUE, "INVALID_PARAMETER_VALUE",
+                                                                        "Required field [MessageId] must not be empty", false));
   }
 
   auto uriResolver = [&](Aws::Endpoint::ResolveEndpointOutcome& endpointResolutionOutcome) {
@@ -1161,6 +1380,11 @@ GetMultiRegionEndpointOutcome SESV2Client::GetMultiRegionEndpoint(const GetMulti
     return GetMultiRegionEndpointOutcome(Aws::Client::AWSError<SESV2Errors>(SESV2Errors::MISSING_PARAMETER, "MISSING_PARAMETER",
                                                                             "Missing required field [EndpointName]", false));
   }
+  if (request.GetEndpointName().empty()) {
+    AWS_LOGSTREAM_ERROR("GetMultiRegionEndpoint", "Required field: EndpointName, must not be empty");
+    return GetMultiRegionEndpointOutcome(Aws::Client::AWSError<SESV2Errors>(SESV2Errors::INVALID_PARAMETER_VALUE, "INVALID_PARAMETER_VALUE",
+                                                                            "Required field [EndpointName] must not be empty", false));
+  }
 
   auto uriResolver = [&](Aws::Endpoint::ResolveEndpointOutcome& endpointResolutionOutcome) {
     (void)endpointResolutionOutcome;
@@ -1173,11 +1397,40 @@ GetMultiRegionEndpointOutcome SESV2Client::GetMultiRegionEndpoint(const GetMulti
                             : GetMultiRegionEndpointOutcome(std::move(result.GetError()));
 }
 
+GetRecommendationOutcome SESV2Client::GetRecommendation(const GetRecommendationRequest& request) const {
+  if (!request.RecommendationIdHasBeenSet()) {
+    AWS_LOGSTREAM_ERROR("GetRecommendation", "Required field: RecommendationId, is not set");
+    return GetRecommendationOutcome(Aws::Client::AWSError<SESV2Errors>(SESV2Errors::MISSING_PARAMETER, "MISSING_PARAMETER",
+                                                                       "Missing required field [RecommendationId]", false));
+  }
+  if (request.GetRecommendationId().empty()) {
+    AWS_LOGSTREAM_ERROR("GetRecommendation", "Required field: RecommendationId, must not be empty");
+    return GetRecommendationOutcome(Aws::Client::AWSError<SESV2Errors>(SESV2Errors::INVALID_PARAMETER_VALUE, "INVALID_PARAMETER_VALUE",
+                                                                       "Required field [RecommendationId] must not be empty", false));
+  }
+
+  auto uriResolver = [&](Aws::Endpoint::ResolveEndpointOutcome& endpointResolutionOutcome) {
+    (void)endpointResolutionOutcome;
+    endpointResolutionOutcome.GetResult().AddPathSegments("/v2/email/vdm/recommendations/");
+    endpointResolutionOutcome.GetResult().AddPathSegment(request.GetRecommendationId());
+  };
+
+  auto result = InvokeServiceOperation(request, uriResolver, Aws::Http::HttpMethod::HTTP_GET);
+  return result.IsSuccess() ? GetRecommendationOutcome(result.GetResultWithOwnership())
+                            : GetRecommendationOutcome(std::move(result.GetError()));
+}
+
 GetReputationEntityOutcome SESV2Client::GetReputationEntity(const GetReputationEntityRequest& request) const {
   if (!request.ReputationEntityReferenceHasBeenSet()) {
     AWS_LOGSTREAM_ERROR("GetReputationEntity", "Required field: ReputationEntityReference, is not set");
     return GetReputationEntityOutcome(Aws::Client::AWSError<SESV2Errors>(SESV2Errors::MISSING_PARAMETER, "MISSING_PARAMETER",
                                                                          "Missing required field [ReputationEntityReference]", false));
+  }
+  if (request.GetReputationEntityReference().empty()) {
+    AWS_LOGSTREAM_ERROR("GetReputationEntity", "Required field: ReputationEntityReference, must not be empty");
+    return GetReputationEntityOutcome(Aws::Client::AWSError<SESV2Errors>(SESV2Errors::INVALID_PARAMETER_VALUE, "INVALID_PARAMETER_VALUE",
+                                                                         "Required field [ReputationEntityReference] must not be empty",
+                                                                         false));
   }
   if (!request.ReputationEntityTypeHasBeenSet()) {
     AWS_LOGSTREAM_ERROR("GetReputationEntity", "Required field: ReputationEntityType, is not set");
@@ -1203,6 +1456,11 @@ GetSuppressedDestinationOutcome SESV2Client::GetSuppressedDestination(const GetS
     AWS_LOGSTREAM_ERROR("GetSuppressedDestination", "Required field: EmailAddress, is not set");
     return GetSuppressedDestinationOutcome(Aws::Client::AWSError<SESV2Errors>(SESV2Errors::MISSING_PARAMETER, "MISSING_PARAMETER",
                                                                               "Missing required field [EmailAddress]", false));
+  }
+  if (request.GetEmailAddress().empty()) {
+    AWS_LOGSTREAM_ERROR("GetSuppressedDestination", "Required field: EmailAddress, must not be empty");
+    return GetSuppressedDestinationOutcome(Aws::Client::AWSError<SESV2Errors>(
+        SESV2Errors::INVALID_PARAMETER_VALUE, "INVALID_PARAMETER_VALUE", "Required field [EmailAddress] must not be empty", false));
   }
 
   auto uriResolver = [&](Aws::Endpoint::ResolveEndpointOutcome& endpointResolutionOutcome) {
@@ -1253,6 +1511,11 @@ ListContactsOutcome SESV2Client::ListContacts(const ListContactsRequest& request
     AWS_LOGSTREAM_ERROR("ListContacts", "Required field: ContactListName, is not set");
     return ListContactsOutcome(Aws::Client::AWSError<SESV2Errors>(SESV2Errors::MISSING_PARAMETER, "MISSING_PARAMETER",
                                                                   "Missing required field [ContactListName]", false));
+  }
+  if (request.GetContactListName().empty()) {
+    AWS_LOGSTREAM_ERROR("ListContacts", "Required field: ContactListName, must not be empty");
+    return ListContactsOutcome(Aws::Client::AWSError<SESV2Errors>(SESV2Errors::INVALID_PARAMETER_VALUE, "INVALID_PARAMETER_VALUE",
+                                                                  "Required field [ContactListName] must not be empty", false));
   }
 
   auto uriResolver = [&](Aws::Endpoint::ResolveEndpointOutcome& endpointResolutionOutcome) {
@@ -1316,6 +1579,11 @@ ListDomainDeliverabilityCampaignsOutcome SESV2Client::ListDomainDeliverabilityCa
     AWS_LOGSTREAM_ERROR("ListDomainDeliverabilityCampaigns", "Required field: SubscribedDomain, is not set");
     return ListDomainDeliverabilityCampaignsOutcome(Aws::Client::AWSError<SESV2Errors>(SESV2Errors::MISSING_PARAMETER, "MISSING_PARAMETER",
                                                                                        "Missing required field [SubscribedDomain]", false));
+  }
+  if (request.GetSubscribedDomain().empty()) {
+    AWS_LOGSTREAM_ERROR("ListDomainDeliverabilityCampaigns", "Required field: SubscribedDomain, must not be empty");
+    return ListDomainDeliverabilityCampaignsOutcome(Aws::Client::AWSError<SESV2Errors>(
+        SESV2Errors::INVALID_PARAMETER_VALUE, "INVALID_PARAMETER_VALUE", "Required field [SubscribedDomain] must not be empty", false));
   }
 
   auto uriResolver = [&](Aws::Endpoint::ResolveEndpointOutcome& endpointResolutionOutcome) {
@@ -1392,6 +1660,30 @@ ListMultiRegionEndpointsOutcome SESV2Client::ListMultiRegionEndpoints(const List
   auto result = InvokeServiceOperation(request, uriResolver, Aws::Http::HttpMethod::HTTP_GET);
   return result.IsSuccess() ? ListMultiRegionEndpointsOutcome(result.GetResultWithOwnership())
                             : ListMultiRegionEndpointsOutcome(std::move(result.GetError()));
+}
+
+ListRecommendationEventsOutcome SESV2Client::ListRecommendationEvents(const ListRecommendationEventsRequest& request) const {
+  if (!request.RecommendationIdHasBeenSet()) {
+    AWS_LOGSTREAM_ERROR("ListRecommendationEvents", "Required field: RecommendationId, is not set");
+    return ListRecommendationEventsOutcome(Aws::Client::AWSError<SESV2Errors>(SESV2Errors::MISSING_PARAMETER, "MISSING_PARAMETER",
+                                                                              "Missing required field [RecommendationId]", false));
+  }
+  if (request.GetRecommendationId().empty()) {
+    AWS_LOGSTREAM_ERROR("ListRecommendationEvents", "Required field: RecommendationId, must not be empty");
+    return ListRecommendationEventsOutcome(Aws::Client::AWSError<SESV2Errors>(
+        SESV2Errors::INVALID_PARAMETER_VALUE, "INVALID_PARAMETER_VALUE", "Required field [RecommendationId] must not be empty", false));
+  }
+
+  auto uriResolver = [&](Aws::Endpoint::ResolveEndpointOutcome& endpointResolutionOutcome) {
+    (void)endpointResolutionOutcome;
+    endpointResolutionOutcome.GetResult().AddPathSegments("/v2/email/vdm/recommendations/");
+    endpointResolutionOutcome.GetResult().AddPathSegment(request.GetRecommendationId());
+    endpointResolutionOutcome.GetResult().AddPathSegments("/events/list");
+  };
+
+  auto result = InvokeServiceOperation(request, uriResolver, Aws::Http::HttpMethod::HTTP_POST);
+  return result.IsSuccess() ? ListRecommendationEventsOutcome(result.GetResultWithOwnership())
+                            : ListRecommendationEventsOutcome(std::move(result.GetError()));
 }
 
 ListRecommendationsOutcome SESV2Client::ListRecommendations(const ListRecommendationsRequest& request) const {
@@ -1562,6 +1854,11 @@ PutConfigurationSetArchivingOptionsOutcome SESV2Client::PutConfigurationSetArchi
     return PutConfigurationSetArchivingOptionsOutcome(Aws::Client::AWSError<SESV2Errors>(
         SESV2Errors::MISSING_PARAMETER, "MISSING_PARAMETER", "Missing required field [ConfigurationSetName]", false));
   }
+  if (request.GetConfigurationSetName().empty()) {
+    AWS_LOGSTREAM_ERROR("PutConfigurationSetArchivingOptions", "Required field: ConfigurationSetName, must not be empty");
+    return PutConfigurationSetArchivingOptionsOutcome(Aws::Client::AWSError<SESV2Errors>(
+        SESV2Errors::INVALID_PARAMETER_VALUE, "INVALID_PARAMETER_VALUE", "Required field [ConfigurationSetName] must not be empty", false));
+  }
 
   auto uriResolver = [&](Aws::Endpoint::ResolveEndpointOutcome& endpointResolutionOutcome) {
     (void)endpointResolutionOutcome;
@@ -1581,6 +1878,11 @@ PutConfigurationSetDeliveryOptionsOutcome SESV2Client::PutConfigurationSetDelive
     AWS_LOGSTREAM_ERROR("PutConfigurationSetDeliveryOptions", "Required field: ConfigurationSetName, is not set");
     return PutConfigurationSetDeliveryOptionsOutcome(Aws::Client::AWSError<SESV2Errors>(
         SESV2Errors::MISSING_PARAMETER, "MISSING_PARAMETER", "Missing required field [ConfigurationSetName]", false));
+  }
+  if (request.GetConfigurationSetName().empty()) {
+    AWS_LOGSTREAM_ERROR("PutConfigurationSetDeliveryOptions", "Required field: ConfigurationSetName, must not be empty");
+    return PutConfigurationSetDeliveryOptionsOutcome(Aws::Client::AWSError<SESV2Errors>(
+        SESV2Errors::INVALID_PARAMETER_VALUE, "INVALID_PARAMETER_VALUE", "Required field [ConfigurationSetName] must not be empty", false));
   }
 
   auto uriResolver = [&](Aws::Endpoint::ResolveEndpointOutcome& endpointResolutionOutcome) {
@@ -1602,6 +1904,11 @@ PutConfigurationSetReputationOptionsOutcome SESV2Client::PutConfigurationSetRepu
     return PutConfigurationSetReputationOptionsOutcome(Aws::Client::AWSError<SESV2Errors>(
         SESV2Errors::MISSING_PARAMETER, "MISSING_PARAMETER", "Missing required field [ConfigurationSetName]", false));
   }
+  if (request.GetConfigurationSetName().empty()) {
+    AWS_LOGSTREAM_ERROR("PutConfigurationSetReputationOptions", "Required field: ConfigurationSetName, must not be empty");
+    return PutConfigurationSetReputationOptionsOutcome(Aws::Client::AWSError<SESV2Errors>(
+        SESV2Errors::INVALID_PARAMETER_VALUE, "INVALID_PARAMETER_VALUE", "Required field [ConfigurationSetName] must not be empty", false));
+  }
 
   auto uriResolver = [&](Aws::Endpoint::ResolveEndpointOutcome& endpointResolutionOutcome) {
     (void)endpointResolutionOutcome;
@@ -1621,6 +1928,11 @@ PutConfigurationSetSendingOptionsOutcome SESV2Client::PutConfigurationSetSending
     AWS_LOGSTREAM_ERROR("PutConfigurationSetSendingOptions", "Required field: ConfigurationSetName, is not set");
     return PutConfigurationSetSendingOptionsOutcome(Aws::Client::AWSError<SESV2Errors>(
         SESV2Errors::MISSING_PARAMETER, "MISSING_PARAMETER", "Missing required field [ConfigurationSetName]", false));
+  }
+  if (request.GetConfigurationSetName().empty()) {
+    AWS_LOGSTREAM_ERROR("PutConfigurationSetSendingOptions", "Required field: ConfigurationSetName, must not be empty");
+    return PutConfigurationSetSendingOptionsOutcome(Aws::Client::AWSError<SESV2Errors>(
+        SESV2Errors::INVALID_PARAMETER_VALUE, "INVALID_PARAMETER_VALUE", "Required field [ConfigurationSetName] must not be empty", false));
   }
 
   auto uriResolver = [&](Aws::Endpoint::ResolveEndpointOutcome& endpointResolutionOutcome) {
@@ -1642,6 +1954,11 @@ PutConfigurationSetSuppressionOptionsOutcome SESV2Client::PutConfigurationSetSup
     return PutConfigurationSetSuppressionOptionsOutcome(Aws::Client::AWSError<SESV2Errors>(
         SESV2Errors::MISSING_PARAMETER, "MISSING_PARAMETER", "Missing required field [ConfigurationSetName]", false));
   }
+  if (request.GetConfigurationSetName().empty()) {
+    AWS_LOGSTREAM_ERROR("PutConfigurationSetSuppressionOptions", "Required field: ConfigurationSetName, must not be empty");
+    return PutConfigurationSetSuppressionOptionsOutcome(Aws::Client::AWSError<SESV2Errors>(
+        SESV2Errors::INVALID_PARAMETER_VALUE, "INVALID_PARAMETER_VALUE", "Required field [ConfigurationSetName] must not be empty", false));
+  }
 
   auto uriResolver = [&](Aws::Endpoint::ResolveEndpointOutcome& endpointResolutionOutcome) {
     (void)endpointResolutionOutcome;
@@ -1662,6 +1979,11 @@ PutConfigurationSetTrackingOptionsOutcome SESV2Client::PutConfigurationSetTracki
     return PutConfigurationSetTrackingOptionsOutcome(Aws::Client::AWSError<SESV2Errors>(
         SESV2Errors::MISSING_PARAMETER, "MISSING_PARAMETER", "Missing required field [ConfigurationSetName]", false));
   }
+  if (request.GetConfigurationSetName().empty()) {
+    AWS_LOGSTREAM_ERROR("PutConfigurationSetTrackingOptions", "Required field: ConfigurationSetName, must not be empty");
+    return PutConfigurationSetTrackingOptionsOutcome(Aws::Client::AWSError<SESV2Errors>(
+        SESV2Errors::INVALID_PARAMETER_VALUE, "INVALID_PARAMETER_VALUE", "Required field [ConfigurationSetName] must not be empty", false));
+  }
 
   auto uriResolver = [&](Aws::Endpoint::ResolveEndpointOutcome& endpointResolutionOutcome) {
     (void)endpointResolutionOutcome;
@@ -1681,6 +2003,11 @@ PutConfigurationSetVdmOptionsOutcome SESV2Client::PutConfigurationSetVdmOptions(
     return PutConfigurationSetVdmOptionsOutcome(Aws::Client::AWSError<SESV2Errors>(SESV2Errors::MISSING_PARAMETER, "MISSING_PARAMETER",
                                                                                    "Missing required field [ConfigurationSetName]", false));
   }
+  if (request.GetConfigurationSetName().empty()) {
+    AWS_LOGSTREAM_ERROR("PutConfigurationSetVdmOptions", "Required field: ConfigurationSetName, must not be empty");
+    return PutConfigurationSetVdmOptionsOutcome(Aws::Client::AWSError<SESV2Errors>(
+        SESV2Errors::INVALID_PARAMETER_VALUE, "INVALID_PARAMETER_VALUE", "Required field [ConfigurationSetName] must not be empty", false));
+  }
 
   auto uriResolver = [&](Aws::Endpoint::ResolveEndpointOutcome& endpointResolutionOutcome) {
     (void)endpointResolutionOutcome;
@@ -1699,6 +2026,11 @@ PutDedicatedIpInPoolOutcome SESV2Client::PutDedicatedIpInPool(const PutDedicated
     AWS_LOGSTREAM_ERROR("PutDedicatedIpInPool", "Required field: Ip, is not set");
     return PutDedicatedIpInPoolOutcome(
         Aws::Client::AWSError<SESV2Errors>(SESV2Errors::MISSING_PARAMETER, "MISSING_PARAMETER", "Missing required field [Ip]", false));
+  }
+  if (request.GetIp().empty()) {
+    AWS_LOGSTREAM_ERROR("PutDedicatedIpInPool", "Required field: Ip, must not be empty");
+    return PutDedicatedIpInPoolOutcome(Aws::Client::AWSError<SESV2Errors>(SESV2Errors::INVALID_PARAMETER_VALUE, "INVALID_PARAMETER_VALUE",
+                                                                          "Required field [Ip] must not be empty", false));
   }
 
   auto uriResolver = [&](Aws::Endpoint::ResolveEndpointOutcome& endpointResolutionOutcome) {
@@ -1720,6 +2052,11 @@ PutDedicatedIpPoolScalingAttributesOutcome SESV2Client::PutDedicatedIpPoolScalin
     return PutDedicatedIpPoolScalingAttributesOutcome(Aws::Client::AWSError<SESV2Errors>(
         SESV2Errors::MISSING_PARAMETER, "MISSING_PARAMETER", "Missing required field [PoolName]", false));
   }
+  if (request.GetPoolName().empty()) {
+    AWS_LOGSTREAM_ERROR("PutDedicatedIpPoolScalingAttributes", "Required field: PoolName, must not be empty");
+    return PutDedicatedIpPoolScalingAttributesOutcome(Aws::Client::AWSError<SESV2Errors>(
+        SESV2Errors::INVALID_PARAMETER_VALUE, "INVALID_PARAMETER_VALUE", "Required field [PoolName] must not be empty", false));
+  }
 
   auto uriResolver = [&](Aws::Endpoint::ResolveEndpointOutcome& endpointResolutionOutcome) {
     (void)endpointResolutionOutcome;
@@ -1739,6 +2076,11 @@ PutDedicatedIpWarmupAttributesOutcome SESV2Client::PutDedicatedIpWarmupAttribute
     AWS_LOGSTREAM_ERROR("PutDedicatedIpWarmupAttributes", "Required field: Ip, is not set");
     return PutDedicatedIpWarmupAttributesOutcome(
         Aws::Client::AWSError<SESV2Errors>(SESV2Errors::MISSING_PARAMETER, "MISSING_PARAMETER", "Missing required field [Ip]", false));
+  }
+  if (request.GetIp().empty()) {
+    AWS_LOGSTREAM_ERROR("PutDedicatedIpWarmupAttributes", "Required field: Ip, must not be empty");
+    return PutDedicatedIpWarmupAttributesOutcome(Aws::Client::AWSError<SESV2Errors>(
+        SESV2Errors::INVALID_PARAMETER_VALUE, "INVALID_PARAMETER_VALUE", "Required field [Ip] must not be empty", false));
   }
 
   auto uriResolver = [&](Aws::Endpoint::ResolveEndpointOutcome& endpointResolutionOutcome) {
@@ -1772,6 +2114,11 @@ PutEmailIdentityConfigurationSetAttributesOutcome SESV2Client::PutEmailIdentityC
     return PutEmailIdentityConfigurationSetAttributesOutcome(Aws::Client::AWSError<SESV2Errors>(
         SESV2Errors::MISSING_PARAMETER, "MISSING_PARAMETER", "Missing required field [EmailIdentity]", false));
   }
+  if (request.GetEmailIdentity().empty()) {
+    AWS_LOGSTREAM_ERROR("PutEmailIdentityConfigurationSetAttributes", "Required field: EmailIdentity, must not be empty");
+    return PutEmailIdentityConfigurationSetAttributesOutcome(Aws::Client::AWSError<SESV2Errors>(
+        SESV2Errors::INVALID_PARAMETER_VALUE, "INVALID_PARAMETER_VALUE", "Required field [EmailIdentity] must not be empty", false));
+  }
 
   auto uriResolver = [&](Aws::Endpoint::ResolveEndpointOutcome& endpointResolutionOutcome) {
     (void)endpointResolutionOutcome;
@@ -1791,6 +2138,11 @@ PutEmailIdentityDkimAttributesOutcome SESV2Client::PutEmailIdentityDkimAttribute
     AWS_LOGSTREAM_ERROR("PutEmailIdentityDkimAttributes", "Required field: EmailIdentity, is not set");
     return PutEmailIdentityDkimAttributesOutcome(Aws::Client::AWSError<SESV2Errors>(SESV2Errors::MISSING_PARAMETER, "MISSING_PARAMETER",
                                                                                     "Missing required field [EmailIdentity]", false));
+  }
+  if (request.GetEmailIdentity().empty()) {
+    AWS_LOGSTREAM_ERROR("PutEmailIdentityDkimAttributes", "Required field: EmailIdentity, must not be empty");
+    return PutEmailIdentityDkimAttributesOutcome(Aws::Client::AWSError<SESV2Errors>(
+        SESV2Errors::INVALID_PARAMETER_VALUE, "INVALID_PARAMETER_VALUE", "Required field [EmailIdentity] must not be empty", false));
   }
 
   auto uriResolver = [&](Aws::Endpoint::ResolveEndpointOutcome& endpointResolutionOutcome) {
@@ -1812,6 +2164,11 @@ PutEmailIdentityDkimSigningAttributesOutcome SESV2Client::PutEmailIdentityDkimSi
     return PutEmailIdentityDkimSigningAttributesOutcome(Aws::Client::AWSError<SESV2Errors>(
         SESV2Errors::MISSING_PARAMETER, "MISSING_PARAMETER", "Missing required field [EmailIdentity]", false));
   }
+  if (request.GetEmailIdentity().empty()) {
+    AWS_LOGSTREAM_ERROR("PutEmailIdentityDkimSigningAttributes", "Required field: EmailIdentity, must not be empty");
+    return PutEmailIdentityDkimSigningAttributesOutcome(Aws::Client::AWSError<SESV2Errors>(
+        SESV2Errors::INVALID_PARAMETER_VALUE, "INVALID_PARAMETER_VALUE", "Required field [EmailIdentity] must not be empty", false));
+  }
 
   auto uriResolver = [&](Aws::Endpoint::ResolveEndpointOutcome& endpointResolutionOutcome) {
     (void)endpointResolutionOutcome;
@@ -1832,6 +2189,11 @@ PutEmailIdentityFeedbackAttributesOutcome SESV2Client::PutEmailIdentityFeedbackA
     return PutEmailIdentityFeedbackAttributesOutcome(Aws::Client::AWSError<SESV2Errors>(SESV2Errors::MISSING_PARAMETER, "MISSING_PARAMETER",
                                                                                         "Missing required field [EmailIdentity]", false));
   }
+  if (request.GetEmailIdentity().empty()) {
+    AWS_LOGSTREAM_ERROR("PutEmailIdentityFeedbackAttributes", "Required field: EmailIdentity, must not be empty");
+    return PutEmailIdentityFeedbackAttributesOutcome(Aws::Client::AWSError<SESV2Errors>(
+        SESV2Errors::INVALID_PARAMETER_VALUE, "INVALID_PARAMETER_VALUE", "Required field [EmailIdentity] must not be empty", false));
+  }
 
   auto uriResolver = [&](Aws::Endpoint::ResolveEndpointOutcome& endpointResolutionOutcome) {
     (void)endpointResolutionOutcome;
@@ -1851,6 +2213,11 @@ PutEmailIdentityMailFromAttributesOutcome SESV2Client::PutEmailIdentityMailFromA
     AWS_LOGSTREAM_ERROR("PutEmailIdentityMailFromAttributes", "Required field: EmailIdentity, is not set");
     return PutEmailIdentityMailFromAttributesOutcome(Aws::Client::AWSError<SESV2Errors>(SESV2Errors::MISSING_PARAMETER, "MISSING_PARAMETER",
                                                                                         "Missing required field [EmailIdentity]", false));
+  }
+  if (request.GetEmailIdentity().empty()) {
+    AWS_LOGSTREAM_ERROR("PutEmailIdentityMailFromAttributes", "Required field: EmailIdentity, must not be empty");
+    return PutEmailIdentityMailFromAttributesOutcome(Aws::Client::AWSError<SESV2Errors>(
+        SESV2Errors::INVALID_PARAMETER_VALUE, "INVALID_PARAMETER_VALUE", "Required field [EmailIdentity] must not be empty", false));
   }
 
   auto uriResolver = [&](Aws::Endpoint::ResolveEndpointOutcome& endpointResolutionOutcome) {
@@ -1935,6 +2302,11 @@ TestRenderEmailTemplateOutcome SESV2Client::TestRenderEmailTemplate(const TestRe
     return TestRenderEmailTemplateOutcome(Aws::Client::AWSError<SESV2Errors>(SESV2Errors::MISSING_PARAMETER, "MISSING_PARAMETER",
                                                                              "Missing required field [TemplateName]", false));
   }
+  if (request.GetTemplateName().empty()) {
+    AWS_LOGSTREAM_ERROR("TestRenderEmailTemplate", "Required field: TemplateName, must not be empty");
+    return TestRenderEmailTemplateOutcome(Aws::Client::AWSError<SESV2Errors>(
+        SESV2Errors::INVALID_PARAMETER_VALUE, "INVALID_PARAMETER_VALUE", "Required field [TemplateName] must not be empty", false));
+  }
 
   auto uriResolver = [&](Aws::Endpoint::ResolveEndpointOutcome& endpointResolutionOutcome) {
     (void)endpointResolutionOutcome;
@@ -1987,10 +2359,20 @@ UpdateConfigurationSetEventDestinationOutcome SESV2Client::UpdateConfigurationSe
     return UpdateConfigurationSetEventDestinationOutcome(Aws::Client::AWSError<SESV2Errors>(
         SESV2Errors::MISSING_PARAMETER, "MISSING_PARAMETER", "Missing required field [ConfigurationSetName]", false));
   }
+  if (request.GetConfigurationSetName().empty()) {
+    AWS_LOGSTREAM_ERROR("UpdateConfigurationSetEventDestination", "Required field: ConfigurationSetName, must not be empty");
+    return UpdateConfigurationSetEventDestinationOutcome(Aws::Client::AWSError<SESV2Errors>(
+        SESV2Errors::INVALID_PARAMETER_VALUE, "INVALID_PARAMETER_VALUE", "Required field [ConfigurationSetName] must not be empty", false));
+  }
   if (!request.EventDestinationNameHasBeenSet()) {
     AWS_LOGSTREAM_ERROR("UpdateConfigurationSetEventDestination", "Required field: EventDestinationName, is not set");
     return UpdateConfigurationSetEventDestinationOutcome(Aws::Client::AWSError<SESV2Errors>(
         SESV2Errors::MISSING_PARAMETER, "MISSING_PARAMETER", "Missing required field [EventDestinationName]", false));
+  }
+  if (request.GetEventDestinationName().empty()) {
+    AWS_LOGSTREAM_ERROR("UpdateConfigurationSetEventDestination", "Required field: EventDestinationName, must not be empty");
+    return UpdateConfigurationSetEventDestinationOutcome(Aws::Client::AWSError<SESV2Errors>(
+        SESV2Errors::INVALID_PARAMETER_VALUE, "INVALID_PARAMETER_VALUE", "Required field [EventDestinationName] must not be empty", false));
   }
 
   auto uriResolver = [&](Aws::Endpoint::ResolveEndpointOutcome& endpointResolutionOutcome) {
@@ -2012,10 +2394,20 @@ UpdateContactOutcome SESV2Client::UpdateContact(const UpdateContactRequest& requ
     return UpdateContactOutcome(Aws::Client::AWSError<SESV2Errors>(SESV2Errors::MISSING_PARAMETER, "MISSING_PARAMETER",
                                                                    "Missing required field [ContactListName]", false));
   }
+  if (request.GetContactListName().empty()) {
+    AWS_LOGSTREAM_ERROR("UpdateContact", "Required field: ContactListName, must not be empty");
+    return UpdateContactOutcome(Aws::Client::AWSError<SESV2Errors>(SESV2Errors::INVALID_PARAMETER_VALUE, "INVALID_PARAMETER_VALUE",
+                                                                   "Required field [ContactListName] must not be empty", false));
+  }
   if (!request.EmailAddressHasBeenSet()) {
     AWS_LOGSTREAM_ERROR("UpdateContact", "Required field: EmailAddress, is not set");
     return UpdateContactOutcome(Aws::Client::AWSError<SESV2Errors>(SESV2Errors::MISSING_PARAMETER, "MISSING_PARAMETER",
                                                                    "Missing required field [EmailAddress]", false));
+  }
+  if (request.GetEmailAddress().empty()) {
+    AWS_LOGSTREAM_ERROR("UpdateContact", "Required field: EmailAddress, must not be empty");
+    return UpdateContactOutcome(Aws::Client::AWSError<SESV2Errors>(SESV2Errors::INVALID_PARAMETER_VALUE, "INVALID_PARAMETER_VALUE",
+                                                                   "Required field [EmailAddress] must not be empty", false));
   }
 
   auto uriResolver = [&](Aws::Endpoint::ResolveEndpointOutcome& endpointResolutionOutcome) {
@@ -2036,6 +2428,11 @@ UpdateContactListOutcome SESV2Client::UpdateContactList(const UpdateContactListR
     return UpdateContactListOutcome(Aws::Client::AWSError<SESV2Errors>(SESV2Errors::MISSING_PARAMETER, "MISSING_PARAMETER",
                                                                        "Missing required field [ContactListName]", false));
   }
+  if (request.GetContactListName().empty()) {
+    AWS_LOGSTREAM_ERROR("UpdateContactList", "Required field: ContactListName, must not be empty");
+    return UpdateContactListOutcome(Aws::Client::AWSError<SESV2Errors>(SESV2Errors::INVALID_PARAMETER_VALUE, "INVALID_PARAMETER_VALUE",
+                                                                       "Required field [ContactListName] must not be empty", false));
+  }
 
   auto uriResolver = [&](Aws::Endpoint::ResolveEndpointOutcome& endpointResolutionOutcome) {
     (void)endpointResolutionOutcome;
@@ -2055,6 +2452,11 @@ UpdateCustomVerificationEmailTemplateOutcome SESV2Client::UpdateCustomVerificati
     return UpdateCustomVerificationEmailTemplateOutcome(Aws::Client::AWSError<SESV2Errors>(
         SESV2Errors::MISSING_PARAMETER, "MISSING_PARAMETER", "Missing required field [TemplateName]", false));
   }
+  if (request.GetTemplateName().empty()) {
+    AWS_LOGSTREAM_ERROR("UpdateCustomVerificationEmailTemplate", "Required field: TemplateName, must not be empty");
+    return UpdateCustomVerificationEmailTemplateOutcome(Aws::Client::AWSError<SESV2Errors>(
+        SESV2Errors::INVALID_PARAMETER_VALUE, "INVALID_PARAMETER_VALUE", "Required field [TemplateName] must not be empty", false));
+  }
 
   auto uriResolver = [&](Aws::Endpoint::ResolveEndpointOutcome& endpointResolutionOutcome) {
     (void)endpointResolutionOutcome;
@@ -2073,10 +2475,20 @@ UpdateEmailIdentityPolicyOutcome SESV2Client::UpdateEmailIdentityPolicy(const Up
     return UpdateEmailIdentityPolicyOutcome(Aws::Client::AWSError<SESV2Errors>(SESV2Errors::MISSING_PARAMETER, "MISSING_PARAMETER",
                                                                                "Missing required field [EmailIdentity]", false));
   }
+  if (request.GetEmailIdentity().empty()) {
+    AWS_LOGSTREAM_ERROR("UpdateEmailIdentityPolicy", "Required field: EmailIdentity, must not be empty");
+    return UpdateEmailIdentityPolicyOutcome(Aws::Client::AWSError<SESV2Errors>(
+        SESV2Errors::INVALID_PARAMETER_VALUE, "INVALID_PARAMETER_VALUE", "Required field [EmailIdentity] must not be empty", false));
+  }
   if (!request.PolicyNameHasBeenSet()) {
     AWS_LOGSTREAM_ERROR("UpdateEmailIdentityPolicy", "Required field: PolicyName, is not set");
     return UpdateEmailIdentityPolicyOutcome(Aws::Client::AWSError<SESV2Errors>(SESV2Errors::MISSING_PARAMETER, "MISSING_PARAMETER",
                                                                                "Missing required field [PolicyName]", false));
+  }
+  if (request.GetPolicyName().empty()) {
+    AWS_LOGSTREAM_ERROR("UpdateEmailIdentityPolicy", "Required field: PolicyName, must not be empty");
+    return UpdateEmailIdentityPolicyOutcome(Aws::Client::AWSError<SESV2Errors>(
+        SESV2Errors::INVALID_PARAMETER_VALUE, "INVALID_PARAMETER_VALUE", "Required field [PolicyName] must not be empty", false));
   }
 
   auto uriResolver = [&](Aws::Endpoint::ResolveEndpointOutcome& endpointResolutionOutcome) {
@@ -2098,6 +2510,11 @@ UpdateEmailTemplateOutcome SESV2Client::UpdateEmailTemplate(const UpdateEmailTem
     return UpdateEmailTemplateOutcome(Aws::Client::AWSError<SESV2Errors>(SESV2Errors::MISSING_PARAMETER, "MISSING_PARAMETER",
                                                                          "Missing required field [TemplateName]", false));
   }
+  if (request.GetTemplateName().empty()) {
+    AWS_LOGSTREAM_ERROR("UpdateEmailTemplate", "Required field: TemplateName, must not be empty");
+    return UpdateEmailTemplateOutcome(Aws::Client::AWSError<SESV2Errors>(SESV2Errors::INVALID_PARAMETER_VALUE, "INVALID_PARAMETER_VALUE",
+                                                                         "Required field [TemplateName] must not be empty", false));
+  }
 
   auto uriResolver = [&](Aws::Endpoint::ResolveEndpointOutcome& endpointResolutionOutcome) {
     (void)endpointResolutionOutcome;
@@ -2108,6 +2525,29 @@ UpdateEmailTemplateOutcome SESV2Client::UpdateEmailTemplate(const UpdateEmailTem
   auto result = InvokeServiceOperation(request, uriResolver, Aws::Http::HttpMethod::HTTP_PUT);
   return result.IsSuccess() ? UpdateEmailTemplateOutcome(result.GetResultWithOwnership())
                             : UpdateEmailTemplateOutcome(std::move(result.GetError()));
+}
+
+UpdateRecommendationOutcome SESV2Client::UpdateRecommendation(const UpdateRecommendationRequest& request) const {
+  if (!request.RecommendationIdHasBeenSet()) {
+    AWS_LOGSTREAM_ERROR("UpdateRecommendation", "Required field: RecommendationId, is not set");
+    return UpdateRecommendationOutcome(Aws::Client::AWSError<SESV2Errors>(SESV2Errors::MISSING_PARAMETER, "MISSING_PARAMETER",
+                                                                          "Missing required field [RecommendationId]", false));
+  }
+  if (request.GetRecommendationId().empty()) {
+    AWS_LOGSTREAM_ERROR("UpdateRecommendation", "Required field: RecommendationId, must not be empty");
+    return UpdateRecommendationOutcome(Aws::Client::AWSError<SESV2Errors>(SESV2Errors::INVALID_PARAMETER_VALUE, "INVALID_PARAMETER_VALUE",
+                                                                          "Required field [RecommendationId] must not be empty", false));
+  }
+
+  auto uriResolver = [&](Aws::Endpoint::ResolveEndpointOutcome& endpointResolutionOutcome) {
+    (void)endpointResolutionOutcome;
+    endpointResolutionOutcome.GetResult().AddPathSegments("/v2/email/vdm/recommendations/");
+    endpointResolutionOutcome.GetResult().AddPathSegment(request.GetRecommendationId());
+  };
+
+  auto result = InvokeServiceOperation(request, uriResolver, Aws::Http::HttpMethod::HTTP_PUT);
+  return result.IsSuccess() ? UpdateRecommendationOutcome(result.GetResultWithOwnership())
+                            : UpdateRecommendationOutcome(std::move(result.GetError()));
 }
 
 UpdateReputationEntityCustomerManagedStatusOutcome SESV2Client::UpdateReputationEntityCustomerManagedStatus(
@@ -2121,6 +2561,12 @@ UpdateReputationEntityCustomerManagedStatusOutcome SESV2Client::UpdateReputation
     AWS_LOGSTREAM_ERROR("UpdateReputationEntityCustomerManagedStatus", "Required field: ReputationEntityReference, is not set");
     return UpdateReputationEntityCustomerManagedStatusOutcome(Aws::Client::AWSError<SESV2Errors>(
         SESV2Errors::MISSING_PARAMETER, "MISSING_PARAMETER", "Missing required field [ReputationEntityReference]", false));
+  }
+  if (request.GetReputationEntityReference().empty()) {
+    AWS_LOGSTREAM_ERROR("UpdateReputationEntityCustomerManagedStatus", "Required field: ReputationEntityReference, must not be empty");
+    return UpdateReputationEntityCustomerManagedStatusOutcome(
+        Aws::Client::AWSError<SESV2Errors>(SESV2Errors::INVALID_PARAMETER_VALUE, "INVALID_PARAMETER_VALUE",
+                                           "Required field [ReputationEntityReference] must not be empty", false));
   }
 
   auto uriResolver = [&](Aws::Endpoint::ResolveEndpointOutcome& endpointResolutionOutcome) {
@@ -2147,6 +2593,12 @@ UpdateReputationEntityPolicyOutcome SESV2Client::UpdateReputationEntityPolicy(co
     AWS_LOGSTREAM_ERROR("UpdateReputationEntityPolicy", "Required field: ReputationEntityReference, is not set");
     return UpdateReputationEntityPolicyOutcome(Aws::Client::AWSError<SESV2Errors>(
         SESV2Errors::MISSING_PARAMETER, "MISSING_PARAMETER", "Missing required field [ReputationEntityReference]", false));
+  }
+  if (request.GetReputationEntityReference().empty()) {
+    AWS_LOGSTREAM_ERROR("UpdateReputationEntityPolicy", "Required field: ReputationEntityReference, must not be empty");
+    return UpdateReputationEntityPolicyOutcome(
+        Aws::Client::AWSError<SESV2Errors>(SESV2Errors::INVALID_PARAMETER_VALUE, "INVALID_PARAMETER_VALUE",
+                                           "Required field [ReputationEntityReference] must not be empty", false));
   }
 
   auto uriResolver = [&](Aws::Endpoint::ResolveEndpointOutcome& endpointResolutionOutcome) {

@@ -53,8 +53,6 @@ class S3ExpressIdentityProvider;
  * href="https://docs.aws.amazon.com/AmazonS3/latest/developerguide/Welcome.html">Amazon
  * S3 Developer Guide</a>.</p>  <p>Welcome to the <i>Amazon S3 API
  * Reference</i>. This guide explains the Amazon Simple Storage Service (Amazon S3)
- * application programming interface (API).</p> <p>Welcome to the <i>Amazon S3 API
- * Reference</i>. This guide explains the Amazon Simple Storage Service (Amazon S3)
  * application programming interface (API).</p> <p>You can use any toolkit that
  * supports HTTP to use the REST API. You can even use a browser to fetch objects,
  * as long as they are anonymously readable.</p> <p>The REST API uses the standard
@@ -119,8 +117,14 @@ class AWS_S3CRT_API S3CrtClient : public Aws::Client::AWSXMLClient,
               Aws::Client::AWSAuthV4Signer::PayloadSigningPolicy signPayloads = Aws::Client::AWSAuthV4Signer::PayloadSigningPolicy::Never,
               bool useVirtualAddressing = true,
               Aws::S3Crt::US_EAST_1_REGIONAL_ENDPOINT_OPTION USEast1RegionalEndPointOption =
-                  Aws::S3Crt::US_EAST_1_REGIONAL_ENDPOINT_OPTION::NOT_SET,
-              const Aws::Auth::DefaultAWSCredentialsProviderChain& credentialsProvider = Aws::Auth::DefaultAWSCredentialsProviderChain());
+                  Aws::S3Crt::US_EAST_1_REGIONAL_ENDPOINT_OPTION::NOT_SET);
+
+  /**
+   * Initializes client to use the given DefaultCredentialProviderChain, with default http client factory, and client config.
+   */
+  S3CrtClient(const Aws::S3Crt::ClientConfiguration& clientConfiguration, Aws::Client::AWSAuthV4Signer::PayloadSigningPolicy signPayloads,
+              bool useVirtualAddressing, Aws::S3Crt::US_EAST_1_REGIONAL_ENDPOINT_OPTION USEast1RegionalEndPointOption,
+              const Aws::Auth::DefaultAWSCredentialsProviderChain& credentialsProvider);
 
   /**
    * Initializes client to use SimpleAWSCredentialsProvider, with default http client factory, and optional client config. If client config
@@ -4520,10 +4524,10 @@ class AWS_S3CRT_API S3CrtClient : public Aws::Client::AWSXMLClient,
    * <dt>Storage classes</dt> <dd> <p>For completed multipart uploads,
    * <code>GetPart</code> does not support retrieving a part from an object that is
    * stored in the S3 Glacier Flexible Retrieval storage class, the S3 Glacier Deep
-   * Archive storage class, or the S3 Intelligent-Tiering storage class. Such
-   * requests will return an <code>InvalidObjectState</code> error. Restoring is not
-   * supported for <code>GetPart</code>. For more information about storage classes,
-   * see <a
+   * Archive storage class, or objects in the Archive Access tier or Deep Archive
+   * Access tier of the S3 Intelligent-Tiering storage class. Such requests will
+   * return an <code>InvalidObjectState</code> error. Restoring is not supported for
+   * <code>GetPart</code>. For more information about storage classes, see <a
    * href="https://docs.aws.amazon.com/AmazonS3/latest/userguide/storage-class-intro.html">Using
    * Amazon S3 storage classes</a> in the <i>Amazon S3 User Guide</i>. </p> </dd>
    * <dt>Encryption</dt> <dd> <p>Encryption request headers, like

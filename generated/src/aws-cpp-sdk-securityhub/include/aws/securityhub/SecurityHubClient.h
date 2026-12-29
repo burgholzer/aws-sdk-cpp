@@ -809,8 +809,10 @@ class AWS_SECURITYHUB_API SecurityHubClient : public Aws::Client::AWSJsonClient,
   }
 
   /**
-   * <p>Grants permission to create a connectorV2 based on input
-   * parameters.</p><p><h3>See Also:</h3>   <a
+   * <p>Grants permission to create a connectorV2 based on input parameters.</p>
+   * <p>To create an Azure connector, the Security Hub Essentials plan must be
+   * enabled for your account. Otherwise, this operation returns an
+   * <code>AccessDeniedException</code>.</p><p><h3>See Also:</h3>   <a
    * href="http://docs.aws.amazon.com/goto/WebAPI/securityhub-2018-10-26/CreateConnectorV2">AWS
    * API Reference</a></p>
    */
@@ -949,6 +951,73 @@ class AWS_SECURITYHUB_API SecurityHubClient : public Aws::Client::AWSJsonClient,
   void CreateMembersAsync(const CreateMembersRequestT& request, const CreateMembersResponseReceivedHandler& handler,
                           const std::shared_ptr<const Aws::Client::AsyncCallerContext>& context = nullptr) const {
     return SubmitAsync(&SecurityHubClient::CreateMembers, request, handler, context);
+  }
+
+  /**
+   * <p>Creates a provider deployment. A provider deployment is a configuration that
+   * you can deploy to the accounts in your organization. It deploys one capability
+   * of an Extended plan product.</p> <p>Only the Security Hub delegated
+   * administrator account can call this operation. For more information, see <a
+   * href="https://docs.aws.amazon.com/securityhub/latest/userguide/securityhub-v2-extended-plan-deployment.html">Deploying
+   * Extended plan products with auto deployment</a> in the <i>Security Hub User
+   * Guide</i>.</p><p><h3>See Also:</h3>   <a
+   * href="http://docs.aws.amazon.com/goto/WebAPI/securityhub-2018-10-26/CreateProviderDeployment">AWS
+   * API Reference</a></p>
+   */
+  virtual Model::CreateProviderDeploymentOutcome CreateProviderDeployment(const Model::CreateProviderDeploymentRequest& request) const;
+
+  /**
+   * A Callable wrapper for CreateProviderDeployment that returns a future to the operation so that it can be executed in parallel to other
+   * requests.
+   */
+  template <typename CreateProviderDeploymentRequestT = Model::CreateProviderDeploymentRequest>
+  Model::CreateProviderDeploymentOutcomeCallable CreateProviderDeploymentCallable(const CreateProviderDeploymentRequestT& request) const {
+    return SubmitCallable(&SecurityHubClient::CreateProviderDeployment, request);
+  }
+
+  /**
+   * An Async wrapper for CreateProviderDeployment that queues the request into a thread executor and triggers associated callback when
+   * operation has finished.
+   */
+  template <typename CreateProviderDeploymentRequestT = Model::CreateProviderDeploymentRequest>
+  void CreateProviderDeploymentAsync(const CreateProviderDeploymentRequestT& request,
+                                     const CreateProviderDeploymentResponseReceivedHandler& handler,
+                                     const std::shared_ptr<const Aws::Client::AsyncCallerContext>& context = nullptr) const {
+    return SubmitAsync(&SecurityHubClient::CreateProviderDeployment, request, handler, context);
+  }
+
+  /**
+   * <p>Creates a provider tenant for an Extended plan product. A provider tenant
+   * registers your organization with the provider of the product. Security Hub sends
+   * the tenant data to the provider, and the provider provisions your tenant.</p>
+   * <p>Only the Security Hub delegated administrator account can call this
+   * operation. Your organization can have only one tenant for each product. For more
+   * information, see <a
+   * href="https://docs.aws.amazon.com/securityhub/latest/userguide/securityhub-v2-extended-plan-deployment.html">Deploying
+   * Extended plan products with auto deployment</a> in the <i>Security Hub User
+   * Guide</i>.</p><p><h3>See Also:</h3>   <a
+   * href="http://docs.aws.amazon.com/goto/WebAPI/securityhub-2018-10-26/CreateProviderTenant">AWS
+   * API Reference</a></p>
+   */
+  virtual Model::CreateProviderTenantOutcome CreateProviderTenant(const Model::CreateProviderTenantRequest& request) const;
+
+  /**
+   * A Callable wrapper for CreateProviderTenant that returns a future to the operation so that it can be executed in parallel to other
+   * requests.
+   */
+  template <typename CreateProviderTenantRequestT = Model::CreateProviderTenantRequest>
+  Model::CreateProviderTenantOutcomeCallable CreateProviderTenantCallable(const CreateProviderTenantRequestT& request) const {
+    return SubmitCallable(&SecurityHubClient::CreateProviderTenant, request);
+  }
+
+  /**
+   * An Async wrapper for CreateProviderTenant that queues the request into a thread executor and triggers associated callback when
+   * operation has finished.
+   */
+  template <typename CreateProviderTenantRequestT = Model::CreateProviderTenantRequest>
+  void CreateProviderTenantAsync(const CreateProviderTenantRequestT& request, const CreateProviderTenantResponseReceivedHandler& handler,
+                                 const std::shared_ptr<const Aws::Client::AsyncCallerContext>& context = nullptr) const {
+    return SubmitAsync(&SecurityHubClient::CreateProviderTenant, request, handler, context);
   }
 
   /**
@@ -1302,6 +1371,75 @@ class AWS_SECURITYHUB_API SecurityHubClient : public Aws::Client::AWSJsonClient,
   void DeleteMembersAsync(const DeleteMembersRequestT& request, const DeleteMembersResponseReceivedHandler& handler,
                           const std::shared_ptr<const Aws::Client::AsyncCallerContext>& context = nullptr) const {
     return SubmitAsync(&SecurityHubClient::DeleteMembers, request, handler, context);
+  }
+
+  /**
+   * <p>Deletes a provider deployment and the resources that it deployed to the
+   * accounts in your organization. The deletion runs asynchronously. To check the
+   * progress, call <code>GetProviderDeployment</code>.</p> <p>Only the Security Hub
+   * delegated administrator account can call this operation. You can't delete a
+   * deployment if its status is <code>DEPLOYING</code> or <code>DELETING</code>. If
+   * you started the deployment before, you also can't delete it if its status is
+   * <code>CAPABILITY_PROVISIONING_IN_PROGRESS</code>. For more information, see <a
+   * href="https://docs.aws.amazon.com/securityhub/latest/userguide/securityhub-v2-extended-plan-deployment-delete.html#securityhub-v2-extended-plan-deployment-delete-deployment">Deleting
+   * a deployment</a> in the <i>Security Hub User Guide</i>.</p><p><h3>See Also:</h3>
+   * <a
+   * href="http://docs.aws.amazon.com/goto/WebAPI/securityhub-2018-10-26/DeleteProviderDeployment">AWS
+   * API Reference</a></p>
+   */
+  virtual Model::DeleteProviderDeploymentOutcome DeleteProviderDeployment(const Model::DeleteProviderDeploymentRequest& request) const;
+
+  /**
+   * A Callable wrapper for DeleteProviderDeployment that returns a future to the operation so that it can be executed in parallel to other
+   * requests.
+   */
+  template <typename DeleteProviderDeploymentRequestT = Model::DeleteProviderDeploymentRequest>
+  Model::DeleteProviderDeploymentOutcomeCallable DeleteProviderDeploymentCallable(const DeleteProviderDeploymentRequestT& request) const {
+    return SubmitCallable(&SecurityHubClient::DeleteProviderDeployment, request);
+  }
+
+  /**
+   * An Async wrapper for DeleteProviderDeployment that queues the request into a thread executor and triggers associated callback when
+   * operation has finished.
+   */
+  template <typename DeleteProviderDeploymentRequestT = Model::DeleteProviderDeploymentRequest>
+  void DeleteProviderDeploymentAsync(const DeleteProviderDeploymentRequestT& request,
+                                     const DeleteProviderDeploymentResponseReceivedHandler& handler,
+                                     const std::shared_ptr<const Aws::Client::AsyncCallerContext>& context = nullptr) const {
+    return SubmitAsync(&SecurityHubClient::DeleteProviderDeployment, request, handler, context);
+  }
+
+  /**
+   * <p>Deletes a provider tenant. Security Hub tells the provider to remove your
+   * sign-up. Delete all provider deployments of the tenant before you delete the
+   * tenant.</p> <p>Only the Security Hub delegated administrator account can call
+   * this operation. You can't delete a tenant if its status is
+   * <code>PROVIDER_PROVISIONING_IN_PROGRESS</code>. For more information, see <a
+   * href="https://docs.aws.amazon.com/securityhub/latest/userguide/securityhub-v2-extended-plan-deployment-delete.html#securityhub-v2-extended-plan-deployment-delete-tenant">Deleting
+   * a tenant</a> in the <i>Security Hub User Guide</i>.</p><p><h3>See Also:</h3>
+   * <a
+   * href="http://docs.aws.amazon.com/goto/WebAPI/securityhub-2018-10-26/DeleteProviderTenant">AWS
+   * API Reference</a></p>
+   */
+  virtual Model::DeleteProviderTenantOutcome DeleteProviderTenant(const Model::DeleteProviderTenantRequest& request) const;
+
+  /**
+   * A Callable wrapper for DeleteProviderTenant that returns a future to the operation so that it can be executed in parallel to other
+   * requests.
+   */
+  template <typename DeleteProviderTenantRequestT = Model::DeleteProviderTenantRequest>
+  Model::DeleteProviderTenantOutcomeCallable DeleteProviderTenantCallable(const DeleteProviderTenantRequestT& request) const {
+    return SubmitCallable(&SecurityHubClient::DeleteProviderTenant, request);
+  }
+
+  /**
+   * An Async wrapper for DeleteProviderTenant that queues the request into a thread executor and triggers associated callback when
+   * operation has finished.
+   */
+  template <typename DeleteProviderTenantRequestT = Model::DeleteProviderTenantRequest>
+  void DeleteProviderTenantAsync(const DeleteProviderTenantRequestT& request, const DeleteProviderTenantResponseReceivedHandler& handler,
+                                 const std::shared_ptr<const Aws::Client::AsyncCallerContext>& context = nullptr) const {
+    return SubmitAsync(&SecurityHubClient::DeleteProviderTenant, request, handler, context);
   }
 
   /**
@@ -1929,7 +2067,9 @@ class AWS_SECURITYHUB_API SecurityHubClient : public Aws::Client::AWSJsonClient,
   /**
    * <p>Begins the recommended policy generation to remediate a Security Hub finding.
    * <code>GenerateRecommendedPolicyV2</code> only supports findings for unused
-   * permissions.</p><p><h3>See Also:</h3>   <a
+   * permissions.</p> <p>If the Security Hub Essentials plan isn't enabled for your
+   * account, or for the account that owns the finding, this operation returns an
+   * <code>AccessDeniedException</code>.</p><p><h3>See Also:</h3>   <a
    * href="http://docs.aws.amazon.com/goto/WebAPI/securityhub-2018-10-26/GenerateRecommendedPolicyV2">AWS
    * API Reference</a></p>
    */
@@ -2536,9 +2676,79 @@ class AWS_SECURITYHUB_API SecurityHubClient : public Aws::Client::AWSJsonClient,
   }
 
   /**
+   * <p>Returns the details of a provider deployment, including its status. Only the
+   * Security Hub delegated administrator account that owns the deployment can call
+   * this operation. For the meaning of each status, see <a
+   * href="https://docs.aws.amazon.com/securityhub/latest/userguide/securityhub-v2-extended-plan-deployment-monitor.html#securityhub-v2-extended-plan-deployment-status">Deployment
+   * statuses</a> in the <i>Security Hub User Guide</i>.</p><p><h3>See Also:</h3>
+   * <a
+   * href="http://docs.aws.amazon.com/goto/WebAPI/securityhub-2018-10-26/GetProviderDeployment">AWS
+   * API Reference</a></p>
+   */
+  virtual Model::GetProviderDeploymentOutcome GetProviderDeployment(const Model::GetProviderDeploymentRequest& request) const;
+
+  /**
+   * A Callable wrapper for GetProviderDeployment that returns a future to the operation so that it can be executed in parallel to other
+   * requests.
+   */
+  template <typename GetProviderDeploymentRequestT = Model::GetProviderDeploymentRequest>
+  Model::GetProviderDeploymentOutcomeCallable GetProviderDeploymentCallable(const GetProviderDeploymentRequestT& request) const {
+    return SubmitCallable(&SecurityHubClient::GetProviderDeployment, request);
+  }
+
+  /**
+   * An Async wrapper for GetProviderDeployment that queues the request into a thread executor and triggers associated callback when
+   * operation has finished.
+   */
+  template <typename GetProviderDeploymentRequestT = Model::GetProviderDeploymentRequest>
+  void GetProviderDeploymentAsync(const GetProviderDeploymentRequestT& request, const GetProviderDeploymentResponseReceivedHandler& handler,
+                                  const std::shared_ptr<const Aws::Client::AsyncCallerContext>& context = nullptr) const {
+    return SubmitAsync(&SecurityHubClient::GetProviderDeployment, request, handler, context);
+  }
+
+  /**
+   * <p>Returns the details of a provider tenant, including the tenant data.</p>
+   * <p>The Security Hub delegated administrator account that owns the tenant can
+   * call this operation. The provider of the product can also call it through the
+   * tenant access role. For more information, see <a
+   * href="https://docs.aws.amazon.com/securityhub/latest/userguide/securityhub-v2-extended-plan-deployment-prereqs.html">Prerequisites
+   * for auto deployment of Extended plan products</a> in the <i>Security Hub User
+   * Guide</i>.</p> <p>If the customer managed key that encrypts the tenant data is
+   * disabled, scheduled for deletion, or deleted, this operation returns a
+   * <code>ConflictException</code>. For how to restore access, see <a
+   * href="https://docs.aws.amazon.com/securityhub/latest/userguide/securityhub-v2-extended-plan-deployment-key-policy.html#securityhub-v2-extended-plan-deployment-key-policy-availability">Key
+   * availability</a> in the <i>Security Hub User Guide</i>.</p><p><h3>See Also:</h3>
+   * <a
+   * href="http://docs.aws.amazon.com/goto/WebAPI/securityhub-2018-10-26/GetProviderTenant">AWS
+   * API Reference</a></p>
+   */
+  virtual Model::GetProviderTenantOutcome GetProviderTenant(const Model::GetProviderTenantRequest& request) const;
+
+  /**
+   * A Callable wrapper for GetProviderTenant that returns a future to the operation so that it can be executed in parallel to other
+   * requests.
+   */
+  template <typename GetProviderTenantRequestT = Model::GetProviderTenantRequest>
+  Model::GetProviderTenantOutcomeCallable GetProviderTenantCallable(const GetProviderTenantRequestT& request) const {
+    return SubmitCallable(&SecurityHubClient::GetProviderTenant, request);
+  }
+
+  /**
+   * An Async wrapper for GetProviderTenant that queues the request into a thread executor and triggers associated callback when operation
+   * has finished.
+   */
+  template <typename GetProviderTenantRequestT = Model::GetProviderTenantRequest>
+  void GetProviderTenantAsync(const GetProviderTenantRequestT& request, const GetProviderTenantResponseReceivedHandler& handler,
+                              const std::shared_ptr<const Aws::Client::AsyncCallerContext>& context = nullptr) const {
+    return SubmitAsync(&SecurityHubClient::GetProviderTenant, request, handler, context);
+  }
+
+  /**
    * <p>Retrieves the recommended policy to remediate a Security Hub finding.
    * <code>GetRecommendedPolicyV2</code> only supports findings for unused
-   * permissions.</p><p><h3>See Also:</h3>   <a
+   * permissions.</p> <p>If the Security Hub Essentials plan isn't enabled for your
+   * account, or for the account that owns the finding, this operation returns an
+   * <code>AccessDeniedException</code>.</p><p><h3>See Also:</h3>   <a
    * href="http://docs.aws.amazon.com/goto/WebAPI/securityhub-2018-10-26/GetRecommendedPolicyV2">AWS
    * API Reference</a></p>
    */
@@ -2568,8 +2778,13 @@ class AWS_SECURITYHUB_API SecurityHubClient : public Aws::Client::AWSJsonClient,
    * <p>Retrieves remediation targets for the account, or for all member accounts if
    * the caller is the delegated administrator. Results are sorted by priority,
    * highest first, and are paginated. Use <code>TargetUid</code> or
-   * <code>MetadataUid</code> to scope the request to a single target or
-   * finding.</p><p><h3>See Also:</h3>   <a
+   * <code>MetadataUid</code> to scope the request to a single target or finding.</p>
+   * <p>If the Security Hub Essentials plan isn't enabled for your account, this
+   * operation returns an <code>AccessDeniedException</code>. It also returns an
+   * <code>AccessDeniedException</code> if you specify a <code>TargetUid</code> that
+   * belongs to an account without the Essentials plan. If you're the delegated
+   * administrator, the results don't include member accounts that don't have the
+   * Essentials plan enabled.</p><p><h3>See Also:</h3>   <a
    * href="http://docs.aws.amazon.com/goto/WebAPI/securityhub-2018-10-26/GetRemediationsV2">AWS
    * API Reference</a></p>
    */
@@ -2608,7 +2823,9 @@ class AWS_SECURITYHUB_API SecurityHubClient : public Aws::Client::AWSJsonClient,
    * <code>ResourceInfo.AIDetails.CanonicalId</code>, you must include a
    * <code>ResourceCategory</code> string filter with comparison set to
    * <code>EQUALS</code> and value <code>AI/ML</code> in the corresponding
-   * <code>ResourceGroupByRule</code>.</p><p><h3>See Also:</h3>   <a
+   * <code>ResourceGroupByRule</code>.</p> <p>If the Security Hub Essentials plan
+   * isn't enabled for your account, this operation returns an
+   * <code>AccessDeniedException</code>.</p><p><h3>See Also:</h3>   <a
    * href="http://docs.aws.amazon.com/goto/WebAPI/securityhub-2018-10-26/GetResourcesStatisticsV2">AWS
    * API Reference</a></p>
    */
@@ -2636,8 +2853,10 @@ class AWS_SECURITYHUB_API SecurityHubClient : public Aws::Client::AWSJsonClient,
 
   /**
    * <p>Returns resource trend data based on the specified criteria. This operation
-   * helps you analyze patterns and changes in resource compliance over
-   * time.</p><p><h3>See Also:</h3>   <a
+   * helps you analyze patterns and changes in resource compliance over time.</p>
+   * <p>If the Security Hub Essentials plan isn't enabled for your account, this
+   * operation returns an <code>AccessDeniedException</code>.</p><p><h3>See
+   * Also:</h3>   <a
    * href="http://docs.aws.amazon.com/goto/WebAPI/securityhub-2018-10-26/GetResourcesTrendsV2">AWS
    * API Reference</a></p>
    */
@@ -2682,8 +2901,9 @@ class AWS_SECURITYHUB_API SecurityHubClient : public Aws::Client::AWSJsonClient,
    * <code>SelfHosted::AI::ExternalEndpoint</code>.</p> <p>If you filter by
    * <code>ResourceSubCategory</code>, you must also include a
    * <code>ResourceCategory</code> string filter with comparison set to
-   * <code>EQUALS</code> and value <code>AI/ML</code> in the same
-   * request.</p><p><h3>See Also:</h3>   <a
+   * <code>EQUALS</code> and value <code>AI/ML</code> in the same request.</p> <p>If
+   * the Security Hub Essentials plan isn't enabled for your account, this operation
+   * returns an <code>AccessDeniedException</code>.</p><p><h3>See Also:</h3>   <a
    * href="http://docs.aws.amazon.com/goto/WebAPI/securityhub-2018-10-26/GetResourcesV2">AWS
    * API Reference</a></p>
    */
@@ -2752,8 +2972,9 @@ class AWS_SECURITYHUB_API SecurityHubClient : public Aws::Client::AWSJsonClient,
    * <code>Filters</code> parameter to further refine results based on resource
    * attributes, such as <code>ResourceType</code> or <code>Region</code>.</p>
    * <p>This operation returns paginated results. To retrieve additional results, use
-   * the <code>NextToken</code> value from the previous response.</p><p><h3>See
-   * Also:</h3>   <a
+   * the <code>NextToken</code> value from the previous response.</p> <p>If the
+   * Security Hub Essentials plan isn't enabled for your account, this operation
+   * returns an <code>AccessDeniedException</code>.</p><p><h3>See Also:</h3>   <a
    * href="http://docs.aws.amazon.com/goto/WebAPI/securityhub-2018-10-26/GetSoftwareResourcesV2">AWS
    * API Reference</a></p>
    */
@@ -2791,7 +3012,9 @@ class AWS_SECURITYHUB_API SecurityHubClient : public Aws::Client::AWSJsonClient,
    * aggregate software from your entire organization or from specific organizational
    * units. Only the delegated administrator account can use <code>Scopes</code>.</p>
    * <p>This operation doesn't paginate. Use <code>MaxStatisticResults</code> to
-   * control how many grouping values are returned.</p><p><h3>See Also:</h3>   <a
+   * control how many grouping values are returned.</p> <p>If the Security Hub
+   * Essentials plan isn't enabled for your account, this operation returns an
+   * <code>AccessDeniedException</code>.</p><p><h3>See Also:</h3>   <a
    * href="http://docs.aws.amazon.com/goto/WebAPI/securityhub-2018-10-26/GetSoftwareStatisticsV2">AWS
    * API Reference</a></p>
    */
@@ -2834,8 +3057,9 @@ class AWS_SECURITYHUB_API SecurityHubClient : public Aws::Client::AWSJsonClient,
    * use <code>GetSoftwareResourcesV2</code>. To get counts of software grouped by a
    * field, use <code>GetSoftwareStatisticsV2</code>.</p> <p>This operation returns
    * paginated results. To retrieve additional results, use the
-   * <code>NextToken</code> value from the previous response.</p><p><h3>See
-   * Also:</h3>   <a
+   * <code>NextToken</code> value from the previous response.</p> <p>If the Security
+   * Hub Essentials plan isn't enabled for your account, this operation returns an
+   * <code>AccessDeniedException</code>.</p><p><h3>See Also:</h3>   <a
    * href="http://docs.aws.amazon.com/goto/WebAPI/securityhub-2018-10-26/GetSoftwareV2">AWS
    * API Reference</a></p>
    */
@@ -3167,8 +3391,10 @@ class AWS_SECURITYHUB_API SecurityHubClient : public Aws::Client::AWSJsonClient,
 
   /**
    * <p>Retrieves the exposure findings tied to a specific remediation target.
-   * Results are sorted by previous severity, highest first, and are
-   * paginated.</p><p><h3>See Also:</h3>   <a
+   * Results are sorted by previous severity, highest first, and are paginated.</p>
+   * <p>If the Security Hub Essentials plan isn't enabled for your account, or for
+   * the account that owns the remediation target, this operation returns an
+   * <code>AccessDeniedException</code>.</p><p><h3>See Also:</h3>   <a
    * href="http://docs.aws.amazon.com/goto/WebAPI/securityhub-2018-10-26/ListExposuresByRemediationV2">AWS
    * API Reference</a></p>
    */
@@ -3350,6 +3576,64 @@ class AWS_SECURITYHUB_API SecurityHubClient : public Aws::Client::AWSJsonClient,
   }
 
   /**
+   * <p>Returns a list of the provider deployments in your account. The results don't
+   * include deleted deployments. Only the Security Hub delegated administrator
+   * account can call this operation.</p><p><h3>See Also:</h3>   <a
+   * href="http://docs.aws.amazon.com/goto/WebAPI/securityhub-2018-10-26/ListProviderDeployments">AWS
+   * API Reference</a></p>
+   */
+  virtual Model::ListProviderDeploymentsOutcome ListProviderDeployments(const Model::ListProviderDeploymentsRequest& request = {}) const;
+
+  /**
+   * A Callable wrapper for ListProviderDeployments that returns a future to the operation so that it can be executed in parallel to other
+   * requests.
+   */
+  template <typename ListProviderDeploymentsRequestT = Model::ListProviderDeploymentsRequest>
+  Model::ListProviderDeploymentsOutcomeCallable ListProviderDeploymentsCallable(const ListProviderDeploymentsRequestT& request = {}) const {
+    return SubmitCallable(&SecurityHubClient::ListProviderDeployments, request);
+  }
+
+  /**
+   * An Async wrapper for ListProviderDeployments that queues the request into a thread executor and triggers associated callback when
+   * operation has finished.
+   */
+  template <typename ListProviderDeploymentsRequestT = Model::ListProviderDeploymentsRequest>
+  void ListProviderDeploymentsAsync(const ListProviderDeploymentsResponseReceivedHandler& handler,
+                                    const std::shared_ptr<const Aws::Client::AsyncCallerContext>& context = nullptr,
+                                    const ListProviderDeploymentsRequestT& request = {}) const {
+    return SubmitAsync(&SecurityHubClient::ListProviderDeployments, request, handler, context);
+  }
+
+  /**
+   * <p>Returns a list of the provider tenants in your account. The results don't
+   * include deleted tenants. Only the Security Hub delegated administrator account
+   * can call this operation.</p><p><h3>See Also:</h3>   <a
+   * href="http://docs.aws.amazon.com/goto/WebAPI/securityhub-2018-10-26/ListProviderTenants">AWS
+   * API Reference</a></p>
+   */
+  virtual Model::ListProviderTenantsOutcome ListProviderTenants(const Model::ListProviderTenantsRequest& request = {}) const;
+
+  /**
+   * A Callable wrapper for ListProviderTenants that returns a future to the operation so that it can be executed in parallel to other
+   * requests.
+   */
+  template <typename ListProviderTenantsRequestT = Model::ListProviderTenantsRequest>
+  Model::ListProviderTenantsOutcomeCallable ListProviderTenantsCallable(const ListProviderTenantsRequestT& request = {}) const {
+    return SubmitCallable(&SecurityHubClient::ListProviderTenants, request);
+  }
+
+  /**
+   * An Async wrapper for ListProviderTenants that queues the request into a thread executor and triggers associated callback when operation
+   * has finished.
+   */
+  template <typename ListProviderTenantsRequestT = Model::ListProviderTenantsRequest>
+  void ListProviderTenantsAsync(const ListProviderTenantsResponseReceivedHandler& handler,
+                                const std::shared_ptr<const Aws::Client::AsyncCallerContext>& context = nullptr,
+                                const ListProviderTenantsRequestT& request = {}) const {
+    return SubmitAsync(&SecurityHubClient::ListProviderTenants, request, handler, context);
+  }
+
+  /**
    * <p> Lists all of the security controls that apply to a specified standard.
    * </p><p><h3>See Also:</h3>   <a
    * href="http://docs.aws.amazon.com/goto/WebAPI/securityhub-2018-10-26/ListSecurityControlDefinitions">AWS
@@ -3437,6 +3721,37 @@ class AWS_SECURITYHUB_API SecurityHubClient : public Aws::Client::AWSJsonClient,
   void ListTagsForResourceAsync(const ListTagsForResourceRequestT& request, const ListTagsForResourceResponseReceivedHandler& handler,
                                 const std::shared_ptr<const Aws::Client::AsyncCallerContext>& context = nullptr) const {
     return SubmitAsync(&SecurityHubClient::ListTagsForResource, request, handler, context);
+  }
+
+  /**
+   * <p>Reports the status of a provisioning request to Security Hub, and sends the
+   * provider parameters. Security Hub sends a provisioning request to the provider
+   * for a provider tenant or a provider deployment. Call this operation to respond
+   * to it.</p> <p>Only the provider of an Extended plan product can call this
+   * operation, from its registered Amazon Web Services account.</p><p><h3>See
+   * Also:</h3>   <a
+   * href="http://docs.aws.amazon.com/goto/WebAPI/securityhub-2018-10-26/PutProviderParameters">AWS
+   * API Reference</a></p>
+   */
+  virtual Model::PutProviderParametersOutcome PutProviderParameters(const Model::PutProviderParametersRequest& request) const;
+
+  /**
+   * A Callable wrapper for PutProviderParameters that returns a future to the operation so that it can be executed in parallel to other
+   * requests.
+   */
+  template <typename PutProviderParametersRequestT = Model::PutProviderParametersRequest>
+  Model::PutProviderParametersOutcomeCallable PutProviderParametersCallable(const PutProviderParametersRequestT& request) const {
+    return SubmitCallable(&SecurityHubClient::PutProviderParameters, request);
+  }
+
+  /**
+   * An Async wrapper for PutProviderParameters that queues the request into a thread executor and triggers associated callback when
+   * operation has finished.
+   */
+  template <typename PutProviderParametersRequestT = Model::PutProviderParametersRequest>
+  void PutProviderParametersAsync(const PutProviderParametersRequestT& request, const PutProviderParametersResponseReceivedHandler& handler,
+                                  const std::shared_ptr<const Aws::Client::AsyncCallerContext>& context = nullptr) const {
+    return SubmitAsync(&SecurityHubClient::PutProviderParameters, request, handler, context);
   }
 
   /**
@@ -3588,6 +3903,44 @@ class AWS_SECURITYHUB_API SecurityHubClient : public Aws::Client::AWSJsonClient,
   void StartExportJobV2Async(const StartExportJobV2RequestT& request, const StartExportJobV2ResponseReceivedHandler& handler,
                              const std::shared_ptr<const Aws::Client::AsyncCallerContext>& context = nullptr) const {
     return SubmitAsync(&SecurityHubClient::StartExportJobV2, request, handler, context);
+  }
+
+  /**
+   * <p>Starts a provider deployment. Security Hub assumes the deployment invoker
+   * role, and then creates or updates an CloudFormation stack from the template of
+   * the provider. The deployment runs asynchronously. Use
+   * <code>GetProviderDeployment</code> to monitor the status.</p> <p>Only the
+   * Security Hub delegated administrator account can call this operation. You can
+   * start a deployment if its status is <code>PENDING_DEPLOYMENT</code>,
+   * <code>DEPLOYED</code>, or <code>DEPLOY_FAILED</code>. Start a deployment that is
+   * <code>DEPLOYED</code> to run it again with the current provider parameters. For
+   * more information, see <a
+   * href="https://docs.aws.amazon.com/securityhub/latest/userguide/securityhub-v2-extended-plan-deployment.html">Deploying
+   * Extended plan products with auto deployment</a> in the <i>Security Hub User
+   * Guide</i>.</p><p><h3>See Also:</h3>   <a
+   * href="http://docs.aws.amazon.com/goto/WebAPI/securityhub-2018-10-26/StartProviderDeployment">AWS
+   * API Reference</a></p>
+   */
+  virtual Model::StartProviderDeploymentOutcome StartProviderDeployment(const Model::StartProviderDeploymentRequest& request) const;
+
+  /**
+   * A Callable wrapper for StartProviderDeployment that returns a future to the operation so that it can be executed in parallel to other
+   * requests.
+   */
+  template <typename StartProviderDeploymentRequestT = Model::StartProviderDeploymentRequest>
+  Model::StartProviderDeploymentOutcomeCallable StartProviderDeploymentCallable(const StartProviderDeploymentRequestT& request) const {
+    return SubmitCallable(&SecurityHubClient::StartProviderDeployment, request);
+  }
+
+  /**
+   * An Async wrapper for StartProviderDeployment that queues the request into a thread executor and triggers associated callback when
+   * operation has finished.
+   */
+  template <typename StartProviderDeploymentRequestT = Model::StartProviderDeploymentRequest>
+  void StartProviderDeploymentAsync(const StartProviderDeploymentRequestT& request,
+                                    const StartProviderDeploymentResponseReceivedHandler& handler,
+                                    const std::shared_ptr<const Aws::Client::AsyncCallerContext>& context = nullptr) const {
+    return SubmitAsync(&SecurityHubClient::StartProviderDeployment, request, handler, context);
   }
 
   /**
@@ -3779,7 +4132,9 @@ class AWS_SECURITYHUB_API SecurityHubClient : public Aws::Client::AWSJsonClient,
 
   /**
    * <p>Grants permission to update a connectorV2 based on its id and input
-   * parameters.</p><p><h3>See Also:</h3>   <a
+   * parameters.</p> <p>To update an Azure connector, the Security Hub Essentials
+   * plan must be enabled for your account. Otherwise, this operation returns an
+   * <code>AccessDeniedException</code>.</p><p><h3>See Also:</h3>   <a
    * href="http://docs.aws.amazon.com/goto/WebAPI/securityhub-2018-10-26/UpdateConnectorV2">AWS
    * API Reference</a></p>
    */
@@ -3929,6 +4284,84 @@ class AWS_SECURITYHUB_API SecurityHubClient : public Aws::Client::AWSJsonClient,
   }
 
   /**
+   * <p>Updates a provider deployment. Specify only the parameters that you want to
+   * change. The update doesn't change the resources in your accounts. The changes
+   * apply the next time the deployment starts, when you call
+   * <code>StartProviderDeployment</code> or when Security Hub starts it
+   * automatically.</p> <p>Only the Security Hub delegated administrator account can
+   * call this operation. You can't update a deployment if its status is
+   * <code>CAPABILITY_PROVISIONING_IN_PROGRESS</code>, <code>DEPLOYING</code>,
+   * <code>DELETING</code>, or <code>DELETE_FAILED</code>. For more information, see
+   * <a
+   * href="https://docs.aws.amazon.com/securityhub/latest/userguide/securityhub-v2-extended-plan-deployment-update.html#securityhub-v2-extended-plan-deployment-setup-update">Updating
+   * a deployment</a> in the <i>Security Hub User Guide</i>.</p><p><h3>See Also:</h3>
+   * <a
+   * href="http://docs.aws.amazon.com/goto/WebAPI/securityhub-2018-10-26/UpdateProviderDeployment">AWS
+   * API Reference</a></p>
+   */
+  virtual Model::UpdateProviderDeploymentOutcome UpdateProviderDeployment(const Model::UpdateProviderDeploymentRequest& request) const;
+
+  /**
+   * A Callable wrapper for UpdateProviderDeployment that returns a future to the operation so that it can be executed in parallel to other
+   * requests.
+   */
+  template <typename UpdateProviderDeploymentRequestT = Model::UpdateProviderDeploymentRequest>
+  Model::UpdateProviderDeploymentOutcomeCallable UpdateProviderDeploymentCallable(const UpdateProviderDeploymentRequestT& request) const {
+    return SubmitCallable(&SecurityHubClient::UpdateProviderDeployment, request);
+  }
+
+  /**
+   * An Async wrapper for UpdateProviderDeployment that queues the request into a thread executor and triggers associated callback when
+   * operation has finished.
+   */
+  template <typename UpdateProviderDeploymentRequestT = Model::UpdateProviderDeploymentRequest>
+  void UpdateProviderDeploymentAsync(const UpdateProviderDeploymentRequestT& request,
+                                     const UpdateProviderDeploymentResponseReceivedHandler& handler,
+                                     const std::shared_ptr<const Aws::Client::AsyncCallerContext>& context = nullptr) const {
+    return SubmitAsync(&SecurityHubClient::UpdateProviderDeployment, request, handler, context);
+  }
+
+  /**
+   * <p>Updates a provider tenant. Use this operation to change the key that Security
+   * Hub uses to encrypt your tenant data, or to try again after the tenant status is
+   * <code>PROVIDER_PROVISIONING_FAILED</code>. You can't change the tenant data.</p>
+   * <p>Only the Security Hub delegated administrator account can call this
+   * operation. You can update a tenant only if its status is
+   * <code>PROVIDER_PROVISIONING_COMPLETED</code> or
+   * <code>PROVIDER_PROVISIONING_FAILED</code>. For more information, see <a
+   * href="https://docs.aws.amazon.com/securityhub/latest/userguide/securityhub-v2-extended-plan-deployment-key-policy.html">Encryption
+   * at rest for Extended plan tenant data</a> in the <i>Security Hub User
+   * Guide</i>.</p> <p>If the customer managed key that currently encrypts the tenant
+   * data is disabled, scheduled for deletion, or deleted, this operation returns a
+   * <code>ConflictException</code>. For how to restore access, see <a
+   * href="https://docs.aws.amazon.com/securityhub/latest/userguide/securityhub-v2-extended-plan-deployment-key-policy.html#securityhub-v2-extended-plan-deployment-key-policy-availability">Key
+   * availability</a> in the <i>Security Hub User Guide</i>.</p><p><h3>See Also:</h3>
+   * <a
+   * href="http://docs.aws.amazon.com/goto/WebAPI/securityhub-2018-10-26/UpdateProviderTenant">AWS
+   * API Reference</a></p>
+   */
+  virtual Model::UpdateProviderTenantOutcome UpdateProviderTenant(const Model::UpdateProviderTenantRequest& request) const;
+
+  /**
+   * A Callable wrapper for UpdateProviderTenant that returns a future to the operation so that it can be executed in parallel to other
+   * requests.
+   */
+  template <typename UpdateProviderTenantRequestT = Model::UpdateProviderTenantRequest>
+  Model::UpdateProviderTenantOutcomeCallable UpdateProviderTenantCallable(const UpdateProviderTenantRequestT& request) const {
+    return SubmitCallable(&SecurityHubClient::UpdateProviderTenant, request);
+  }
+
+  /**
+   * An Async wrapper for UpdateProviderTenant that queues the request into a thread executor and triggers associated callback when
+   * operation has finished.
+   */
+  template <typename UpdateProviderTenantRequestT = Model::UpdateProviderTenantRequest>
+  void UpdateProviderTenantAsync(const UpdateProviderTenantRequestT& request, const UpdateProviderTenantResponseReceivedHandler& handler,
+                                 const std::shared_ptr<const Aws::Client::AsyncCallerContext>& context = nullptr) const {
+    return SubmitAsync(&SecurityHubClient::UpdateProviderTenant, request, handler, context);
+  }
+
+  /**
    * <p> Updates the properties of a security control. </p><p><h3>See Also:</h3>   <a
    * href="http://docs.aws.amazon.com/goto/WebAPI/securityhub-2018-10-26/UpdateSecurityControl">AWS
    * API Reference</a></p>
@@ -3982,6 +4415,48 @@ class AWS_SECURITYHUB_API SecurityHubClient : public Aws::Client::AWSJsonClient,
                                            const std::shared_ptr<const Aws::Client::AsyncCallerContext>& context = nullptr,
                                            const UpdateSecurityHubConfigurationRequestT& request = {}) const {
     return SubmitAsync(&SecurityHubClient::UpdateSecurityHubConfiguration, request, handler, context);
+  }
+
+  /**
+   * <p>Changes the Security Hub plan for your account in the current Amazon Web
+   * Services Region. To change the plan, you must first enable Security Hub by
+   * calling <code>EnableSecurityHubV2</code>.</p> <p>The operation is idempotent: if
+   * the account already uses the plan that you specify, no change is made. If
+   * another request changes the plan at the same time, the request fails with a
+   * <code>ConflictException</code>, and you can retry it. After a successful
+   * request, <code>DescribeSecurityHubV2</code> can take a short time to return the
+   * new plan.</p> <p>If an organization policy sets a plan for your account in the
+   * current Amazon Web Services Region, you must specify that same plan. To use a
+   * different plan, update the organization policy.</p> <p>Some opt-in features,
+   * such as <code>NETWORK_SCANNING</code>, are available only with the
+   * <code>SECURITYHUB_ESSENTIALS</code> plan. When you change the plan to
+   * <code>SECURITYHUB</code>, Security Hub disables these features first, which
+   * requires permission to call the <code>DisableSecurityHubFeatureV2</code>
+   * operation; if a feature can't be disabled, for example because an organization
+   * policy manages it, the request fails with a <code>ConflictException</code> and
+   * the plan doesn't change.</p><p><h3>See Also:</h3>   <a
+   * href="http://docs.aws.amazon.com/goto/WebAPI/securityhub-2018-10-26/UpdateSecurityHubV2">AWS
+   * API Reference</a></p>
+   */
+  virtual Model::UpdateSecurityHubV2Outcome UpdateSecurityHubV2(const Model::UpdateSecurityHubV2Request& request) const;
+
+  /**
+   * A Callable wrapper for UpdateSecurityHubV2 that returns a future to the operation so that it can be executed in parallel to other
+   * requests.
+   */
+  template <typename UpdateSecurityHubV2RequestT = Model::UpdateSecurityHubV2Request>
+  Model::UpdateSecurityHubV2OutcomeCallable UpdateSecurityHubV2Callable(const UpdateSecurityHubV2RequestT& request) const {
+    return SubmitCallable(&SecurityHubClient::UpdateSecurityHubV2, request);
+  }
+
+  /**
+   * An Async wrapper for UpdateSecurityHubV2 that queues the request into a thread executor and triggers associated callback when operation
+   * has finished.
+   */
+  template <typename UpdateSecurityHubV2RequestT = Model::UpdateSecurityHubV2Request>
+  void UpdateSecurityHubV2Async(const UpdateSecurityHubV2RequestT& request, const UpdateSecurityHubV2ResponseReceivedHandler& handler,
+                                const std::shared_ptr<const Aws::Client::AsyncCallerContext>& context = nullptr) const {
+    return SubmitAsync(&SecurityHubClient::UpdateSecurityHubV2, request, handler, context);
   }
 
   /**

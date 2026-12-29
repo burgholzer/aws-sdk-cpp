@@ -36,7 +36,8 @@ class ProviderConfiguration {
 
   ///@{
   /**
-   * <p>Configuration for a GitHub.com integration.</p>
+   * <p>Configuration for a GitHub.com integration. Authorize it with either an OAuth
+   * authorization code or an organization owner's access token.</p>
    */
   inline const GitHubConfiguration& GetGithub() const { return m_github; }
   inline bool GithubHasBeenSet() const { return m_githubHasBeenSet; }
@@ -54,7 +55,7 @@ class ProviderConfiguration {
 
   ///@{
   /**
-   * <p>Configuration for a GitLab integration.</p>
+   * <p>Configuration for a GitLab integration using a pasted access token.</p>
    */
   inline const GitLabConfiguration& GetGitlab() const { return m_gitlab; }
   inline bool GitlabHasBeenSet() const { return m_gitlabHasBeenSet; }

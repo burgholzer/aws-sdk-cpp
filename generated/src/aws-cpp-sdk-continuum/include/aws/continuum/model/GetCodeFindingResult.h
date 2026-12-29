@@ -6,6 +6,7 @@
 #pragma once
 #include <aws/continuum/Continuum_EXPORTS.h>
 #include <aws/continuum/model/AffectedPackage.h>
+#include <aws/continuum/model/CodeSourceRepository.h>
 #include <aws/continuum/model/FindingDiscardReason.h>
 #include <aws/continuum/model/FindingOcsfClass.h>
 #include <aws/continuum/model/FindingPosture.h>
@@ -49,8 +50,7 @@ class GetCodeFindingResult {
 
   ///@{
   /**
-   * <p>What kind of finding this is. Determines which of the type-specific members
-   * below are populated.</p>
+   * <p>What kind of finding this is, and who produced it.</p>
    */
   inline FindingType GetType() const { return m_type; }
   inline void SetType(FindingType value) {
@@ -65,7 +65,7 @@ class GetCodeFindingResult {
 
   ///@{
   /**
-   * <p>The producer's title for the finding.</p>
+   * <p>The title.</p>
    */
   inline const Aws::String& GetTitle() const { return m_title; }
   template <typename TitleT = Aws::String>
@@ -82,7 +82,7 @@ class GetCodeFindingResult {
 
   ///@{
   /**
-   * <p>The finding's severity.</p>
+   * <p>The severity.</p>
    */
   inline FindingSeverityId GetSeverity() const { return m_severity; }
   inline void SetSeverity(FindingSeverityId value) {
@@ -97,7 +97,7 @@ class GetCodeFindingResult {
 
   ///@{
   /**
-   * <p>A one-paragraph description.</p>
+   * <p>The summary.</p>
    */
   inline const Aws::String& GetSummary() const { return m_summary; }
   template <typename SummaryT = Aws::String>
@@ -114,7 +114,7 @@ class GetCodeFindingResult {
 
   ///@{
   /**
-   * <p>The full analysis.</p>
+   * <p>The detailed Description.</p>
    */
   inline const Aws::String& GetDetailedDescription() const { return m_detailedDescription; }
   template <typename DetailedDescriptionT = Aws::String>
@@ -131,8 +131,7 @@ class GetCodeFindingResult {
 
   ///@{
   /**
-   * <p>The producer's vulnerability category. Not a stable filter key across finding
-   * types -- see FindingCategory.</p>
+   * <p>The category.</p>
    */
   inline const Aws::String& GetCategory() const { return m_category; }
   template <typename CategoryT = Aws::String>
@@ -149,7 +148,7 @@ class GetCodeFindingResult {
 
   ///@{
   /**
-   * <p>A more specific classification within <code>category</code>.</p>
+   * <p>The sub Category.</p>
    */
   inline const Aws::String& GetSubCategory() const { return m_subCategory; }
   template <typename SubCategoryT = Aws::String>
@@ -166,7 +165,7 @@ class GetCodeFindingResult {
 
   ///@{
   /**
-   * <p>CWE identifiers classifying the finding.</p>
+   * <p>The cwe Ids.</p>
    */
   inline const Aws::Vector<Aws::String>& GetCweIds() const { return m_cweIds; }
   template <typename CweIdsT = Aws::Vector<Aws::String>>
@@ -189,7 +188,7 @@ class GetCodeFindingResult {
 
   ///@{
   /**
-   * <p>The OWASP Top 10 category, when the producer supplies one.</p>
+   * <p>The owasp Category.</p>
    */
   inline const Aws::String& GetOwaspCategory() const { return m_owaspCategory; }
   template <typename OwaspCategoryT = Aws::String>
@@ -206,7 +205,7 @@ class GetCodeFindingResult {
 
   ///@{
   /**
-   * <p>How to fix the finding.</p>
+   * <p>The mitigation.</p>
    */
   inline const Aws::String& GetMitigation() const { return m_mitigation; }
   template <typename MitigationT = Aws::String>
@@ -223,7 +222,7 @@ class GetCodeFindingResult {
 
   ///@{
   /**
-   * <p>The file the finding is about.</p>
+   * <p>The file Path.</p>
    */
   inline const Aws::String& GetFilePath() const { return m_filePath; }
   template <typename FilePathT = Aws::String>
@@ -240,10 +239,7 @@ class GetCodeFindingResult {
 
   ///@{
   /**
-   * <p>The 1-indexed line the finding is about. Bounds are enforced server-side
-   * rather than by a constraint trait: a numeric constraint generates a distinct
-   * newtype per enclosing structure, so the same concept would not share a type
-   * across the create input and the read output.</p>
+   * <p>The line Number.</p>
    */
   inline int GetLineNumber() const { return m_lineNumber; }
   inline void SetLineNumber(int value) {
@@ -258,10 +254,7 @@ class GetCodeFindingResult {
 
   ///@{
   /**
-   * <p>The CVE this finding reports, for software-composition findings. Both code
-   * types can carry one: a customer document supplies it under
-   * vulnerabilities[].cve, and Continuum's scanner reports CVEs for
-   * dependency-manifest findings.</p>
+   * <p>The identifier of the cve.</p>
    */
   inline const Aws::String& GetCveId() const { return m_cveId; }
   template <typename CveIdT = Aws::String>
@@ -278,10 +271,7 @@ class GetCodeFindingResult {
 
   ///@{
   /**
-   * <p>The CVSS base score accompanying <code>cveId</code>, when the producer
-   * supplies one, from 0.0 to 10.0. Not computed by Continuum. The range is enforced
-   * server-side, not by a @range trait -- the smithy-rs server SDK does not support
-   * range constraints on double shapes (smithy-rs#2007).</p>
+   * <p>The cvss Base Score.</p>
    */
   inline double GetCvssBaseScore() const { return m_cvssBaseScore; }
   inline void SetCvssBaseScore(double value) {
@@ -296,7 +286,7 @@ class GetCodeFindingResult {
 
   ///@{
   /**
-   * <p>Packages implicated by the finding.</p>
+   * <p>The affected Packages.</p>
    */
   inline const Aws::Vector<AffectedPackage>& GetAffectedPackages() const { return m_affectedPackages; }
   template <typename AffectedPackagesT = Aws::Vector<AffectedPackage>>
@@ -319,7 +309,7 @@ class GetCodeFindingResult {
 
   ///@{
   /**
-   * <p>The vulnerable code fragment.</p>
+   * <p>The vulnerable Code.</p>
    */
   inline const Aws::String& GetVulnerableCode() const { return m_vulnerableCode; }
   template <typename VulnerableCodeT = Aws::String>
@@ -336,7 +326,7 @@ class GetCodeFindingResult {
 
   ///@{
   /**
-   * <p>User-controlled inputs that reach the vulnerability.</p>
+   * <p>The relevant Inputs.</p>
    */
   inline const Aws::Vector<Aws::String>& GetRelevantInputs() const { return m_relevantInputs; }
   template <typename RelevantInputsT = Aws::Vector<Aws::String>>
@@ -359,7 +349,7 @@ class GetCodeFindingResult {
 
   ///@{
   /**
-   * <p>Steps to reproduce or exploit the finding.</p>
+   * <p>The steps To Reproduce.</p>
    */
   inline const Aws::Vector<Aws::String>& GetStepsToReproduce() const { return m_stepsToReproduce; }
   template <typename StepsToReproduceT = Aws::Vector<Aws::String>>
@@ -399,8 +389,7 @@ class GetCodeFindingResult {
 
   ///@{
   /**
-   * <p>The last line of the affected range, from the document's
-   * affected_code[].end_line.</p>
+   * <p>The end Line.</p>
    */
   inline int GetEndLine() const { return m_endLine; }
   inline void SetEndLine(int value) {
@@ -415,8 +404,7 @@ class GetCodeFindingResult {
 
   ///@{
   /**
-   * <p>MITRE ATT&amp;CK technique identifiers, from the document's
-   * finding_info.attacks[].technique.uid.</p>
+   * <p>The mitre Techniques.</p>
    */
   inline const Aws::Vector<Aws::String>& GetMitreTechniques() const { return m_mitreTechniques; }
   template <typename MitreTechniquesT = Aws::Vector<Aws::String>>
@@ -439,8 +427,7 @@ class GetCodeFindingResult {
 
   ///@{
   /**
-   * <p>Remediation references, from the document's
-   * vulnerabilities[].remediation.references.</p>
+   * <p>The remediation References.</p>
    */
   inline const Aws::Vector<Aws::String>& GetRemediationReferences() const { return m_remediationReferences; }
   template <typename RemediationReferencesT = Aws::Vector<Aws::String>>
@@ -463,8 +450,7 @@ class GetCodeFindingResult {
 
   ///@{
   /**
-   * <p>The OCSF class the document declared. Determines whether <code>posture</code>
-   * is populated.</p>
+   * <p>The ocsf Class.</p>
    */
   inline FindingOcsfClass GetOcsfClass() const { return m_ocsfClass; }
   inline void SetOcsfClass(FindingOcsfClass value) {
@@ -479,7 +465,7 @@ class GetCodeFindingResult {
 
   ///@{
   /**
-   * <p>The OCSF schema version the producer wrote against (metadata.version).</p>
+   * <p>The ocsf Schema Version.</p>
    */
   inline const Aws::String& GetOcsfSchemaVersion() const { return m_ocsfSchemaVersion; }
   template <typename OcsfSchemaVersionT = Aws::String>
@@ -496,7 +482,7 @@ class GetCodeFindingResult {
 
   ///@{
   /**
-   * <p>The producing product and vendor (metadata.product).</p>
+   * <p>The product Name.</p>
    */
   inline const Aws::String& GetProductName() const { return m_productName; }
   template <typename ProductNameT = Aws::String>
@@ -512,7 +498,9 @@ class GetCodeFindingResult {
   ///@}
 
   ///@{
-
+  /**
+   * <p>The product Vendor Name.</p>
+   */
   inline const Aws::String& GetProductVendorName() const { return m_productVendorName; }
   template <typename ProductVendorNameT = Aws::String>
   void SetProductVendorName(ProductVendorNameT&& value) {
@@ -527,7 +515,9 @@ class GetCodeFindingResult {
   ///@}
 
   ///@{
-
+  /**
+   * <p>The product Version.</p>
+   */
   inline const Aws::String& GetProductVersion() const { return m_productVersion; }
   template <typename ProductVersionT = Aws::String>
   void SetProductVersion(ProductVersionT&& value) {
@@ -543,10 +533,7 @@ class GetCodeFindingResult {
 
   ///@{
   /**
-   * <p>The producer's own status for the finding, and the enum value behind it.
-   * Distinct from <code>status</code>, which is Continuum's lifecycle state -- a
-   * producer may call a finding &quot;New&quot; while Continuum has it
-   * SUBMITTED.</p>
+   * <p>The source Status.</p>
    */
   inline const Aws::String& GetSourceStatus() const { return m_sourceStatus; }
   template <typename SourceStatusT = Aws::String>
@@ -563,7 +550,7 @@ class GetCodeFindingResult {
 
   ///@{
   /**
-   * <p>The producer's numeric enum value for <code>sourceStatus</code>.</p>
+   * <p>The identifier of the source Status.</p>
    */
   inline int GetSourceStatusId() const { return m_sourceStatusId; }
   inline void SetSourceStatusId(int value) {
@@ -578,8 +565,7 @@ class GetCodeFindingResult {
 
   ///@{
   /**
-   * <p>When the producer first observed the finding (finding_info.first_seen_time).
-   * The producer's own clock, not Continuum's.</p>
+   * <p>The first Seen At.</p>
    */
   inline const Aws::Utils::DateTime& GetFirstSeenAt() const { return m_firstSeenAt; }
   template <typename FirstSeenAtT = Aws::Utils::DateTime>
@@ -596,7 +582,7 @@ class GetCodeFindingResult {
 
   ///@{
   /**
-   * <p>The producer's own classification of the finding (finding_info.types).</p>
+   * <p>The finding Types.</p>
    */
   inline const Aws::Vector<Aws::String>& GetFindingTypes() const { return m_findingTypes; }
   template <typename FindingTypesT = Aws::Vector<Aws::String>>
@@ -619,11 +605,7 @@ class GetCodeFindingResult {
 
   ///@{
   /**
-   * <p>Every vulnerability the document reported. A document may report several; the
-   * flat
-   * <code>cveId</code>/<code>cvssBaseScore</code>/<code>filePath</code>/<code>lineNumber</code>
-   * members above carry the first one's identity so a caller that only needs
-   * &quot;what and where&quot; does not have to walk this list.</p>
+   * <p>The vulnerabilities.</p>
    */
   inline const Aws::Vector<FindingVulnerability>& GetVulnerabilities() const { return m_vulnerabilities; }
   template <typename VulnerabilitiesT = Aws::Vector<FindingVulnerability>>
@@ -646,7 +628,7 @@ class GetCodeFindingResult {
 
   ///@{
   /**
-   * <p>Resources the document named (resources[]).</p>
+   * <p>The resources.</p>
    */
   inline const Aws::Vector<FindingResource>& GetResources() const { return m_resources; }
   template <typename ResourcesT = Aws::Vector<FindingResource>>
@@ -687,7 +669,7 @@ class GetCodeFindingResult {
 
   ///@{
   /**
-   * <p>The unique identifier of the finding.</p>
+   * <p>The identifier of the finding.</p>
    */
   inline const Aws::String& GetFindingId() const { return m_findingId; }
   template <typename FindingIdT = Aws::String>
@@ -704,7 +686,7 @@ class GetCodeFindingResult {
 
   ///@{
   /**
-   * <p>The ARN of the finding.</p>
+   * <p>The Amazon Resource Name (ARN) of the finding.</p>
    */
   inline const Aws::String& GetFindingArn() const { return m_findingArn; }
   template <typename FindingArnT = Aws::String>
@@ -721,7 +703,7 @@ class GetCodeFindingResult {
 
   ///@{
   /**
-   * <p>The environment that owns the finding.</p>
+   * <p>The identifier of the environment.</p>
    */
   inline const Aws::String& GetEnvironmentId() const { return m_environmentId; }
   template <typename EnvironmentIdT = Aws::String>
@@ -738,7 +720,7 @@ class GetCodeFindingResult {
 
   ///@{
   /**
-   * <p>The system that produced the finding.</p>
+   * <p>The source.</p>
    */
   inline const Aws::String& GetSource() const { return m_source; }
   template <typename SourceT = Aws::String>
@@ -755,7 +737,7 @@ class GetCodeFindingResult {
 
   ///@{
   /**
-   * <p>The producer's own identifier for the finding.</p>
+   * <p>The identifier of the source Finding.</p>
    */
   inline const Aws::String& GetSourceFindingId() const { return m_sourceFindingId; }
   template <typename SourceFindingIdT = Aws::String>
@@ -772,14 +754,7 @@ class GetCodeFindingResult {
 
   ///@{
   /**
-   * <p>When the producer reported the finding -- its own clock, which is not
-   * Continuum's ingestion time. <code>createdAt</code> is when Continuum accepted
-   * it; these are genuinely different instants and a reader usually wants this
-   * one.</p> <p>For CreateCodeFinding, this is the submitted OCSF document's own
-   * top-level <code>time</code>. For findings Continuum's scanner produces, it is
-   * the finding's own creation time.</p> <p>Continuum does not validate it for
-   * plausibility: a producer's value is echoed as given, so a <code>timestamp</code>
-   * here asserts the unit and format, not that the instant is genuine.</p>
+   * <p>The reported At.</p>
    */
   inline const Aws::Utils::DateTime& GetReportedAt() const { return m_reportedAt; }
   template <typename ReportedAtT = Aws::Utils::DateTime>
@@ -796,7 +771,10 @@ class GetCodeFindingResult {
 
   ///@{
   /**
-   * <p>The current lifecycle status of the finding.</p>
+   * <p>The lifecycle status of a finding as it moves through Continuum's processing
+   * pipeline. CONFIRMED, DISCARDED, and NOT_PURSUED are terminal states. A CONFIRMED
+   * finding is associated with an issue, which owns the subsequent remediation
+   * lifecycle. The finding's own status doesn't change after that.</p>
    */
   inline FindingStatus GetStatus() const { return m_status; }
   inline void SetStatus(FindingStatus value) {
@@ -811,7 +789,7 @@ class GetCodeFindingResult {
 
   ///@{
   /**
-   * <p>The timestamp when the status last transitioned.</p>
+   * <p>The status Updated At.</p>
    */
   inline const Aws::Utils::DateTime& GetStatusUpdatedAt() const { return m_statusUpdatedAt; }
   template <typename StatusUpdatedAtT = Aws::Utils::DateTime>
@@ -828,7 +806,7 @@ class GetCodeFindingResult {
 
   ///@{
   /**
-   * <p>The timestamp when the finding was ingested.</p>
+   * <p>The timestamp when the resource was created.</p>
    */
   inline const Aws::Utils::DateTime& GetCreatedAt() const { return m_createdAt; }
   template <typename CreatedAtT = Aws::Utils::DateTime>
@@ -845,11 +823,7 @@ class GetCodeFindingResult {
 
   ///@{
   /**
-   * <p>The scan that produced the finding, when it came from one. For a finding
-   * Continuum's scanner produced, this is the Continuum scan run (see GetCodeScan).
-   * For a finding submitted with CreateCodeFinding, it is the OCSF document's
-   * <code>metadata.correlation_uid</code>, when that value is a valid ScanRunId.
-   * Absent when the finding did not come from a scan.</p>
+   * <p>The identifier of the scan Run.</p>
    */
   inline const Aws::String& GetScanRunId() const { return m_scanRunId; }
   template <typename ScanRunIdT = Aws::String>
@@ -866,7 +840,7 @@ class GetCodeFindingResult {
 
   ///@{
   /**
-   * <p>Human-readable context about the current status.</p>
+   * <p>The status Message.</p>
    */
   inline const Aws::String& GetStatusMessage() const { return m_statusMessage; }
   template <typename StatusMessageT = Aws::String>
@@ -883,7 +857,8 @@ class GetCodeFindingResult {
 
   ///@{
   /**
-   * <p>Why the finding was not escalated. Present only when status is DISCARDED.</p>
+   * <p>Why a finding was not escalated into an issue. Present only when status is
+   * DISCARDED.</p>
    */
   inline FindingDiscardReason GetDiscardReason() const { return m_discardReason; }
   inline void SetDiscardReason(FindingDiscardReason value) {
@@ -898,7 +873,7 @@ class GetCodeFindingResult {
 
   ///@{
   /**
-   * <p>Customer-facing explanation accompanying <code>discardReason</code>.</p>
+   * <p>The discard Reasoning.</p>
    */
   inline const Aws::String& GetDiscardReasoning() const { return m_discardReasoning; }
   template <typename DiscardReasoningT = Aws::String>
@@ -915,8 +890,7 @@ class GetCodeFindingResult {
 
   ///@{
   /**
-   * <p>The existing issue this finding duplicates. Present only for the
-   * DUPLICATE_OF_* discard reasons.</p>
+   * <p>The identifier of the duplicate Of Issue.</p>
    */
   inline const Aws::String& GetDuplicateOfIssueId() const { return m_duplicateOfIssueId; }
   template <typename DuplicateOfIssueIdT = Aws::String>
@@ -933,7 +907,7 @@ class GetCodeFindingResult {
 
   ///@{
   /**
-   * <p>The issue Continuum created from this finding.</p>
+   * <p>The identifier of the created Issue.</p>
    */
   inline const Aws::String& GetCreatedIssueId() const { return m_createdIssueId; }
   template <typename CreatedIssueIdT = Aws::String>
@@ -950,8 +924,7 @@ class GetCodeFindingResult {
 
   ///@{
   /**
-   * <p>When processing finished, whether by creating an issue or discarding. Absent
-   * while the finding is still in flight.</p>
+   * <p>The completed At.</p>
    */
   inline const Aws::Utils::DateTime& GetCompletedAt() const { return m_completedAt; }
   template <typename CompletedAtT = Aws::Utils::DateTime>
@@ -962,6 +935,27 @@ class GetCodeFindingResult {
   template <typename CompletedAtT = Aws::Utils::DateTime>
   GetCodeFindingResult& WithCompletedAt(CompletedAtT&& value) {
     SetCompletedAt(std::forward<CompletedAtT>(value));
+    return *this;
+  }
+  ///@}
+
+  ///@{
+  /**
+   * <p>The historical repository or archive this item came from. Absent when source
+   * lineage is not yet pinned, or when older records cannot be resolved. Absence
+   * means unknown, not the currently configured repository. An issue carries its
+   * primary finding's source; all sourced members must have compatible repository
+   * provenance.</p>
+   */
+  inline const CodeSourceRepository& GetSourceRepository() const { return m_sourceRepository; }
+  template <typename SourceRepositoryT = CodeSourceRepository>
+  void SetSourceRepository(SourceRepositoryT&& value) {
+    m_sourceRepositoryHasBeenSet = true;
+    m_sourceRepository = std::forward<SourceRepositoryT>(value);
+  }
+  template <typename SourceRepositoryT = CodeSourceRepository>
+  GetCodeFindingResult& WithSourceRepository(SourceRepositoryT&& value) {
+    SetSourceRepository(std::forward<SourceRepositoryT>(value));
     return *this;
   }
   ///@}
@@ -1100,6 +1094,8 @@ class GetCodeFindingResult {
 
   Aws::Utils::DateTime m_completedAt{};
 
+  CodeSourceRepository m_sourceRepository;
+
   NotPursuedReason m_notPursuedReason{NotPursuedReason::NOT_SET};
 
   Aws::String m_requestId;
@@ -1154,6 +1150,7 @@ class GetCodeFindingResult {
   bool m_duplicateOfIssueIdHasBeenSet = false;
   bool m_createdIssueIdHasBeenSet = false;
   bool m_completedAtHasBeenSet = false;
+  bool m_sourceRepositoryHasBeenSet = false;
   bool m_notPursuedReasonHasBeenSet = false;
   bool m_requestIdHasBeenSet = false;
 };
