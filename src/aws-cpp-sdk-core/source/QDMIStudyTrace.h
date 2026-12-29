@@ -81,6 +81,11 @@ class FlushOnExit {
   size_t m_size = 0;
 };
 
+inline void WriteSpan(std::FILE* output, const char* event, long long start, long long end, long long value) noexcept {
+  FlushOnExit::Write(output, "{\"event\":\"%s\",\"start_ns\":%lld,\"end_ns\":%lld,\"thread\":%zu,\"value\":%lld}\n", event, start, end,
+                     Thread(), value);
+}
+
 class Span {
  public:
   explicit Span(const char* event, long long initialValue = 0) noexcept
@@ -89,14 +94,8 @@ class Span {
   auto operator=(const Span&) -> Span& = delete;
   ~Span() {
     if (m_output) {
-      Finish(Now());
+      WriteSpan(m_output, m_event, m_start, Now(), m_value);
     }
-  }
-
-  void Finish(long long end) noexcept {
-    FlushOnExit::Write(m_output, "{\"event\":\"%s\",\"start_ns\":%lld,\"end_ns\":%lld,\"thread\":%zu,\"value\":%lld}\n", m_event, m_start,
-                       end, Thread(), m_value);
-    m_output = nullptr;
   }
 
   void SetValue(long long result) noexcept { m_value = result; }

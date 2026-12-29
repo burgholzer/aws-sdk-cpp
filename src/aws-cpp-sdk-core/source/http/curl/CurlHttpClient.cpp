@@ -644,50 +644,50 @@ CurlHttpClient::CurlHttpClient(const ClientConfiguration& clientConfig) :
 
 namespace {
 auto PerformWithTrace(CURL* connectionHandle, const HttpResponse& response) -> CURLcode {
-  QDMIStudyTrace::Span transfer("curl_easy_perform");
-#if LIBCURL_VERSION_NUM < 0x073D00
+  auto* output = QDMIStudyTrace::Stream();
+  const auto start = output ? QDMIStudyTrace::Now() : 0;
+  const auto result = curl_easy_perform(connectionHandle);
+  if (!output) {
+    return result;
+  }
+  const auto end = QDMIStudyTrace::Now();
+#if LIBCURL_VERSION_NUM >= 0x073D00
+  const long long unixNs =
+      std::chrono::duration_cast<std::chrono::nanoseconds>(std::chrono::system_clock::now().time_since_epoch()).count();
+#endif
+  QDMIStudyTrace::WriteSpan(output, "curl_easy_perform", start, end, result);
+#if LIBCURL_VERSION_NUM >= 0x073D00
+  const auto microsOrBytes = [connectionHandle](CURLINFO key) -> long long {
+    curl_off_t value = 0;
+    return curl_easy_getinfo(connectionHandle, key, &value) == CURLE_OK ? value : 0;
+  };
+  const auto number = [connectionHandle](CURLINFO key) -> long {
+    long value = 0;
+    return curl_easy_getinfo(connectionHandle, key, &value) == CURLE_OK ? value : 0L;
+  };
+  const char* date = "";
+  if (response.HasHeader(Aws::Http::DATE_HEADER)) {
+    const auto& header = response.GetHeader(Aws::Http::DATE_HEADER);
+    constexpr size_t MAX_DATE_LENGTH = 40;
+    if (header.size() <= MAX_DATE_LENGTH &&
+        header.find_first_not_of("abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789 ,:+-") == Aws::String::npos) {
+      date = header.c_str();
+    }
+  }
+  QDMIStudyTrace::FlushOnExit::Write(
+      output,
+      "{\"event\":\"curl_transfer_info\",\"start_ns\":%lld,\"end_ns\":%lld,\"thread\":%zu,\"value\":%ld,"
+      "\"unix_ns\":%lld,\"server_date\":\"%s\",\"namelookup_us\":%lld,\"connect_us\":%lld,"
+      "\"appconnect_us\":%lld,\"pretransfer_us\":%lld,\"starttransfer_us\":%lld,\"total_us\":%lld,"
+      "\"upload_bytes\":%lld,\"download_bytes\":%lld,\"request_bytes\":%ld,\"header_bytes\":%ld}\n",
+      end, end, QDMIStudyTrace::Thread(), number(CURLINFO_NUM_CONNECTS), unixNs, date, microsOrBytes(CURLINFO_NAMELOOKUP_TIME_T),
+      microsOrBytes(CURLINFO_CONNECT_TIME_T), microsOrBytes(CURLINFO_APPCONNECT_TIME_T), microsOrBytes(CURLINFO_PRETRANSFER_TIME_T),
+      microsOrBytes(CURLINFO_STARTTRANSFER_TIME_T), microsOrBytes(CURLINFO_TOTAL_TIME_T), microsOrBytes(CURLINFO_SIZE_UPLOAD_T),
+      microsOrBytes(CURLINFO_SIZE_DOWNLOAD_T), number(CURLINFO_REQUEST_SIZE), number(CURLINFO_HEADER_SIZE));
+#else
   AWS_UNREFERENCED_PARAM(response);
 #endif
-  const auto curlResponseCode = curl_easy_perform(connectionHandle);
-  if (auto* output = QDMIStudyTrace::Stream()) {
-    const auto end = QDMIStudyTrace::Now();
-#if LIBCURL_VERSION_NUM >= 0x073D00
-    const long long unixNs =
-        std::chrono::duration_cast<std::chrono::nanoseconds>(std::chrono::system_clock::now().time_since_epoch()).count();
-#endif
-    transfer.SetValue(curlResponseCode);
-    transfer.Finish(end);
-#if LIBCURL_VERSION_NUM >= 0x073D00
-    const auto microsOrBytes = [connectionHandle](CURLINFO key) -> long long {
-      curl_off_t value = 0;
-      return curl_easy_getinfo(connectionHandle, key, &value) == CURLE_OK ? value : 0;
-    };
-    const auto number = [connectionHandle](CURLINFO key) -> long {
-      long value = 0;
-      return curl_easy_getinfo(connectionHandle, key, &value) == CURLE_OK ? value : 0L;
-    };
-    const char* date = "";
-    if (response.HasHeader(Aws::Http::DATE_HEADER)) {
-      const auto& header = response.GetHeader(Aws::Http::DATE_HEADER);
-      constexpr size_t MAX_DATE_LENGTH = 40;
-      if (header.size() <= MAX_DATE_LENGTH &&
-          header.find_first_not_of("abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789 ,:+-") == Aws::String::npos) {
-        date = header.c_str();
-      }
-    }
-    QDMIStudyTrace::FlushOnExit::Write(
-        output,
-        "{\"event\":\"curl_transfer_info\",\"start_ns\":%lld,\"end_ns\":%lld,\"thread\":%zu,\"value\":%ld,"
-        "\"unix_ns\":%lld,\"server_date\":\"%s\",\"namelookup_us\":%lld,\"connect_us\":%lld,"
-        "\"appconnect_us\":%lld,\"pretransfer_us\":%lld,\"starttransfer_us\":%lld,\"total_us\":%lld,"
-        "\"upload_bytes\":%lld,\"download_bytes\":%lld,\"request_bytes\":%ld,\"header_bytes\":%ld}\n",
-        end, end, QDMIStudyTrace::Thread(), number(CURLINFO_NUM_CONNECTS), unixNs, date, microsOrBytes(CURLINFO_NAMELOOKUP_TIME_T),
-        microsOrBytes(CURLINFO_CONNECT_TIME_T), microsOrBytes(CURLINFO_APPCONNECT_TIME_T), microsOrBytes(CURLINFO_PRETRANSFER_TIME_T),
-        microsOrBytes(CURLINFO_STARTTRANSFER_TIME_T), microsOrBytes(CURLINFO_TOTAL_TIME_T), microsOrBytes(CURLINFO_SIZE_UPLOAD_T),
-        microsOrBytes(CURLINFO_SIZE_DOWNLOAD_T), number(CURLINFO_REQUEST_SIZE), number(CURLINFO_HEADER_SIZE));
-#endif
-  }
-  return curlResponseCode;
+  return result;
 }
 }  // namespace
 

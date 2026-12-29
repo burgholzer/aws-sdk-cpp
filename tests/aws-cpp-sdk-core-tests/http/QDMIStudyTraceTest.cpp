@@ -16,10 +16,11 @@ TEST(QDMIStudyTraceTest, FlushesCompleteLinesAcrossRetries) {
   const std::unique_ptr<std::FILE, int (*)(std::FILE*)> output(std::tmpfile(), &std::fclose);
   ASSERT_NE(output, nullptr);
   constexpr int records = 300;
-  std::string expected = "{}\n";
+  std::string expected =
+      R"({"event":"curl_easy_perform","start_ns":1,"end_ns":3,"thread":)" + std::to_string(QDMIStudyTrace::Thread()) + ",\"value\":0}\n";
   {
     const QDMIStudyTrace::FlushOnExit request(output.get());
-    QDMIStudyTrace::FlushOnExit::Write(output.get(), "%s", expected.c_str());
+    QDMIStudyTrace::WriteSpan(output.get(), "curl_easy_perform", 1, 3, 0);
     EXPECT_EQ(std::ftell(output.get()), 0);
     for (int i = 0; i < records; ++i) {
       QDMIStudyTrace::FlushOnExit::Write(output.get(), "{\"attempt\":%d}\n", i);
